@@ -1,3 +1,5 @@
+@import url("./curriculum.css");
+
 /* The rover story (RoverStory.astro) inside the redesign's frame: its own
    dark styles (rover-experience.css, with tokens.css for their colours), set
    in the redesign's type and measured from its navbar. */
