@@ -7,6 +7,8 @@ import astro from "eslint-plugin-astro";
 export default [
   {
     ignores: [
+      // Local QA scripts, archived backups and development artifacts (.gitignore).
+      ".qa/**",
       ".cache/",
       ".claude/worktrees/",
       "test-results/",

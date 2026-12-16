@@ -1,6 +1,7 @@
 // scripts/content-dates.mjs: what counts as a page's content, for the
 // sitemap's <lastmod>.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
 import {
   contentDate,
@@ -34,4 +35,13 @@ test("the date is an ISO date from git, or nothing", () => {
     const date = contentDate(route.path);
     if (date) assert.ok(!Number.isNaN(Date.parse(date)), route.path);
   }
+});
+
+test("content paths use forward slashes and resolve to existing files", () => {
+  for (const route of ROUTES)
+    for (const file of contentFiles(route.path)) {
+      assert.ok(file.startsWith("src/"), file);
+      assert.ok(!file.includes("\\"), file);
+      assert.ok(fs.existsSync(new URL(`../../${file}`, import.meta.url)), file);
+    }
 });

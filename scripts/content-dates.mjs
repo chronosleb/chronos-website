@@ -51,7 +51,10 @@ export function contentFiles(urlPath) {
     }
   };
   visit(start);
-  return [start, ...data].map((f) => path.relative(ROOT, f));
+  // Return repository identifiers; filesystem traversal above stays native.
+  return [start, ...data].map((f) =>
+    path.relative(ROOT, f).split(path.sep).join("/"),
+  );
 }
 
 /** The ISO date of the last commit that changed the page's content, if git knows it. */
