@@ -4,7 +4,6 @@
 import rover from "../../assets/exhibits/stills/rover.webp?url";
 
 const { kind } = Astro.props;
-/** @type {Record<string, string>} */
 const captions = {
   code: "Variables, decisions, repetition and functions: the structure of a program.",
   cad: "An illustrative chassis layout, with space for component mounts.",
@@ -262,5 +261,7 @@ const code = `int countSteps(int target) {
       </svg>
     )}
   </div>
-  <figcaption>{captions[kind]}</figcaption>
+  <figcaption>
+    {Object.entries(captions).find(([key]) => key === kind)?.[1]}
+  </figcaption>
 </figure>
