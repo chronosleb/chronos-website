@@ -32,6 +32,7 @@ const TYPES = {
   ".json": "application/json; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",
   ".mjs": "text/javascript; charset=utf-8",
+  ".mp4": "video/mp4",
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".txt": "text/plain; charset=utf-8",
@@ -70,15 +71,47 @@ const headersFor = (pathname) =>
     ...rules.filter((r) => r.match.test(pathname)).map((r) => r.headers),
   );
 
-function send(res, status, file, pathname) {
-  res.writeHead(status, {
+function send(req, res, status, file, pathname) {
+  const size = fs.statSync(file).size;
+  const headers = {
     "Content-Type":
       TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream",
     ...headersFor(pathname),
     // Tests always want the current files.
     "Cache-Control": "no-store",
-  });
-  fs.createReadStream(file).pipe(res);
+    "Accept-Ranges": "bytes",
+  };
+  let start = 0;
+  let end = size - 1;
+  // Native video asks for byte ranges when seeking. Returning a chunked 200
+  // for every request makes local playback non-seekable in Chromium.
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+  if (status === 200 && range && (range[1] || range[2])) {
+    start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    end =
+      range[1] && range[2] ? Math.min(size - 1, Number(range[2])) : size - 1;
+    if (
+      !Number.isSafeInteger(start) ||
+      !Number.isSafeInteger(end) ||
+      start > end ||
+      start >= size
+    ) {
+      res
+        .writeHead(416, {
+          ...headers,
+          "Content-Range": `bytes */${size}`,
+          "Content-Length": 0,
+        })
+        .end();
+      return;
+    }
+    status = 206;
+    headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
+  }
+  headers["Content-Length"] = Math.max(0, end - start + 1);
+  res.writeHead(status, headers);
+  if (req.method === "HEAD" || !size) res.end();
+  else fs.createReadStream(file, { start, end }).pipe(res);
 }
 
 const server = http.createServer((req, res) => {
@@ -96,17 +129,17 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (pathname.endsWith("/") && isFile(path.join(file, "index.html"))) {
-    send(res, 200, path.join(file, "index.html"), pathname);
+    send(req, res, 200, path.join(file, "index.html"), pathname);
   } else if (
     !pathname.endsWith("/") &&
     isFile(file) &&
     pathname !== "/_headers"
   ) {
-    send(res, 200, file, pathname);
+    send(req, res, 200, file, pathname);
   } else if (!pathname.endsWith("/") && isFile(path.join(file, "index.html"))) {
     res.writeHead(301, { Location: `${url.pathname}/${url.search}` }).end();
   } else if (isFile(path.join(root, "404.html"))) {
-    send(res, 404, path.join(root, "404.html"), pathname);
+    send(req, res, 404, path.join(root, "404.html"), pathname);
   } else {
     res.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
   }

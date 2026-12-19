@@ -94,3 +94,48 @@
   font-weight: 800;
   letter-spacing: -0.04em;
 }
+
+/* One size for all five chapter titles (IMAGINE IT. to ONE COMPLETE
+   PROJECT.), at every screen size: the size at which the widest written
+   line, "ONE COMPLETE" (about 6.4 em), fits the caption's column. This
+   replaces the per-chapter sizes and each title's own fit. */
+.rover-narrative .story-caption .title-fit,
+.rover-narrative .story-transcript .title-fit {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.rover-narrative .story-caption .title-fit > h2.title,
+.rover-narrative .story-transcript .title-fit > h2.title {
+  font-size: clamp(26px, calc(97cqi / 6.6), 76px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+
+/* Short screens keep the story's smaller title size, so the rover keeps its
+   room below (phones) or beside (landscape) the caption. */
+@media (max-height: 650px) and (max-width: 760px) {
+  .rover-narrative .story-caption .title-fit > h2.title {
+    font-size: min(29px, calc(97cqi / 6.6));
+  }
+}
+
+@media (max-height: 480px) and (min-width: 761px) {
+  .rover-narrative .story-caption .title-fit > h2.title {
+    font-size: min(34px, calc(97cqi / 6.6));
+  }
+}
+
+/* The Pre-University page: tighter space between its sections. The rover
+   story and the ten sessions already give the page its length. */
+main:has(.rover-program-page) > .page-head {
+  padding-bottom: clamp(32px, 4vw, 56px);
+}
+
+main:has(.rover-program-page) > .curriculum {
+  padding-block: clamp(48px, 5vw, 72px);
+}
+
+main:has(.rover-program-page) > .curriculum ~ .band {
+  padding-block: clamp(56px, 6vw, 88px);
+}

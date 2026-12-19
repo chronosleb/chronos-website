@@ -1,267 +1,63 @@
 ---
-// Lightweight concept diagrams and the existing rover still. No new WebGL
-// scene, fabricated GLB components, or changes to the live assembly story.
-import rover from "../../assets/exhibits/stills/rover.webp?url";
-
-const { kind } = Astro.props;
-const captions = {
-  code: "Variables, decisions, repetition and functions: the structure of a program.",
-  cad: "An illustrative chassis layout, with space for component mounts.",
-  printing: "A digital component becomes layers prepared for FDM printing.",
-  circuit:
-    "Power, control and motors connect through the rover’s electrical system.",
-  motion:
-    "Program forward, reverse and turning movement, then control the rover manually.",
-  assembly: "Bring the mechanical structure, wiring and drive system together.",
-  sensors: "Read an input, decide what it means, and choose the next action.",
-  calibration:
-    "An illustration of sensor readings being calibrated, tested and tuned.",
-  interface: "Connect the rover to a simple control or monitoring interface.",
-  showcase:
-    "Test the complete rover system and demonstrate the selected application.",
-};
-const code = `int countSteps(int target) {
-  int count = 0;
-
-  while (count < target) {
-    count = count + 1;
-  }
-
-  if (count == target) {
-    return count;
-  }
-  return 0;
-}`;
+// One session's rover figure: the Blender poster (the stage's final frame)
+// and, once enhanced, a canvas that scrolling plays the stage's 24-frame
+// atlas into. The captions say what is illustrative.
+import { journey } from "../../data/curriculum-journey.js";
+const { n } = Astro.props;
+const scene = journey[Number(n) - 1];
+const posters = import.meta.glob(
+  "../../assets/curriculum-rover/*-poster.webp",
+  { eager: true, query: "?url", import: "default" },
+);
+const atlases = import.meta.glob("../../assets/curriculum-rover/*-atlas.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const poster = String(
+  Object.entries(posters).find(([key]) =>
+    key.endsWith(`/${n}-poster.webp`),
+  )?.[1] ?? "",
+);
+const atlas = String(
+  Object.entries(atlases).find(([key]) =>
+    key.endsWith(`/${n}-atlas.webp`),
+  )?.[1] ?? "",
+);
 ---
 
-<figure class={`curriculum-visual curriculum-visual-${kind}`}>
-  <div class="curriculum-art">
-    {kind === "code" ? (
-      <div class="curriculum-code-study">
-        <span class="curriculum-code-label">C++ / PROGRAM STRUCTURE</span>
-        <pre><code>{code}</code></pre>
-        <div class="curriculum-code-steps" aria-hidden="true">
-          <span>Define</span>
-          <i>→</i>
-          <span>Repeat</span>
-          <i>→</i>
-          <span>Decide</span>
-        </div>
-      </div>
-    ) : kind === "assembly" || kind === "showcase" ? (
-      <img
-        src={rover}
-        width="1200"
-        height="840"
-        alt="Chronos educational rover with a red chassis, four wheels and a front ultrasonic sensor."
-        loading="lazy"
-        decoding="async"
-      />
-    ) : (
-      <svg viewBox="0 0 480 330" aria-hidden="true" focusable="false">
-        {kind === "cad" && (
-          <>
-            <g class="curriculum-lines">
-              <path class="curriculum-faint-line" d="M60 165h360M240 35v265" />
-              <rect x="100" y="75" width="280" height="180" rx="8" />
-              {[120, 240, 360].map((x) =>
-                [95, 235].map((y) => <circle cx={x} cy={y} r="7" />),
-              )}
-              <rect
-                class="curriculum-accent-line"
-                x="165"
-                y="115"
-                width="150"
-                height="100"
-                rx="4"
-              />
-              <path d="M100 55v-15h280v15M80 75H65v180h15M315 125l60-20h50" />
-            </g>
-            <text x="240" y="174" text-anchor="middle">
-              CHASSIS
-            </text>
-            <text x="340" y="91">
-              MOUNTS
-            </text>
-            <text x="240" y="291" text-anchor="middle">
-              DESIGN → FIT → REFINE
-            </text>
-          </>
-        )}
-        {kind === "printing" && (
-          <>
-            <g class="curriculum-lines">
-              <path d="M65 280h350M95 65h290M115 65v210M365 65v210" />
-              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-                <path
-                  class="curriculum-accent-line"
-                  d={`M170 ${260 - i * 13}h140`}
-                />
-              ))}
-              <path d="M170 163v97h140v-97M170 220h140" />
-              <path
-                class="curriculum-print-head"
-                d="M212 88h56v35h-18l-10 17-10-17h-18z"
-              />
-              <path class="curriculum-faint-line" d="M240 140v20" />
-            </g>
-            <text x="240" y="40" text-anchor="middle">
-              SLICE / PREPARE / PRINT
-            </text>
-            <text x="240" y="313" text-anchor="middle">
-              LAYER BY LAYER
-            </text>
-          </>
-        )}
-        {kind === "circuit" && (
-          <>
-            <g class="curriculum-lines">
-              <rect x="30" y="125" width="95" height="80" rx="5" />
-              <rect x="165" y="65" width="135" height="65" rx="5" />
-              <rect x="165" y="185" width="135" height="65" rx="5" />
-              <path
-                class="curriculum-accent-line"
-                d="M125 165h20V98h20M145 165v53h20M232 130v55M300 218h45V70h35M345 145h35M345 218h35M345 285h35"
-              />
-              {[70, 145, 218, 285].map((y) => (
-                <circle cx="405" cy={y} r="25" />
-              ))}
-            </g>
-            <text x="78" y="171" text-anchor="middle">
-              POWER
-            </text>
-            <text x="232" y="104" text-anchor="middle">
-              CONTROLLER
-            </text>
-            <text x="232" y="224" text-anchor="middle">
-              DRIVER
-            </text>
-            {[70, 145, 218, 285].map((y) => (
-              <text x="405" y={y + 6} text-anchor="middle">
-                M
-              </text>
-            ))}
-          </>
-        )}
-        {kind === "motion" && (
-          <>
-            <g class="curriculum-lines">
-              <rect x="175" y="100" width="130" height="150" rx="8" />
-              {[155, 305].map((x) =>
-                [115, 205].map((y) => (
-                  <rect x={x} y={y} width="20" height="40" rx="4" />
-                )),
-              )}
-              <path
-                class="curriculum-accent-line"
-                d="M240 90V30m-15 18 15-18 15 18M240 260v48m-15-18 15 18 15-18M330 115c70 0 72 100 7 117m15-23-15 23 25 3"
-              />
-              <path
-                class="curriculum-faint-line"
-                d="M205 160h70M205 175h70M205 190h70"
-              />
-            </g>
-            <text x="70" y="175" text-anchor="middle">
-              DRIVE
-            </text>
-            <text x="375" y="85" text-anchor="middle">
-              TURN
-            </text>
-          </>
-        )}
-        {kind === "sensors" && (
-          <>
-            <g class="curriculum-lines">
-              <path
-                class="curriculum-accent-line"
-                d="M115 165h70m-12-10 12 10-12 10M285 165h70m-12-10 12 10-12 10M405 207v63H65v-63"
-              />
-              {[65, 235, 405].map((x) => (
-                <circle cx={x} cy="165" r="47" />
-              ))}
-              <path
-                class="curriculum-faint-line"
-                d="M65 80v35M235 80v35M405 80v35"
-              />
-            </g>
-            <text x="65" y="171" text-anchor="middle">
-              READ
-            </text>
-            <text x="235" y="171" text-anchor="middle">
-              DECIDE
-            </text>
-            <text x="405" y="171" text-anchor="middle">
-              ACT
-            </text>
-            <text x="240" y="55" text-anchor="middle">
-              ANALOG / DIGITAL · I²C / SPI
-            </text>
-            <text x="240" y="310" text-anchor="middle">
-              INPUT → STATE → ACTION
-            </text>
-          </>
-        )}
-        {kind === "calibration" && (
-          <>
-            <g class="curriculum-lines">
-              <path d="M65 55v215h355" />
-              <path
-                class="curriculum-faint-line"
-                d="M65 105h355M65 160h355M65 215h355M135 55v215M205 55v215M275 55v215M345 55v215"
-              />
-              <path
-                class="curriculum-accent-line"
-                d="m80 223 42-61 42 34 42-62 42 22 42-48 42 14 42-28 40-8"
-              />
-              {[
-                [80, 223],
-                [122, 162],
-                [164, 196],
-                [206, 134],
-                [248, 156],
-                [290, 108],
-                [332, 122],
-                [374, 94],
-              ].map(([x, y]) => (
-                <circle cx={x} cy={y} r="5" />
-              ))}
-            </g>
-            <text x="75" y="36">
-              SENSOR READINGS
-            </text>
-            <text x="240" y="312" text-anchor="middle">
-              CALIBRATE → TEST → TUNE
-            </text>
-          </>
-        )}
-        {kind === "interface" && (
-          <>
-            <g class="curriculum-lines">
-              <rect x="265" y="35" width="145" height="265" rx="18" />
-              <path d="M310 52h55M285 255h105M317 282h40M300 145h75v65h-75zM338 158v38m-18-18h36" />
-              <path
-                class="curriculum-accent-line"
-                d="M205 135h40m-12-10 12 10-12 10M245 210h-40m12-10-12 10 12 10M290 105l20-18 20 10 25-25 30 5"
-              />
-              <rect x="60" y="125" width="125" height="105" rx="8" />
-              {[45, 185].map((x) =>
-                [137, 192].map((y) => (
-                  <rect x={x} y={y} width="15" height="25" rx="3" />
-                )),
-              )}
-            </g>
-            <text x="123" y="100" text-anchor="middle">
-              ROVER
-            </text>
-            <text x="123" y="273" text-anchor="middle">
-              CONTROL / MONITOR
-            </text>
-          </>
-        )}
-      </svg>
-    )}
+<figure
+  class="curriculum-visual"
+  data-rover-film
+  data-atlas={atlas}
+  data-phases={JSON.stringify(scene.phases)}
+  data-caption={scene.caption}
+>
+  <div class="curriculum-frame">
+    <img
+      src={poster}
+      width="800"
+      height="560"
+      loading="lazy"
+      decoding="async"
+      alt={`Chronos rover: ${scene.phases.at(-1)}`}
+      data-film-poster
+    />
+    <canvas
+      width="800"
+      height="560"
+      hidden
+      aria-hidden="true"
+      data-film-canvas
+    ></canvas>
   </div>
-  <figcaption>
-    {Object.entries(captions).find(([key]) => key === kind)?.[1]}
+  <figcaption class="curriculum-figcaption">
+    <span class="curriculum-fig">
+      Fig. {n}
+      <span class="curriculum-phase" data-film-phase>
+        {scene.phases.at(-1)}
+      </span>
+    </span>
+    <span class="curriculum-caption">{scene.caption}</span>
   </figcaption>
 </figure>
