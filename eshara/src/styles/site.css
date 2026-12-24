@@ -673,7 +673,7 @@ h3 {
 }
 
 .mark {
-  fill: rgb(142 195 216 / 34%);
+  fill: rgb(184 168 224 / 45%);
   stroke: var(--ground);
   stroke-width: 9;
   opacity: 0;

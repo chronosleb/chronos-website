@@ -18,6 +18,7 @@
 // them, and fails if one is far from Blender's own picture of it.
 import fs from "node:fs";
 import path from "node:path";
+import prettier from "prettier";
 import sharp from "sharp";
 import { STACK } from "../eshara/src/data/fingers.js";
 import { GROUND } from "../eshara/src/data/theme.js";
@@ -69,6 +70,36 @@ const layers = Object.fromEntries(
     for (let c = 0; c < 3; c++)
       rest[i + c] = Math.round((rest[i + c] * a + fist[i + c] * b) / (a + b));
     rest[i + 3] = Math.round(255 * (a + b));
+  }
+}
+
+// Lays a layer on what is under it, as a canvas does.
+const over = (under, layer) => {
+  for (let i = 0; i < W * H * 4; i += 4) {
+    const a = layer[i + 3] / 255;
+    if (!a) continue;
+    const b = (under[i + 3] / 255) * (1 - a);
+    for (let c = 0; c < 3; c++)
+      under[i + c] = (layer[i + c] * a + under[i + c] * b) / (a + b);
+    under[i + 3] = 255 * (a + b);
+  }
+};
+
+// With the index folded and the thumb open, a sliver of the fabric between them
+// belongs to neither. It goes with the open thumb, under the index.
+{
+  const made = Float32Array.from(rest);
+  for (const f of STACK)
+    over(made, layers[FINGERS[f]][FINGERS[f] === "index" ? LEVELS - 1 : 0]);
+  const real = poses["check-index"];
+  for (let i = 0; i < W * H * 4; i += 4) {
+    const missing = Math.min(real[i + 3] - made[i + 3], open[i + 3]);
+    if (missing < 40) continue;
+    for (const thumb of layers.thumb.slice(0, 4))
+      if (thumb[i + 3] < missing) {
+        for (let c = 0; c < 3; c++) thumb[i + c] = real[i + c];
+        thumb[i + 3] = real[i + 3];
+      }
   }
 }
 
@@ -179,16 +210,6 @@ await Promise.all(
 // nick of three pixels on the page, by the index finger). Its light may differ
 // a little: a finger is lit as if its neighbours stood, and folded ones let
 // more through.
-const over = (under, layer) => {
-  for (let i = 0; i < W * H * 4; i += 4) {
-    const a = layer[i + 3] / 255;
-    if (!a) continue;
-    const b = (under[i + 3] / 255) * (1 - a);
-    for (let c = 0; c < 3; c++)
-      under[i + c] = (layer[i + c] * a + under[i + c] * b) / (a + b);
-    under[i + 3] = 255 * (a + b);
-  }
-};
 for (const [name, bends] of Object.entries({ open: {}, ...facts.checks })) {
   const made = Float32Array.from(rest);
   for (const f of STACK) over(made, layers[FINGERS[f]][bends[FINGERS[f]] ?? 0]);
@@ -265,8 +286,8 @@ const part = (name) => px(facts.parts[`Ishara_${name}`]);
 const [ww, wh] = facts.wrist.size;
 fs.writeFileSync(
   path.join(root, "eshara", "src", "data", "hand.json"),
-  `${JSON.stringify(
-    {
+  await prettier.format(
+    JSON.stringify({
       size: [width, HEIGHT],
       cuff: Math.round((cuff - crop.top) * s),
       levels: LEVELS,
@@ -284,10 +305,9 @@ fs.writeFileSync(
           Math.round((y * H - palmCrop.top) * s),
         ]),
       },
-    },
-    null,
-    2,
-  )}\n`,
+    }),
+    { parser: "json" },
+  ),
 );
 console.log({ width, HEIGHT, cuff: Math.round((cuff - crop.top) * s) }, sizes);
 if (problems.length)
