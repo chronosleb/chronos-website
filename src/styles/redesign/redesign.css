@@ -3130,6 +3130,7 @@ section:focus {
 
 .eshara-stands {
   margin: clamp(40px, 5vw, 64px) 0 0;
+  text-wrap: balance;
   font-family: var(--display);
   font-size: 1.35rem;
   font-weight: 800;

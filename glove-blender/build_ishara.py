@@ -1,4 +1,4 @@
-"""Ishara, the Chronos sign-language glove, as a finished product.
+"""E-Shara (once Ishara), the sign-language glove, as a finished product.
 
 Rami, 2026-12-17: "a very realistic, elegant, nice, detailed, high quality
 model" of the glove in the Ishara photos, made "neat, not cheap like a
