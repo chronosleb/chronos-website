@@ -1,0 +1,24 @@
+---
+// E-Shara's mark: five bars, a hand held up, thumb first. `bent` folds one:
+// the header folds the finger of the page you are on.
+import { HEIGHTS } from "../data/fingers.js";
+
+const { bent = -1 } = Astro.props;
+const H = 40;
+const bars = HEIGHTS.map((height, i) => {
+  const h = Math.round(height * H * 1.08 * (i === bent ? 0.5 : 1));
+  return { x: i * 9, y: H - h, h };
+});
+---
+
+<svg
+  class="bars"
+  viewBox={`0 0 42 ${H}`}
+  width="42"
+  height={H}
+  aria-hidden="true"
+>
+  {bars.map((b) => (
+    <rect x={b.x} y={b.y} width="6" height={b.h} rx="3" />
+  ))}
+</svg>

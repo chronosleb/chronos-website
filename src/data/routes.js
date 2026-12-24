@@ -28,8 +28,8 @@ export const ROUTES = [
   // Product Development's university stream, by the name students search.
   page("final-year-projects", "/final-year-projects/", { nav: "programs" }),
   page("projects", "/projects/"),
-  page("sign-language", "/projects/sign-language/", {
-    hash: "projects/sign-language",
+  page("e-shara", "/projects/e-shara/", {
+    hash: "projects/e-shara",
     nav: "projects",
   }),
   // Our work, made for Rami's INJAZ application (2026-12-16) with the projects
@@ -54,10 +54,12 @@ export const ROUTES = [
  * programs were renumbered from five to four (docs/content/
  * program-route-migration.md): the old 05 is now 04, and the old 04's
  * program is part of 03. `#programs/04` itself opens the new 04, which says
- * where the old one went.
+ * where the old one went. The Sign Language Project became E-Shara
+ * (2026-12-24); its old address redirects too (public/_redirects).
  */
 export const OLD_HASHES = {
   "programs/05": "program-04",
+  "projects/sign-language": "e-shara",
   "programs/product-development": "program-03",
   "programs/product-development-and-enterprise-support": "program-03",
 };

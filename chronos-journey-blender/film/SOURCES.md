@@ -13,11 +13,10 @@ Retrieved December 5, 2026.
 
 ## From this repository
 
-- The rover in the first Programs exhibit is the one students build, on the
-  lab's printed chassis, built from code by `rover-blender/chassis/chassis_rover.py`
+- The rover (in the Pre-University curriculum) is the one students build, on
+  the lab's printed chassis, built from code by `rover-blender/chassis/chassis_rover.py`
   (its wheels, ESP32 and ultrasonic sensor come from `chronos_rover.blend`).
-- The glove in the third Programs exhibit (and on Projects and Sign
-  Language) is Ishara, built from code by `glove-blender/build_ishara.py`
+- The glove (on Services, Projects and its own page) is E-Shara, built from code by `glove-blender/build_ishara.py`
   on the right hand of the MakeHuman base mesh (CC0, see
   `chronos-journey-blender/human-story/third-party/`). Its display is drawn
   with Space Grotesk (the site's font) and Noto Sans Arabic (SIL Open Font

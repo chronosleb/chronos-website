@@ -7,8 +7,10 @@ import { ROUTING, SITE_DIR } from "./tests/site.js";
 // Ports can be changed to run two test sessions side by side.
 const SITE_PORT = Number(process.env.SITE_PORT || 4173);
 const BASELINE_PORT = Number(process.env.BASELINE_PORT || 4174);
+const ESHARA_PORT = Number(process.env.ESHARA_PORT || 4176);
 const SITE = `http://127.0.0.1:${SITE_PORT}`;
 const BASELINE = `http://127.0.0.1:${BASELINE_PORT}`;
+const ESHARA = `http://127.0.0.1:${ESHARA_PORT}`;
 
 // Set by scripts/test-visual.mjs, after scripts/prepare-baseline.mjs.
 const visual = process.env.CHRONOS_VISUAL === "1";
@@ -94,6 +96,13 @@ export default defineConfig({
       use: { baseURL: SITE },
       metadata: { routing: ROUTING, webgl: true },
     },
+    // E-Shara's own site (eshara/), built with `npm run eshara:build`.
+    {
+      name: "eshara",
+      testDir: "tests/eshara",
+      fullyParallel: true,
+      use: { baseURL: ESHARA },
+    },
     {
       name: "visual-baseline",
       testDir: "tests/visual",
@@ -121,6 +130,12 @@ export default defineConfig({
             reuseExistingServer: false,
           },
         ]
-      : []),
+      : [
+          {
+            command: `node scripts/serve.mjs dist-eshara --port ${ESHARA_PORT}`,
+            url: `${ESHARA}/`,
+            reuseExistingServer: false,
+          },
+        ]),
   ],
 });

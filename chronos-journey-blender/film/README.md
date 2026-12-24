@@ -30,7 +30,7 @@ transparent ground so it sits on the page.
 | Services, electronics and robotics | `exhibit_robot.py`     | A small robot arm placing the processor on a routed board            |
 | Services, 3D printing              | `exhibit_print.py`     | A printer building a herringbone gear, infill and all                |
 | Services, custom engineering       | `exhibit_line.py`      | A bottling line whose press caps the bottles                         |
-| Services, products; Sign Language  | `exhibit_glove.py`     | E-Shara, the sign-language glove (`glove-blender/`), fingers closing |
+| Services, products; E-Shara        | `exhibit_glove.py`     | E-Shara, the sign language glove (`glove-blender/`), fingers closing |
 | The space                          | `exhibit_lab.py`       | What the lab has, as a cutaway model                                 |
 | Pre-University                     | `exhibit_rover.py`     | The rover students build (`rover-blender/chassis/`), rolling         |
 

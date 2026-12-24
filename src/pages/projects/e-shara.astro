@@ -1,0 +1,186 @@
+---
+// E-Shara, the glove that translates Lebanese Sign Language: the glove,
+// turning beside its opening (which stays word for word: PROJECTS' summary,
+// projects.js); what it is and how it reads a sign; where it came from, with
+// its first team credited; where it stands on the way to a company (Product
+// Development's five steps); who should write to the team; and the questions
+// people ask. Every fact is in eshara.js, which the project's own site
+// (eshara/) reads too. In the redesign's look (RedesignPage): its way back
+// leads to the homepage's Products.
+import Exhibit from "../../components/redesign/Exhibit.astro";
+import PageCta from "../../components/redesign/PageCta.astro";
+import PageHead from "../../components/redesign/PageHead.astro";
+import QA from "../../components/redesign/QA.astro";
+import Slate from "../../components/redesign/Slate.astro";
+import Unbroken from "../../components/redesign/Unbroken.astro";
+import RedesignPage from "../../layouts/RedesignPage.astro";
+import {
+  ARABIC,
+  FOR,
+  LANGUAGE,
+  LAU,
+  PARTS,
+  REASONS,
+  SITE,
+  STATUS,
+  STEPS,
+  STORY,
+  TALK,
+} from "../../data/eshara.js";
+import { EMAIL } from "../../data/identity.js";
+import { enterpriseProcess } from "../../data/programs.js";
+import { PROJECTS } from "../../data/projects.js";
+import { route, url } from "../../data/routes.js";
+
+const page = route("e-shara");
+const project = PROJECTS.find((p) => p.route === "e-shara");
+if (!project) throw new Error("E-Shara is missing from projects.js");
+const facts = [
+  ["Status", STATUS],
+  ["Translates", LANGUAGE],
+  ["Began", `${LAU.year}, at LAU`],
+  ["Developed by", "Chronos, in Beirut"],
+];
+// The story's years, large, as the steps' numbers.
+const YEARS = ["2024", "2026", "Now"];
+const story = STORY.map((s, i) => ({ ...s, year: YEARS[i] }));
+// Where it stands: step 03 of 05 (product-development.astro says the same).
+const AT = 3;
+const steps = enterpriseProcess.map((step, i) => ({
+  step,
+  n: String(i + 1).padStart(2, "0"),
+  done: i + 1 < AT,
+  here: i + 1 === AT,
+}));
+---
+
+<RedesignPage route={page}>
+  <PageHead route={page}>
+    <Fragment slot="title">
+      E-Shara, the sign language <em>glove</em>.
+    </Fragment>
+    {project.summary}
+    <div slot="extra" class="acts page-head-acts">
+      <a class="pill red" href="#talk">
+        Talk to the team
+      </a>
+      <a class="more" href={`${SITE}/`}>
+        Visit the E-Shara site
+      </a>
+    </div>
+    <Exhibit slot="visual" kind="glove" eager />
+  </PageHead>
+
+  <section class="band b-alt" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="page-cols">
+        <div>
+          <Slate label="In short" />
+          <h2 id="how-h">How it reads a sign</h2>
+          <dl class="facts">
+            {facts.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div class="page-prose">
+          <p class="lead">
+            E-Shara is for {FOR.charAt(0).toLowerCase() + FOR.slice(1)}
+          </p>
+          <p>
+            Its name plays on <span lang="ar">{ARABIC}</span> (ishara), Arabic
+            for “a sign”. {STEPS.map((s) => s.text).join(" ")}
+          </p>
+        </div>
+      </div>
+      <div class="offers eshara-parts">
+        {PARTS.map((p) => (
+          <article>
+            <h3>{p.name}</h3>
+            <p>{p.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band b-light" aria-labelledby="story-h">
+    <div class="wrap">
+      <Slate label="Its story" />
+      <h2 class="display" id="story-h">
+        From a capstone to a <em>product</em>.
+      </h2>
+      <ol class="page-steps eshara-story">
+        {story.map((s) => (
+          <li>
+            <b aria-hidden="true">{s.year}</b>
+            <strong>{s.title}</strong>
+            <span>
+              <Unbroken text={s.text} />
+            </span>
+            {s.link && (
+              <a class="more" href={s.link.href}>
+                {s.link.text}
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
+      <h3 class="eshara-stands">Where it stands on the way to a company</h3>
+      <ol
+        class="page-steps steps-5 steps-progress"
+        aria-label="On the way to a company"
+      >
+        {steps.map((s) => (
+          <li
+            class:list={{ done: s.done, here: s.here }}
+            aria-current={s.here ? "step" : undefined}
+          >
+            <b aria-hidden="true">{s.n}</b>
+            <strong>{s.step}</strong>
+            {s.here && <span>E-Shara is here</span>}
+          </li>
+        ))}
+      </ol>
+      <div class="acts eshara-more">
+        <a class="more" href={url("program-03")}>
+          How Product Development works
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band b-alt" id="talk" aria-labelledby="talk-h">
+    <div class="wrap">
+      <Slate label="Talk to the team" />
+      <h2 class="display" id="talk-h">
+        Tell us who <em>you</em> are.
+      </h2>
+      <p class="lead">
+        Pick the one that fits: WhatsApp opens with your first line written. Or
+        email <a href={TALK.mail}>{EMAIL}</a>. No phone call needed.
+      </p>
+      <div class="reasons">
+        {REASONS.map((r) => (
+          <a href={r.whatsapp}>
+            <h3>{r.who}</h3>
+            <p>{r.text}</p>
+            <span class="reason-go">{r.action}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <QA name="e-shara" />
+
+  <PageCta>
+    Put your hand in the <em>glove</em>.
+    <Fragment slot="copy">
+      Visits to the lab in Makdisi, Beirut are by appointment.
+    </Fragment>
+  </PageCta>
+</RedesignPage>
