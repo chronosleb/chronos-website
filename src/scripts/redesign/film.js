@@ -31,7 +31,10 @@ const HERO_SHOT = 3; // the landing plays the production scene on a loop
 // scrolling the scroll itself already glides, so the film follows it closer.
 const EASE = 7.5;
 const EASE_SMOOTH = 11;
-const HERO_FPS = 10; // the landing's loop, blended between frames
+// The landing's loop, blended between frames. The production shot ends where
+// it starts (chronos-journey-blender/film/shots/production.py), so it runs
+// on, always forwards.
+const HERO_FPS = 11;
 const FLOW_MS = 40; // the name's dots move about 25 times a second
 const HERO_MS = 33; // the landing redraws about 30 times a second at rest
 
@@ -348,8 +351,7 @@ function play(film) {
   // moves, and scrolling, resizing or a new frame wakes it.
   let current = 0;
   let target = 0;
-  let heroPos = 16;
-  let heroDir = 1;
+  let heroPos = 24; // the poster's frame, so the loop starts from it
   let lastTime = 0;
   let lastFlow = 0;
   let lastHero = 0;
@@ -376,10 +378,8 @@ function play(film) {
     const moving = current !== target;
     const landing = engaged && visible && current < HOLD * 0.25;
     if (landing) {
-      heroPos += heroDir * HERO_FPS * dt;
       const n = count(HERO_SHOT) - 1;
-      if (heroPos >= n) ((heroPos = n), (heroDir = -1));
-      if (heroPos <= 0) ((heroPos = 0), (heroDir = 1));
+      if (n) heroPos = (heroPos + HERO_FPS * dt) % n;
     }
     const flowing = visible && current > END + OUT * 0.7;
     let flowTick = false;
@@ -405,7 +405,7 @@ function play(film) {
     }
     if (landing) {
       const n = count(HERO_SHOT) - 1;
-      warm(HERO_SHOT, n ? heroPos / n : 0, heroDir);
+      warm(HERO_SHOT, n ? heroPos / n : 0, 1);
     }
     if (visible && (moving || landing || flowing)) wake();
     else lastTime = 0;

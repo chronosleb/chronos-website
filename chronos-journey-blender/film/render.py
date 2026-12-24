@@ -54,6 +54,17 @@ def bake(scene, shot, state, motion, count, aspect):
     scene.render.motion_blur_shutter = getattr(shot, "SHUTTER", 0.45)
 
 
+def shown_in(scene, motion, frames):
+    """For each frame, which of the things that come and go are there."""
+    switches = [obj for obj, paths in motion.items if "hide_render" in paths] if motion else []
+    out = []
+    for index in frames:
+        if switches:
+            scene.frame_set(index)
+        out.append(tuple(obj.hide_render for obj in switches))
+    return out
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
@@ -101,10 +112,18 @@ def main():
     motion = state.get("motion") if isinstance(state, dict) else None
     if motion:
         bake(scene, shot, state, motion, count, args.aspect)
+    todo = []
     for index in frames:
         path = os.path.join(folder, f"{index:03d}.png")
         if os.path.isfile(path) and not args.preview and args.frames == "all":
             continue  # resume an interrupted render
+        todo.append((index, path))
+    shown = shown_in(scene, motion, [index for index, _ in todo])
+    for n, (index, path) in enumerate(todo):
+        # Keeping the scene in memory between frames is faster, but whatever
+        # shares a mesh turns black in the frame where something appears or
+        # disappears: before one of those, let the scene go.
+        scene.render.use_persistent_data = shown[n] == (shown[n + 1] if n + 1 < len(todo) else None)
         t = index / (count - 1) if count > 1 else 0.0
         if motion:
             scene.frame_set(index)

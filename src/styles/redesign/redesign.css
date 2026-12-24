@@ -506,6 +506,21 @@ section:focus {
   text-align: center;
 }
 
+/* The film is bright and busy in the middle: a soft shade under the words
+   keeps them easy to read, without darkening the whole picture. */
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12% -18%;
+  background: radial-gradient(
+    closest-side,
+    rgb(11 22 29 / 42%) 40%,
+    transparent
+  );
+  pointer-events: none;
+}
+
 .boxed {
   display: inline-block;
   margin: 0;
@@ -1095,10 +1110,12 @@ section:focus {
   inset: 8%;
 }
 
-/* The services are framed close: each picture already has its own air. */
+/* The services and the lab are framed close: each picture already has its
+   own air. */
 .reel-panel .reel-obj,
 .svc-grid .reel-obj,
-.svc-stage .reel-obj {
+.svc-stage .reel-obj,
+.exhibit .reel-obj:has([data-spin="lab"]) {
   inset: 3% 0;
 }
 
@@ -4842,6 +4859,10 @@ ol.page-toc {
     justify-items: start;
     padding: 0;
     text-align: left;
+  }
+
+  .film.is-live .hero-copy::before {
+    display: none;
   }
 
   .film.is-live .boxed {

@@ -19,13 +19,15 @@ import path from "node:path";
 import sharp from "sharp";
 
 // The chapters, in order, and where in the shot each one's still comes from:
-// the frame that tells it best on its own.
+// the frame that tells it best on its own. Then its frames' quality: the
+// shots over the whole town are full of small windows, which cost a lot and
+// look the same a step lower.
 const SHOTS = [
-  ["departure", 0.24],
-  ["consumption", 0.5],
-  ["commitment", 0.5],
-  ["production", 0.5],
-  ["society", 1],
+  ["departure", 0.24, 60],
+  ["consumption", 0.5, 60],
+  ["commitment", 0.5, 48],
+  ["production", 0.5, 56],
+  ["society", 1, 48],
 ];
 const ASPECTS = ["wide", "tall"];
 const preview = process.argv.includes("--preview");
@@ -42,7 +44,7 @@ let written = 0;
 for (const aspect of ASPECTS) {
   fs.mkdirSync(path.join(out, aspect), { recursive: true });
   fs.mkdirSync(path.join(out, "stills"), { recursive: true });
-  for (const [index, [shot, rest]] of SHOTS.entries()) {
+  for (const [index, [shot, rest, quality]] of SHOTS.entries()) {
     const folder = path.join(
       masters,
       shot,
@@ -84,7 +86,7 @@ for (const aspect of ASPECTS) {
         // 4:2:0 at this quality is a third of the bytes of WebP for the same
         // look; the film's soft, dark frames compress very well.
         await sharp(source)
-          .avif({ quality: 60, effort: 6, chromaSubsampling: "4:2:0" })
+          .avif({ quality, effort: 6, chromaSubsampling: "4:2:0" })
           .toFile(target);
         written++;
       }
