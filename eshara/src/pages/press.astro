@@ -1,11 +1,8 @@
 ---
-import { Image } from "astro:assets";
-import back from "../../public/press/e-shara-back.jpg";
-import palm from "../../public/press/e-shara-palm.jpg";
-import wrist from "../../public/press/e-shara-wrist.jpg";
 import Head from "../components/Head.astro";
+import Pictures from "../components/Pictures.astro";
 import Site from "../layouts/Site.astro";
-import { PAGES, PICTURES } from "../data/pages.js";
+import { PAGES } from "../data/pages.js";
 import {
   ARABIC,
   CONTINUED_BY,
@@ -30,7 +27,6 @@ const facts = [
   ["Original authors", LAU.authors.join(", ")],
   ["Continued by", `${CONTINUED_BY}, with the Chronos team`],
 ];
-const files = { back, palm, wrist };
 ---
 
 <Site page={PAGES.press}>
@@ -83,21 +79,7 @@ const files = { back, palm, wrist };
     <div class="wrap">
       <h2 id="pictures-h">Pictures to download</h2>
       <p>These are renderings, not photographs. Credit: Chronos.</p>
-      <ul class="pictures">
-        {PICTURES.map(({ path, name, label, alt }) => (
-          <li>
-            <a href={path} download>
-              <Image
-                src={files[name]}
-                alt={alt}
-                widths={[320, 640]}
-                sizes="(max-width: 700px) 90vw, 30vw"
-              />
-              <span>{label}, JPG</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <Pictures />
     </div>
   </section>
 </Site>

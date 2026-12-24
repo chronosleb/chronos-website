@@ -314,8 +314,10 @@ name's other spellings (ishara., e-shara.) to it with a 301.
 - **Facts** come from `src/data/eshara.js`, which the project's page here
   (`/projects/e-shara/`), Projects, `seo.js` and `llms.txt` read too. Both
   sites' structured data gives the project one address (`ENTITY_ID`), so
-  search engines count them as one thing. The Arabic is in
-  `eshara/src/data/arabic.js`; a unit test keeps the two in step.
+  search engines count them as one thing. Every page has an Arabic
+  twin under `/ar/`, with its words in `eshara/src/data/arabic.js`; the two
+  guides, in both languages, are in `guide.js` and `gloves.js`, with a source
+  for every outside claim. Unit tests keep the languages in step.
 - **The opening** (`Word.astro`): the word إشارة in full, and the glove as a
   picture of its own. Pressing a finger folds it and lowers the letter at its
   place; the wrist says how many are up. `hand.js` holds the hand everything

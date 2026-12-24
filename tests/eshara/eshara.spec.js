@@ -3,7 +3,7 @@
 // search engines and AI tools read.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base } from "@playwright/test";
-import { PAGES, PICTURES } from "../../eshara/src/data/pages.js";
+import { PAGES, PICTURES, twinOf } from "../../eshara/src/data/pages.js";
 import { ENTITY_ID, QUESTIONS, SITE } from "../../src/data/eshara.js";
 import { EMAIL, WHATSAPP } from "../../src/data/identity.js";
 
@@ -47,6 +47,15 @@ for (const [size, viewport] of Object.entries(SIZES))
         "href",
         `${SITE}${path}`,
       );
+      // Each language names the other's page, and leads to it.
+      const twin = twinOf(PAGES[name]);
+      for (const p of [PAGES[name], twin])
+        await expect(
+          page.locator(`link[rel="alternate"][hreflang="${p.lang ?? "en"}"]`),
+        ).toHaveAttribute("href", `${SITE}${p.path}`);
+      await expect(
+        page.locator(`.top nav a[href="${twin.path}"]`),
+      ).toBeVisible();
       // The team is one press away on every page.
       await expect(page.locator(`a[href^="mailto:${EMAIL}"]`)).not.toHaveCount(
         0,

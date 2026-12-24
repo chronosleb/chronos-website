@@ -1,0 +1,83 @@
+---
+import Head from "../../components/Head.astro";
+import Pictures from "../../components/Pictures.astro";
+import Site from "../../layouts/Site.astro";
+import {
+  FOR_AR,
+  LAU_AR,
+  ONE_LINE_AR,
+  PARAGRAPH_AR,
+} from "../../data/arabic.js";
+import { PAGES } from "../../data/pages.js";
+import { CONTINUED_BY, LAU, NAME, TALK } from "../../../../src/data/eshara.js";
+import { EMAIL } from "../../../../src/data/identity.js";
+
+const facts = [
+  ["الاسم", `${NAME} (إشارة)`],
+  ["ما هو", "قفّاز ذكيّ يترجم لغة الإشارة اللبنانية إلى كلمات"],
+  ["المرحلة", "نموذج أوّلي يعمل"],
+  ["لمن", FOR_AR],
+  ["يطوّره", "Chronos، مختبر هندسي وحاضنة شركات ناشئة، بيروت"],
+  ["بدأ", `عام 2024-2025، مشروع تخرّج في الهندسة في ${LAU_AR}`],
+  ["أصحابه الأوائل", LAU.authors.join("، ")],
+  ["تتابعه", `${CONTINUED_BY}، مع فريق Chronos`],
+];
+---
+
+<Site page={PAGES.arPress}>
+  <Head letter={3}>
+    <h1>تكتبون عن E-Shara؟</h1>
+    <p>
+      خذوا ما تحتاجون إليه من هذه الصفحة. ولمقابلة أو لأيّ شيء ناقص، راسلوا{" "}
+      <a href={TALK.mail} dir="ltr">
+        {EMAIL}
+      </a>
+      .
+    </p>
+  </Head>
+
+  <section class="paper" aria-labelledby="facts-h">
+    <div class="wrap split">
+      <h2 id="facts-h">المعلومات</h2>
+      <dl class="record">
+        {facts.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="paper ruled" aria-labelledby="copy-h">
+    <div class="wrap split">
+      <h2 id="copy-h">نصوص جاهزة للنقل</h2>
+      <div class="copy">
+        <h3>في سطر</h3>
+        <blockquote>{ONE_LINE_AR}</blockquote>
+        <h3>في فقرة</h3>
+        <blockquote>{PARAGRAPH_AR}</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper ruled" aria-labelledby="name-h">
+    <div class="wrap split">
+      <h2 id="name-h">كتابة الاسم</h2>
+      <p>
+        يُكتب الاسم <strong>E-Shara</strong> بالأحرف اللاتينية، وبالعربية{" "}
+        <strong>إشارة</strong>. وعند ذكر النسخة الأولى، اذكروا أصحابها الأربعة و
+        {LAU_AR}.
+      </p>
+    </div>
+  </section>
+
+  <section class="mist" aria-labelledby="pictures-h">
+    <div class="wrap">
+      <h2 id="pictures-h">صور للتنزيل</h2>
+      <p>هذه رسوم ثلاثية الأبعاد وليست صوراً فوتوغرافية. المصدر: Chronos.</p>
+      <Pictures arabic />
+    </div>
+  </section>
+</Site>

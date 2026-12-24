@@ -1,18 +1,17 @@
 ---
-// The project's three dated steps (STORY in eshara.js), or their Arabic.
-import { STORY } from "../../../src/data/eshara.js";
-import { STORY_AR } from "../data/arabic.js";
-
-const { arabic = false } = Astro.props;
-const story = arabic ? STORY_AR : STORY;
+// Dated steps, one under the other: the project's story, or the gloves of the
+// guide.
+//
+// Props: items ({ when, title, text, link? }), level (their headings').
+const { items, level: Heading = "h3" } = Astro.props;
 ---
 
 <ol class="story">
-  {story.map((s) => (
+  {items.map((s) => (
     <li>
       <span class="when">{s.when}</span>
       <div>
-        <h3>{s.title}</h3>
+        <Heading>{s.title}</Heading>
         <p>{s.text}</p>
         {s.link && (
           <a class="quiet" href={s.link.href}>

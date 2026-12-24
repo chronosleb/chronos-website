@@ -16,7 +16,7 @@ import {
 } from "../../../src/data/identity.js";
 import Bars from "../components/Bars.astro";
 import Reasons from "../components/Reasons.astro";
-import { NAV, PAGES } from "../data/pages.js";
+import { NAV, PAGES, twinOf } from "../data/pages.js";
 import { current, unbroken } from "../scripts/text.js";
 import { CHRONOS_SITE, structuredData } from "../data/schema.js";
 import { GROUND } from "../data/theme.js";
@@ -32,10 +32,22 @@ const jsonLd = JSON.stringify(structuredData({ page, image })).replace(
   "\\u003c",
 );
 const preview = process.env.SITE_ENV === "preview";
-const translated = page.path === "/" || arabic;
+const twin = twinOf(page);
+const [english, inArabic] = arabic ? [twin, page] : [page, twin];
+const nav = NAV[arabic ? "ar" : "en"];
+const contact = arabic ? PAGES.arContact : PAGES.contact;
+const guides = arabic
+  ? [
+      [PAGES.arGuide, "لغة الإشارة اللبنانية"],
+      [PAGES.arGloves, "قفّازات لغة الإشارة"],
+    ]
+  : [
+      [PAGES.guide, "Lebanese Sign Language"],
+      [PAGES.gloves, "Sign language gloves"],
+    ];
 const here = current(page);
 // The finger the mark folds: the header's pages in order, then Contact.
-const bent = [...NAV, PAGES.contact].findIndex((p) => p.path === page.path);
+const bent = [...nav, contact].findIndex((p) => p.path === page.path);
 const content = unbroken(await Astro.slots.render("default"));
 ---
 
@@ -56,17 +68,14 @@ const content = unbroken(await Astro.slots.render("default"));
     <title>{page.title}</title>
     <meta name="description" content={page.description} />
     <link rel="canonical" href={canonical} />
-    {translated && (
-      <>
-        <link rel="alternate" hreflang="en" href={new URL("/", site).href} />
-        <link rel="alternate" hreflang="ar" href={new URL("/ar/", site).href} />
-        <link
-          rel="alternate"
-          hreflang="x-default"
-          href={new URL("/", site).href}
-        />
-      </>
-    )}
+    {twin &&
+      [
+        ["en", english],
+        ["ar", inArabic],
+        ["x-default", english],
+      ].map(([lang, { path }]) => (
+        <link rel="alternate" hreflang={lang} href={new URL(path, site).href} />
+      ))}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={NAME} />
     <meta property="og:locale" content={arabic ? "ar_LB" : "en_US"} />
@@ -114,26 +123,25 @@ const content = unbroken(await Astro.slots.render("default"));
         <span class="visually-hidden">{arabic ? "، البداية" : ", home"}</span>
       </a>
       <nav aria-label={arabic ? "الموقع" : "Site"}>
-        {!arabic &&
-          NAV.map((p) => (
-            <a href={p.path} aria-current={here(p.path)}>
-              {p.nav}
-            </a>
-          ))}
+        {nav.map((p) => (
+          <a href={p.path} aria-current={here(p.path)}>
+            {p.nav}
+          </a>
+        ))}
         {arabic ? (
-          <a href="/" lang="en" hreflang="en">
+          <a href={twin.path} lang="en" hreflang="en">
             English
           </a>
         ) : (
-          <a href="/ar/" lang="ar" hreflang="ar">
+          <a href={twin?.path ?? "/ar/"} lang="ar" hreflang="ar">
             العربية
           </a>
         )}
       </nav>
       <a
         class="button small"
-        href={arabic ? "#talk" : PAGES.contact.path}
-        aria-current={here(PAGES.contact.path)}
+        href={contact.path}
+        aria-current={here(contact.path)}
       >
         {arabic ? "تواصلوا معنا" : "Contact"}
       </a>
@@ -154,17 +162,24 @@ const content = unbroken(await Astro.slots.render("default"));
               <a href={`${CHRONOS_SITE}/`} lang="en">
                 Chronos
               </a>
-              ، مختبر هندسي وحاضنة شركات ناشئة في بيروت.
+              ، مختبر هندسي وحاضنة شركات ناشئة في بيروت. وقد ترون اسمه مكتوباً
+              Eshara أو Ishara.
             </>
           ) : (
             <>
               {NAME} is developed by <a href={`${CHRONOS_SITE}/`}>Chronos</a>,
               an engineering lab and startup incubator in {CITY}. You may also
-              see it written Eshara, Ishara or <span lang="ar">{ARABIC}</span>.{" "}
-              <a href={PAGES.guide.path}>About Lebanese Sign Language</a>
+              see it written Eshara, Ishara or <span lang="ar">{ARABIC}</span>.
             </>
           )}
         </p>
+        <nav aria-label={arabic ? "أدلّة" : "Guides"}>
+          {guides.map(([p, name]) => (
+            <a href={p.path} aria-current={here(p.path)}>
+              {name}
+            </a>
+          ))}
+        </nav>
         <address lang="en" dir="ltr">
           <a href={TALK.mail}>{EMAIL}</a>
           <a href={TALK.whatsapp}>WhatsApp {PHONE}</a>

@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import {
+  CAPSTONE_FACTS_AR,
   PARTS_AR,
   QUESTIONS_AR,
   REASONS_AR,
@@ -12,8 +13,14 @@ import {
   STORY_AR,
 } from "../../eshara/src/data/arabic.js";
 import { COUNT, FINGERS } from "../../eshara/src/data/fingers.js";
-import { GUIDE } from "../../eshara/src/data/guide.js";
-import { PAGES } from "../../eshara/src/data/pages.js";
+import {
+  GLOVE_QUESTIONS,
+  GLOVE_QUESTIONS_AR,
+  GLOVES,
+  GLOVES_AR,
+} from "../../eshara/src/data/gloves.js";
+import { GUIDE, GUIDE_AR } from "../../eshara/src/data/guide.js";
+import { NAV, PAGES, twinOf } from "../../eshara/src/data/pages.js";
 import { GROUND, INK } from "../../eshara/src/data/theme.js";
 import { LETTERS, outline } from "../../eshara/src/scripts/word.js";
 import { HOME, moved, OTHER_NAMES } from "../../eshara/worker.js";
@@ -24,6 +31,8 @@ const root = path.resolve(import.meta.dirname, "../..");
 const everything = JSON.stringify([
   Object.values(facts),
   GUIDE,
+  GLOVES,
+  GLOVE_QUESTIONS,
   Object.values(PAGES),
 ]);
 
@@ -46,18 +55,44 @@ test("the capstone's four authors and adviser are credited", () => {
 });
 
 test("questions ask, and answers stay short enough to quote", () => {
-  for (const { q, a } of [...facts.QUESTIONS, ...GUIDE]) {
+  for (const { q, a } of [...facts.QUESTIONS, ...GUIDE, ...GLOVE_QUESTIONS]) {
     assert.match(q, /\?$/, q);
     assert.ok(a.length <= 400, `${q}: ${a.length} characters`);
   }
-  for (const { q } of QUESTIONS_AR) assert.match(q, /؟$/, q);
+  for (const { q } of [...QUESTIONS_AR, ...GUIDE_AR, ...GLOVE_QUESTIONS_AR])
+    assert.match(q, /؟$/, q);
 });
 
-test("the Arabic page keeps step with the English", () => {
+test("the Arabic keeps step with the English", () => {
+  assert.equal(CAPSTONE_FACTS_AR.length, facts.CAPSTONE_FACTS.length);
+  assert.equal(QUESTIONS_AR.length, facts.QUESTIONS.length);
+  // Sources and links are the same pages in both languages.
+  const hrefs = (items) =>
+    items.map(({ source, link, more }) =>
+      [source, link, more].map((l) => l?.href.replace(/^\/ar\//, "/")),
+    );
+  for (const [ar, en] of [
+    [GUIDE_AR, GUIDE],
+    [GLOVE_QUESTIONS_AR, GLOVE_QUESTIONS],
+    [GLOVES_AR, GLOVES],
+    [STORY_AR, facts.STORY],
+    [QUESTIONS_AR, facts.QUESTIONS],
+  ])
+    assert.deepEqual(hrefs(ar), hrefs(en));
   assert.equal(PARTS_AR.length, facts.PARTS.length);
   assert.equal(STEPS_AR.length, facts.STEPS.length);
   assert.equal(STORY_AR.length, facts.STORY.length);
   assert.equal(REASONS_AR.length, facts.REASONS.length);
+});
+
+test("every page has its twin in the other language", () => {
+  for (const page of Object.values(PAGES)) {
+    const twin = twinOf(page);
+    assert.ok(twin, page.path);
+    assert.notEqual(twin.lang, page.lang, page.path);
+    assert.equal(twinOf(twin), page);
+  }
+  assert.deepEqual(NAV.ar.map(twinOf), NAV.en);
 });
 
 test("titles and descriptions fit a search result", () => {

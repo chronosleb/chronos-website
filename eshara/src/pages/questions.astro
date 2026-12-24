@@ -1,4 +1,5 @@
 ---
+import Answers from "../components/Answers.astro";
 import Head from "../components/Head.astro";
 import Site from "../layouts/Site.astro";
 import { PAGES } from "../data/pages.js";
@@ -10,21 +11,5 @@ import { QUESTIONS } from "../../../src/data/eshara.js";
     <h1>Questions, answered.</h1>
     <p>Short answers. If yours isn’t here, ask the team.</p>
   </Head>
-  <section class="paper" aria-label="Questions and answers">
-    <div class="wrap answers">
-      {QUESTIONS.map((item) => (
-        <article>
-          <h2>{item.q}</h2>
-          <div>
-            <p>{item.a}</p>
-            {item.link && (
-              <a class="quiet" href={item.link.href}>
-                {item.link.text}
-              </a>
-            )}
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
+  <Answers items={QUESTIONS} label="Questions and answers" />
 </Site>
