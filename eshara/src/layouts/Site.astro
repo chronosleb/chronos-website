@@ -38,12 +38,12 @@ const nav = NAV[arabic ? "ar" : "en"];
 const contact = arabic ? PAGES.arContact : PAGES.contact;
 const guides = arabic
   ? [
-      [PAGES.arGuide, "لغة الإشارة اللبنانية"],
-      [PAGES.arGloves, "قفّازات لغة الإشارة"],
+      { path: PAGES.arGuide.path, name: "لغة الإشارة اللبنانية" },
+      { path: PAGES.arGloves.path, name: "قفّازات لغة الإشارة" },
     ]
   : [
-      [PAGES.guide, "Lebanese Sign Language"],
-      [PAGES.gloves, "Sign language gloves"],
+      { path: PAGES.guide.path, name: "Lebanese Sign Language" },
+      { path: PAGES.gloves.path, name: "Sign language gloves" },
     ];
 const here = current(page);
 // The finger the mark folds: the header's pages in order, then Contact.
@@ -129,7 +129,7 @@ const content = unbroken(await Astro.slots.render("default"));
           </a>
         ))}
         {arabic ? (
-          <a href={twin.path} lang="en" hreflang="en">
+          <a href={twin?.path ?? "/"} lang="en" hreflang="en">
             English
           </a>
         ) : (
@@ -174,8 +174,8 @@ const content = unbroken(await Astro.slots.render("default"));
           )}
         </p>
         <nav aria-label={arabic ? "أدلّة" : "Guides"}>
-          {guides.map(([p, name]) => (
-            <a href={p.path} aria-current={here(p.path)}>
+          {guides.map(({ path, name }) => (
+            <a href={path} aria-current={here(path)}>
               {name}
             </a>
           ))}

@@ -3,7 +3,10 @@
 // guide.
 //
 // Props: items ({ when, title, text, link? }), level (their headings').
-const { items, level: Heading = "h3" } = Astro.props;
+import { steps } from "../scripts/text.js";
+
+const { level: Heading = "h3" } = Astro.props;
+const items = steps(Astro.props.items);
 ---
 
 <ol class="story">

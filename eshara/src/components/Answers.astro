@@ -4,7 +4,10 @@
 //
 // Props: items ({ q, a, source?, link?, more? }), arabic, label (the
 // section's name for screen readers).
-const { items, arabic = false, label } = Astro.props;
+import { answers } from "../scripts/text.js";
+
+const { arabic = false, label } = Astro.props;
+const items = answers(Astro.props.items);
 ---
 
 <section class="paper" aria-label={label}>
