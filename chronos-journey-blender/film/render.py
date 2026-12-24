@@ -1,18 +1,20 @@
-"""Render a shot of the homepage film.
+"""Render a shot of the homepage film, or one of the exhibits.
 
     blender -b --python chronos-journey-blender/film/render.py -- --shot departure
 
 Options (after the `--`):
     --shot NAME       departure, consumption, commitment, production or society
-    --aspect wide     wide (16:9, desktops) or tall (9:16, phones)
+    --aspect wide     wide (16:9, desktops), tall (9:16, phones) or exhibit
     --frames all      "all", or a list such as 0,12,23
     --preview         a quarter of the pixels and fewer samples, for composing
     --out DIR         where the PNG frames go (default .cache/film/frames)
     --blend           also save the built scene as a .blend, to open and edit
 
-Run it with the film's own Blender profile so the MPFB add-on is found:
-    BLENDER_USER_RESOURCES=.cache/film/blender-user
-A shot builds its scene once and then only moves the camera per frame.
+Add --factory-startup before --python, so your own Blender settings stay out of it.
+A shot builds its scene once and then moves the camera, and whatever else
+moves in it, per frame. A shot of the film also says what moves
+(state["motion"], a kit.model.Motion): it's sampled into keyframes first, so
+a real shutter blurs it.
 """
 
 import argparse
@@ -27,11 +29,29 @@ FILM = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(FILM))
 sys.path.insert(0, FILM)
 
-from kit import core, humans  # noqa: E402
+from kit import core  # noqa: E402
 
 # The masters the site's frames are encoded from.
 # "exhibit" is the Programs page: one subject, alone, on a transparent ground.
 SIZES = {"wide": (1600, 900), "tall": (720, 1280), "exhibit": (1200, 840)}
+
+
+def bake(scene, shot, state, motion, count, aspect):
+    """Sample the shot's movement into keyframes, one per frame, for motion blur."""
+    bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"
+    previous = {}
+    for index in range(count):
+        shot.frame(state, index / (count - 1), aspect)
+        for obj, paths in motion.items:
+            if "rotation_euler" in paths:
+                turn = obj.rotation_euler.copy()
+                if obj in previous:
+                    turn.make_compatible(previous[obj])
+                    obj.rotation_euler = turn
+                previous[obj] = turn
+        motion.key(index)
+    scene.render.use_motion_blur = True
+    scene.render.motion_blur_shutter = getattr(shot, "SHUTTER", 0.45)
 
 
 def main():
@@ -50,7 +70,6 @@ def main():
     started = time.time()
     shot = importlib.import_module("shots." + args.shot)
     scene = core.reset()
-    humans.reset()
     width, height = SIZES[args.aspect]
     scale = args.scale or (0.6 if args.preview else 1.0)
     core.setup_render(
@@ -79,12 +98,18 @@ def main():
     if args.blend:
         shot.frame(state, 0.5, args.aspect)
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(folder, args.shot + ".blend"))
+    motion = state.get("motion") if isinstance(state, dict) else None
+    if motion:
+        bake(scene, shot, state, motion, count, args.aspect)
     for index in frames:
         path = os.path.join(folder, f"{index:03d}.png")
         if os.path.isfile(path) and not args.preview and args.frames == "all":
             continue  # resume an interrupted render
         t = index / (count - 1) if count > 1 else 0.0
-        shot.frame(state, t, args.aspect)
+        if motion:
+            scene.frame_set(index)
+        else:
+            shot.frame(state, t, args.aspect)
         scene.render.filepath = path
         tick = time.time()
         bpy.ops.render.render(write_still=True)

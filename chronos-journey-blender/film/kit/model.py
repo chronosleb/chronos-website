@@ -683,7 +683,7 @@ def airliner(kit, tail=None, coll=None):
     plane = props.airliner("Airliner", tail_colour=core.srgb("#23404f"))
     body = core.principled("airliner resin", core.srgb("#eceae4"), rough=0.42, spec=0.45)
     grey = core.principled("airliner grey", core.srgb("#9aa2a6"), rough=0.5)
-    repaint(plane, {"_white": body, "_grey": grey, "_lip": grey, "_tyre": kit.dark, "_strut": kit.steel})
+    repaint(plane, {"_white": body, "_lip": grey, "_tyre": kit.dark, "_strut": kit.steel})
     root = core.empty("Plane")
     plane.parent = root
     plane.rotation_euler = (0, 0, math.radians(90))
