@@ -42,9 +42,16 @@ test("old # links to the renumbered programs still lead somewhere", async ({
 });
 
 test("the glove's old address leads to its new one", async ({ page }) => {
-  await page.goto("/projects/sign-language/");
-  await expect(page).toHaveURL(/\/projects\/e-shara\/$/);
-  await expect(page.locator("h1")).toContainText("E-Shara");
+  for (const path of [
+    "/projects/sign-language/",
+    "/projects/sign-language/index.html",
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/projects\/e-shara\/$/);
+    await expect(page.locator("h1")).toContainText("E-Shara");
+  }
+  await page.goto("/work/#ishara");
+  await expect(page.locator("#e-shara")).toHaveClass(/\bon\b/);
 });
 
 test("a # name that isn't a page stays on the home page", async ({ page }) => {

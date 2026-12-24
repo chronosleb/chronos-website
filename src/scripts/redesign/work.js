@@ -118,8 +118,11 @@ export function startWork() {
     true,
   );
 
+  // A project's old name in a link still opens it.
+  const renamed = new Map([["ishara", "e-shara"]]);
   const fromHash = (first) => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    const name = decodeURIComponent(location.hash.slice(1));
+    const id = renamed.get(name) ?? name;
     if (!panelOf(id)) return;
     show(id, { instant: first });
     if (first && document.readyState !== "complete")

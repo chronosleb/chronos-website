@@ -81,7 +81,8 @@ apply at once. A hook of your own that is already there is left alone, and
 (as husky does): it switches off the org's guardrails.
 
 Running the checks in two checkouts at once? Give one of them other ports:
-`SITE_PORT`, `BASELINE_PORT` and `LHCI_PORT` (4173, 4174 and 4175 by default).
+`SITE_PORT`, `BASELINE_PORT`, `LHCI_PORT` and `ESHARA_PORT` (4173, 4174, 4175 and
+4176 by default).
 
 ## Commands
 

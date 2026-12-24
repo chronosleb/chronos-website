@@ -83,6 +83,7 @@ press pictures and where the parts are (`eshara/src/data/hand.json`):
 
 ```bash
 blender -b --factory-startup --python glove-blender/render_fingers.py
+blender -b --factory-startup --python glove-blender/render_fingers.py -- --only open,wrist --lit
 node scripts/encode-hand.mjs
 ```
 

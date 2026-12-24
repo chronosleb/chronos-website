@@ -10,7 +10,7 @@
 //
 // For E-Shara's own site, after `npm run eshara:build`, add its two folders:
 //
-//   SITE_URL=https://eshara.chronosleb.com node scripts/indexnow.mjs --public eshara/public --dist dist-eshara
+//   node scripts/indexnow.mjs --site https://eshara.chronosleb.com --public eshara/public --dist dist-eshara
 //
 // It reads the page list from the built sitemap (dist/), so run it after
 // `npm run build`. The key is the name and the content of a text file in
@@ -18,6 +18,7 @@
 // check that the notice comes from the site. It is public by design.
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -63,21 +64,24 @@ export function payload(siteUrl, key, urls) {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const siteUrl = process.env.SITE_URL;
-  if (!siteUrl) {
-    console.error("Set SITE_URL, for example SITE_URL=https://chronosleb.com");
-    process.exit(1);
-  }
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
   const { values } = parseArgs({
     options: {
+      site: { type: "string", default: process.env.SITE_URL },
       public: { type: "string", default: "public" },
       dist: { type: "string", default: "dist" },
       "dry-run": { type: "boolean" },
     },
   });
+  if (!values.site) {
+    console.error("Set SITE_URL or --site, for example https://chronosleb.com");
+    process.exit(1);
+  }
   const body = payload(
-    siteUrl,
+    values.site,
     findKey(path.resolve(ROOT, values.public)),
     sitemapUrls(path.resolve(ROOT, values.dist)),
   );

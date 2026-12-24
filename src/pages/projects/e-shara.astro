@@ -116,7 +116,7 @@ const steps = enterpriseProcess.map((step, i) => ({
       <ol class="page-steps eshara-story">
         {story.map((s) => (
           <li>
-            <b aria-hidden="true">{s.year}</b>
+            <b>{s.year}</b>
             <strong>{s.title}</strong>
             <span>
               <Unbroken text={s.text} />

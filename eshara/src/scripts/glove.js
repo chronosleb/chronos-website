@@ -94,6 +94,7 @@ export function startScreens() {
       screen.querySelector("[data-ar]").textContent = arabic;
       screen.querySelector("[data-en]").textContent = english;
     }
+    // Only the first: a page with two pictures says it once.
     const said = document.querySelector("[data-said]");
     if (said)
       said.textContent = said.dataset.said
