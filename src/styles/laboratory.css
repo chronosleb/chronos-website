@@ -331,7 +331,7 @@ body.lab-site {
 
 /* Once the film has a frame, the still under it has done its job. */
 .lab-film-glove[data-glove-ready="true"] .lab-film-still,
-.lab-film-circuit[data-circuit-ready="true"] .lab-film-still {
+.lab-film-lab[data-lab-ready="true"] .lab-film-still {
   visibility: hidden;
 }
 

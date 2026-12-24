@@ -1095,6 +1095,13 @@ section:focus {
   inset: 8%;
 }
 
+/* The services are framed close: each picture already has its own air. */
+.reel-panel .reel-obj,
+.svc-grid .reel-obj,
+.svc-stage .reel-obj {
+  inset: 3% 0;
+}
+
 .reel-obj img,
 .reel-obj canvas {
   position: absolute;
@@ -1148,103 +1155,6 @@ section:focus {
   font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
-}
-
-/* 3D printing: the Chronos gear, printed layer by layer. */
-.reel-print {
-  position: absolute;
-  inset: 16% 0 6%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.reel-print-box {
-  position: relative;
-  width: min(44%, 260px);
-  aspect-ratio: 200 / 206;
-}
-
-.reel-print-part {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to top,
-    var(--red) 0 4px,
-    var(--red-2) 4px 5px
-  );
-  mask: url("../../assets/brand/chronos-mark-red.svg") center / contain
-    no-repeat;
-  animation: reel-print 9s infinite;
-}
-
-.reel-print-head {
-  position: absolute;
-  right: -14%;
-  bottom: 0;
-  left: -14%;
-  height: 2px;
-  background: var(--ink-2);
-  animation: reel-head 9s infinite;
-}
-
-.reel-print-head::after {
-  content: "";
-  position: absolute;
-  top: -15px;
-  left: 10%;
-  width: 22px;
-  height: 16px;
-  border-radius: 3px 3px 8px 8px;
-  background: var(--ink);
-  box-shadow: 0 6px 0 -3px var(--accent);
-  animation: reel-nozzle 0.7s ease-in-out infinite alternate;
-}
-
-.reel-print-bed {
-  width: min(62%, 360px);
-  height: 8px;
-  margin-top: 4px;
-  border-radius: 4px;
-  background: var(--line-2);
-}
-
-@keyframes reel-print {
-  0% {
-    clip-path: inset(100% 0 0 0);
-    opacity: 1;
-    animation-timing-function: steps(30, end);
-  }
-
-  78%,
-  94% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-
-  100% {
-    clip-path: inset(0 0 0 0);
-    opacity: 0;
-  }
-}
-
-@keyframes reel-head {
-  0% {
-    bottom: 0;
-    animation-timing-function: steps(30, end);
-  }
-
-  78%,
-  100% {
-    bottom: 100%;
-  }
-}
-
-@keyframes reel-nozzle {
-  to {
-    left: calc(90% - 22px);
-  }
 }
 
 /* The last panel: the way in. */
@@ -1376,18 +1286,6 @@ section:focus {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reel-print-part,
-  .reel-print-head,
-  .reel-print-head::after {
-    animation: none;
-  }
-
-  .reel-print-head {
-    display: none;
-  }
-}
-
 /* An exhibit film (src/components/lab/Film.astro): its still, then a canvas */
 .lab-film {
   position: relative;
@@ -1404,7 +1302,7 @@ section:focus {
 }
 
 .lab-film-glove[data-glove-ready="true"] .lab-film-still,
-.lab-film-circuit[data-circuit-ready="true"] .lab-film-still {
+.lab-film-lab[data-lab-ready="true"] .lab-film-still {
   visibility: hidden;
 }
 
@@ -3166,15 +3064,6 @@ section:focus {
   border-radius: 19px 19px 0 0;
 }
 
-.svc-tile-vis .reel-print {
-  inset: 22% 0 6%;
-}
-
-.svc-tile-vis .reel-print-box,
-.svc-panel-vis .reel-print-box {
-  width: min(34%, 190px);
-}
-
 .svc-tile-text {
   display: grid;
   gap: 2px;
@@ -3353,10 +3242,6 @@ section:focus {
   cursor: ew-resize;
 }
 
-.svc-panel-vis .reel-print {
-  inset: 30% 0 8%;
-}
-
 .svc-panel-body h3 {
   margin: 4px 0 12px;
   font-family: var(--display);
@@ -3461,14 +3346,6 @@ section:focus {
     border-right: 1px solid var(--line);
     border-bottom: 0;
     border-radius: 19px 0 0 19px;
-  }
-
-  .svc-tile-vis .reel-print {
-    inset: 18% 0 10%;
-  }
-
-  .svc-tile-vis .reel-print-box {
-    width: 52%;
   }
 
   .svc-tile-text {
@@ -5728,14 +5605,6 @@ ol.page-toc {
     border-right: 0;
     border-bottom: 1px solid var(--line);
     border-radius: 19px 19px 0 0;
-  }
-
-  .svc-tile-vis .reel-print {
-    inset: 20% 0 8%;
-  }
-
-  .svc-tile-vis .reel-print-box {
-    width: 42%;
   }
 
   .svc-tile-text {

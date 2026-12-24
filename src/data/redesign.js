@@ -123,8 +123,16 @@ export const EXHIBIT_LABELS = {
     "Rendering of the Sign Language glove, which translates Lebanese Sign Language: a black knit glove with a flex sensor along each finger, a motion sensor on the back of the hand, and a wrist unit whose display shows the translation.",
   workspace:
     "Digital engineering concept: a physical display showing independent business software development beside a working twin-rail lead-screw positioning assembly.",
-  circuit:
-    "A controller board on brass standoffs: a processor under a finned heatsink, capacitors, connectors and status lights.",
+  software:
+    "Rendering of a laptop and a phone: code on the laptop's screen turns into the orders board it makes, while the phone counts the pieces of one order as they're finished.",
+  mechanism:
+    "Rendering of a planetary gearbox coming together on its motor: a red carrier holds three brass planet gears inside a steel ring gear, between machined housings.",
+  robot:
+    "Rendering of a small robot arm placing a processor on a red Chronos controller board, whose lights then come on.",
+  print:
+    "Rendering of a 3D printer building a red herringbone gear layer by layer, its infill showing.",
+  lab: "A cutaway scale model of what the lab has: three 3D printers, seven soldering stations with their lamps, a table with a rover on it, a desk for design and programming, and a wall of tools.",
+  line: "Rendering of a small bottling line: a capping station presses the lids on bottles of olive oil as they pass.",
 };
 
 /** The programs, as the homepage's cards and posters show them. */
@@ -187,8 +195,8 @@ export const PATH = [
 export const PATH_AT = 2;
 
 /**
- * 06 The lab, as a reel: each service (services.js), the render that stands
- * for it ("print" is the Chronos gear being printed, drawn in CSS), the
+ * 06 The lab, as a reel: each service (services.js), the exhibit film that
+ * shows it being done (chronos-journey-blender/film/shots/exhibit_*.py), the
  * equipment it uses (equipment.js, by name) and its rail label. A count at
  * the start of an item ("7 soldering stations") becomes the panel's big
  * number.
@@ -196,17 +204,17 @@ export const PATH_AT = 2;
  */
 const SERVICE_EXTRA = {
   "Software development": {
-    exhibit: "workspace",
+    exhibit: "software",
     short: "Software",
     kit: ["Design & programming"],
   },
   "Mechanical design": {
-    exhibit: "rover",
+    exhibit: "mechanism",
     short: "Mechanical",
     kit: ["Hand tools & mechanical assembly"],
   },
   "Electronics & robotics": {
-    exhibit: "circuit",
+    exhibit: "robot",
     short: "Electronics",
     kit: [
       "7 soldering stations",
@@ -219,7 +227,7 @@ const SERVICE_EXTRA = {
     short: "3D printing",
     kit: ["3 Bambu Lab A1 Combo 3D printers"],
   },
-  "Custom engineering": { exhibit: "network", short: "Custom", kit: [] },
+  "Custom engineering": { exhibit: "line", short: "Custom", kit: [] },
   "Product development support": {
     exhibit: "glove",
     short: "Products",

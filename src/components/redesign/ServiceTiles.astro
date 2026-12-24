@@ -24,24 +24,9 @@ import { still } from "./stills.js";
       aria-expanded="false"
     >
       <span class="svc-tile-vis reel-vis">
-        {s.exhibit === "print" ? (
-          <span class="reel-print" aria-hidden="true">
-            <span class="reel-print-box">
-              <span class="reel-print-part" />
-              <span class="reel-print-head" />
-            </span>
-            <span class="reel-print-bed" />
-          </span>
-        ) : (
-          <span class:list={["reel-obj", { ink: s.exhibit === "network" }]}>
-            <img
-              src={still(s.exhibit)}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-          </span>
-        )}
+        <span class="reel-obj">
+          <img src={still(s.exhibit)} alt="" loading="lazy" decoding="async" />
+        </span>
       </span>
       <span class="svc-tile-text">
         <span class="svc-n">{s.n}</span>
@@ -74,25 +59,15 @@ import { still } from "./stills.js";
         </button>
         <div class="svc-panel-in">
           <div class="svc-panel-vis reel-vis">
-            {s.exhibit === "print" ? (
-              <div class="reel-print" aria-hidden="true">
-                <div class="reel-print-box">
-                  <span class="reel-print-part" />
-                  <span class="reel-print-head" />
-                </div>
-                <span class="reel-print-bed" />
-              </div>
-            ) : (
-              <div class:list={["reel-obj", { ink: s.exhibit === "network" }]}>
-                <img
-                  src={still(s.exhibit)}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <canvas data-spin={s.exhibit} aria-hidden="true" />
-              </div>
-            )}
+            <div class="reel-obj">
+              <img
+                src={still(s.exhibit)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+              />
+              <canvas data-spin={s.exhibit} aria-hidden="true" />
+            </div>
             {s.stat && (
               <p class="reel-stat">
                 <b>{s.stat[0]}</b>
