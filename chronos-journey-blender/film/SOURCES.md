@@ -7,26 +7,12 @@ Retrieved December 5, 2026.
 
 ## Poly Haven (https://polyhaven.com, CC0)
 
-- **Skies (HDRIs):** `qwantani_dusk_2_puresky` (chapters 1 to 3) and
-  `syferfontein_1d_clear_puresky` (chapters 4 and 5).
-- **Surface textures:** floors, asphalt, concrete, plaster, wood and plywood,
-  listed under `textures` in `assets.json`.
-- **Scanned props:** workshop and industrial objects (shelving, tool chest,
-  tool cart, stools, lamps, hand tools, cardboard boxes, crates, barriers,
-  a hand truck, potted plants and others), listed under `models`.
-
-## MakeHuman (http://www.makehumancommunity.org, CC0)
-
-- The people are MakeHuman bodies built with the **MPFB** Blender add-on
-  (the add-on's code is GPL-3.0 and only runs at render time; nothing of it
-  ships). Its base mesh, rigs and targets are CC0.
-- Clothes, hair and skins come from the **MakeHuman system assets** pack
-  (`makehuman_system_assets_cc0.zip`), CC0.
+- **Studio light (HDRI):** `monochrome_studio_02`, for the bright exhibits
+  (the services, and the model of the lab). The film itself uses nothing
+  downloaded: its set, its light and its skies are made in code.
 
 ## From this repository
 
-- The rover in chapters 3 to 5 is the lab's own model,
-  `rover-blender/chronos_rover.glb`.
 - The rover in the first Programs exhibit is the one students build, on the
   lab's printed chassis, built from code by `rover-blender/chassis/chassis_rover.py`
   (its wheels, ESP32 and ultrasonic sensor come from `chronos_rover.blend`).
@@ -36,16 +22,23 @@ Retrieved December 5, 2026.
   `chronos-journey-blender/human-story/third-party/`). Its display is drawn
   with Space Grotesk (the site's font) and Noto Sans Arabic (SIL Open Font
   License); the mark on its sensor pod is `src/assets/brand/chronos-mark-white.svg`.
-- The Chronos wordmark on the factory wall and the rooftop sign is
-  `src/assets/chronos-logo.webp`.
+- The Chronos sign on the workshop, and on the lab model's wall, is cut from
+  `src/assets/brand/chronos-wordmark-white.svg`.
 
 ## Made here
 
-The airliner, the suitcase and backpack, the airport seating, the shipping
-containers and quay cranes, the workbench, laptop and pegboard, the conveyor,
-printers, machining centres and robot arms, the town, the expertise network,
-the monitor and the lead-screw stage, and all lighting and camera work are
-modelled in code in `kit/` and `shots/`. The monitor's screen is drawn here
-too (`screens/workspace.html`): an invented application, no real client's. The aircraft, the
-departures board and the machines are generic: they copy no real airline,
-schedule or product.
+Everything else is modelled in code in `kit/` and `shots/`, and drawn by
+`make_terrain.py`, `make_board.py`, `make_print.py` and `screens/`:
+
+- **The film's set:** one architect's model of the Lebanese coast (the
+  mountain, the town, the port, the runway, the workshop and its line, the
+  figures, the airliner, the ship, the containers and cranes), and the
+  workbench it stands on. The place is invented: it isn't a map of anywhere.
+- **The services:** the gearbox, the robot arm and its controller board, the
+  printer and its part, the laptop and phone, the bottling line.
+- **The lab model** on The space: the equipment the lab has, at 1:25.
+- The expertise network, the monitor and the lead-screw stage.
+
+The screens show invented applications and data, no real client's. The
+aircraft, the ship and the machines are generic: they copy no real airline,
+line or product.
