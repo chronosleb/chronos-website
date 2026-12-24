@@ -120,7 +120,7 @@ export const EXHIBIT_LABELS = {
   network:
     "A map of engineering and computing fields: computer science, cybersecurity, networks, software engineering, AI and data, electronics, mechanical design, architecture, robotics, and product development.",
   glove:
-    "Rendering of the Sign Language glove, which translates Lebanese Sign Language: a black knit glove with a flex sensor along each finger, a motion sensor on the back of the hand, and a wrist unit whose display shows the translation.",
+    "Rendering of E-Shara, the glove that translates Lebanese Sign Language: a black knit glove with a flex sensor along each finger, a motion sensor on the back of the hand, and a wrist unit whose display shows the translation.",
   workspace:
     "Digital engineering concept: a physical display showing independent business software development beside a working twin-rail lead-screw positioning assembly.",
   circuit:
@@ -160,7 +160,7 @@ export const PROGRAMS = programs.map((p) => {
  * From idea to company (the homepage's 08 Products): the five steps by which
  * a Chronos-initiated project moves toward a company (enterpriseProcess in
  * programs.js), a word for each, and a few words on it, from the enterprise
- * stream's own list (productStreams). The Sign Language glove is at step 03
+ * stream's own list (productStreams). E-Shara, the glove, is at step 03
  * (Product Development says the same), so the path is filled up to it.
  */
 export const PATH = [
@@ -418,7 +418,7 @@ export const TICKER = [
   "Applied Skills Training for students and graduates",
   "Bring your university project",
   "Engineering services for businesses",
-  "In the lab now: Sign Language Project",
+  "In the lab now: E-Shara, the sign language glove",
   "Made in Lebanon",
 ];
 

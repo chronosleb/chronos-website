@@ -16,13 +16,13 @@ needs no 3D engine. This folder builds it.
 The same folder renders the exhibits: one subject each, alone in a dark
 studio, on a transparent ground so it sits on the page.
 
-| Where                                 | Scene (`shots/`)       | What it shows                                                       |
-| ------------------------------------- | ---------------------- | ------------------------------------------------------------------- |
-| Programs, 01                          | `exhibit_rover.py`     | The rover students build (`rover-blender/chassis/`), rolling        |
-| Programs, 02                          | `exhibit_network.py`   | Fields of expertise as lit glass nodes joined by rods               |
-| Programs, 03; Projects; Sign Language | `exhibit_glove.py`     | Ishara, the sign-language glove (`glove-blender/`), fingers closing |
-| Programs, 04                          | `exhibit_workspace.py` | A monitor and a lead-screw stage whose carriage travels             |
-| The space                             | `exhibit_circuit.py`   | A controller board on standoffs, the camera circling it             |
+| Where                           | Scene (`shots/`)       | What it shows                                                        |
+| ------------------------------- | ---------------------- | -------------------------------------------------------------------- |
+| Programs, 01                    | `exhibit_rover.py`     | The rover students build (`rover-blender/chassis/`), rolling         |
+| Programs, 02                    | `exhibit_network.py`   | Fields of expertise as lit glass nodes joined by rods                |
+| Programs, 03; Projects; E-Shara | `exhibit_glove.py`     | E-Shara, the sign language glove (`glove-blender/`), fingers closing |
+| Programs, 04                    | `exhibit_workspace.py` | A monitor and a lead-screw stage whose carriage travels              |
+| The space                       | `exhibit_circuit.py`   | A controller board on standoffs, the camera circling it              |
 
 Each scene is a Python file that builds everything from code: there is no
 `.blend` to keep in sync. `kit/` holds what they share: meshes, materials,

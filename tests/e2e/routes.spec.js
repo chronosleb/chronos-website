@@ -41,6 +41,12 @@ test("old # links to the renumbered programs still lead somewhere", async ({
   }
 });
 
+test("the glove's old address leads to its new one", async ({ page }) => {
+  await page.goto("/projects/sign-language/");
+  await expect(page).toHaveURL(/\/projects\/e-shara\/$/);
+  await expect(page.locator("h1")).toContainText("E-Shara");
+});
+
 test("a # name that isn't a page stays on the home page", async ({ page }) => {
   await page.goto("/#constructor");
   await expect(page).toHaveURL(/\/#constructor$/);
@@ -76,7 +82,7 @@ test("every page is readable without JavaScript", async ({ browser }) => {
       "\u00a0",
       " ",
     );
-    // The shortest page, Sign Language, has about 280 characters.
+    // Every page says something, even the shortest.
     expect(text.length, route.path).toBeGreaterThan(200);
     await expect(page.locator("h1").first(), route.path).toBeVisible();
     const program = programs.find((p) => p.n === route.program);

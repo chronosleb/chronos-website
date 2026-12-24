@@ -1,0 +1,8 @@
+---
+// Text in which a name with a hyphen stays on one line (E-Shara, not "E-" and
+// "Shara"). The text itself is unchanged for search and for copying.
+const { text } = Astro.props;
+const parts = text.split(/(E-Shara|E-S\.H\.A\.R\.A\.|Al-Nassar)/);
+---
+
+{parts.map((part, i) => (i % 2 ? <span class="unbroken">{part}</span> : part))}

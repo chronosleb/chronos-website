@@ -717,15 +717,20 @@ def clear_screen(lights):
 
 
 def pose(rig, closure=0.0):
-    """Bend the fingers: 0 is a relaxed open hand, 1 a hand closing to a loose grip."""
+    """Bend the fingers: 0 is a relaxed open hand, 1 a hand closing to a loose grip.
+
+    `closure` is one number for the whole hand, or a finger's own by its name:
+    {"index": 1.0} bends the index and leaves the others open.
+    """
     hand = rig.pose.bones["hand"]
     hand.rotation_mode = "XYZ"
     hand.rotation_euler = (math.radians(WRIST), 0, 0)
     for name in FINGERS:
+        t = closure.get(name, 0.0) if isinstance(closure, dict) else closure
         for k in range(1, 4):
             pb = rig.pose.bones[f"{name}.{k}"]
             pb.rotation_mode = "XYZ"
-            bend_deg = REST[name][k - 1] + (CLOSED[name][k - 1] - REST[name][k - 1]) * closure
+            bend_deg = REST[name][k - 1] + (CLOSED[name][k - 1] - REST[name][k - 1]) * t
             spread = SPREAD[name] if k == 1 else 0
             pb.rotation_euler = (-math.radians(bend_deg), 0, math.radians(spread))
     bpy.context.view_layer.update()

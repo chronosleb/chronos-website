@@ -104,7 +104,7 @@ console.log(
   `${written} frames encoded; the film is ${(bytes / 1e6).toFixed(1)} MB in all.`,
 );
 
-// The exhibits (shots/exhibit_*.py), on Programs, Projects, Sign Language and
+// The exhibits (shots/exhibit_*.py), on Programs, Projects, E-Shara and
 // The space: one subject each, on a
 // transparent ground. Written to src/assets/exhibits/:
 // - <kind>/<frame>.avif: the film, with its transparency;

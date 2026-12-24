@@ -18,6 +18,7 @@ import { PROJECTS } from "../data/projects.js";
 import { ROUTES } from "../data/routes.js";
 import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
+import { PROJECT_QUESTIONS } from "../data/eshara.js";
 import {
   BY_PROGRAM,
   FINAL_YEAR,
@@ -60,7 +61,7 @@ export function GET({ site }) {
     "",
     ...PROJECTS.map(
       (p) =>
-        `- [${p.name}](${pageUrl(p.route)}): ${p.summary} Chronos-initiated. Status: ${p.status}.`,
+        `- [${p.name}](${pageUrl(p.route)}): ${p.summary} Also written ${p.otherNames.join(", ")}. Its own site: ${p.site}/`,
     ),
     "",
     "## About Chronos",
@@ -79,6 +80,7 @@ export function GET({ site }) {
     ...[
       ["About Chronos", GENERAL],
       ...programs.map((p) => [p.title, BY_PROGRAM[p.n] ?? []]),
+      ["E-Shara", PROJECT_QUESTIONS],
       ["Engineering services", SERVICES],
       ["Final-year projects", FINAL_YEAR],
       ["3D printing", PRINTING],

@@ -3111,6 +3111,80 @@ section:focus {
   font-size: 15px;
 }
 
+/* A name with a hyphen, on one line (Unbroken.astro). */
+.unbroken {
+  white-space: nowrap;
+}
+
+/* E-Shara's page (projects/e-shara.astro): the glove's parts under the
+   words, its story with the years as the steps' numbers, and who should
+   write to the team, each card one link. */
+.eshara-parts {
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+.eshara-story .more {
+  display: inline-block;
+  margin-top: 14px;
+}
+
+.eshara-stands {
+  margin: clamp(40px, 5vw, 64px) 0 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.eshara-stands + .page-steps {
+  margin-top: 20px;
+}
+
+.eshara-more {
+  margin-top: 28px;
+}
+
+.reasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.reasons a {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+.reasons a:hover {
+  border-color: var(--accent);
+}
+
+.reasons h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.reasons p {
+  margin: 0 0 20px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.reason-go {
+  margin-top: auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+
 /* The six services as tiles (ServiceTiles.astro, tiles.js). A pressed tile
    opens its service's details under its row, in the section every service
    shares; a notch points from the tile to it. Three across, two on a
@@ -4798,6 +4872,11 @@ ol.page-toc {
   .page-steps strong {
     margin: 0;
     font-size: 1.15rem;
+  }
+
+  .eshara-story .more {
+    grid-column: 2;
+    justify-self: start;
   }
 
   /* iOS zooms into a field whose text is under 16 px. */

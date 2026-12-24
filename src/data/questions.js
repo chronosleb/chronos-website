@@ -20,6 +20,7 @@ import {
   PHONE,
   STREET,
 } from "./identity.js";
+import { PROJECT_QUESTIONS } from "./eshara.js";
 import { people } from "./people.js";
 import { programs } from "./programs.js";
 
@@ -133,7 +134,7 @@ export const BY_PROGRAM = {
     },
     {
       q: "Does Chronos develop its own products?",
-      a: "Yes. Chronos looks for problems in Lebanese society, develops its own solutions and incubates them toward new companies, and accepts collaborators. The first, the Sign Language Project, is a glove that translates Lebanese Sign Language; it is a working prototype.",
+      a: "Yes. Chronos looks for problems in Lebanese society, develops its own solutions and incubates them toward new companies, and accepts collaborators. The first product in development is E-Shara, a glove that translates Lebanese Sign Language. It began as a university capstone and is now a working prototype.",
     },
   ],
   "04": [
@@ -262,6 +263,7 @@ const ON_PAGE = {
   "program-02": BY_PROGRAM["02"],
   "program-03": BY_PROGRAM["03"],
   "program-04": BY_PROGRAM["04"],
+  "e-shara": PROJECT_QUESTIONS,
   "final-year-projects": FINAL_YEAR,
   // One Services page (the owners, 2026-12-09): its questions, then 3D
   // printing's.

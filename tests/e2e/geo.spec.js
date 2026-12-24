@@ -42,7 +42,7 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
   // stands, how to visit, and what the lab has.
   for (const p of programs) expect(text).toContain(p.status);
   expect(text).toContain("Visits to the lab are by appointment.");
-  expect(text).toContain("## Projects\n\n- [Sign Language Project](");
+  expect(text).toContain("## Projects\n\n- [E-Shara](");
   expect(text).toContain(
     "Registered in Lebanon as a mutual society (مؤسسة تعاضدية).",
   );
