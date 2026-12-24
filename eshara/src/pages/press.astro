@@ -1,0 +1,103 @@
+---
+import { Image } from "astro:assets";
+import back from "../../public/press/e-shara-back.jpg";
+import palm from "../../public/press/e-shara-palm.jpg";
+import wrist from "../../public/press/e-shara-wrist.jpg";
+import Head from "../components/Head.astro";
+import Site from "../layouts/Site.astro";
+import { PAGES, PICTURES } from "../data/pages.js";
+import {
+  ARABIC,
+  CONTINUED_BY,
+  FOR,
+  LANGUAGE,
+  LAU,
+  NAME,
+  ONE_LINE,
+  PARAGRAPH,
+  STATUS,
+  TALK,
+} from "../../../src/data/eshara.js";
+import { EMAIL } from "../../../src/data/identity.js";
+
+const facts = [
+  ["Name", `${NAME} (${ARABIC})`],
+  ["What it is", `A wearable glove that translates ${LANGUAGE} into words`],
+  ["Status", STATUS],
+  ["For", FOR],
+  ["Developed by", "Chronos, engineering lab and startup incubator, Beirut"],
+  ["Began", `${LAU.year}, as an engineering capstone at the ${LAU.school}`],
+  ["Original authors", LAU.authors.join(", ")],
+  ["Continued by", `${CONTINUED_BY}, with the Chronos team`],
+];
+const files = { back, palm, wrist };
+---
+
+<Site page={PAGES.press}>
+  <Head letter={3}>
+    <h1>Writing about E-Shara?</h1>
+    <p>
+      Take what you need from this page. For an interview or anything missing,
+      write to <a href={TALK.mail}>{EMAIL}</a>.
+    </p>
+  </Head>
+
+  <section class="paper" aria-labelledby="facts-h">
+    <div class="wrap split">
+      <h2 id="facts-h">The facts</h2>
+      <dl class="record">
+        {facts.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="paper ruled" aria-labelledby="copy-h">
+    <div class="wrap split">
+      <h2 id="copy-h">Descriptions to copy</h2>
+      <div class="copy">
+        <h3>One line</h3>
+        <blockquote>{ONE_LINE}</blockquote>
+        <h3>One paragraph</h3>
+        <blockquote>{PARAGRAPH}</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper ruled" aria-labelledby="name-h">
+    <div class="wrap split">
+      <h2 id="name-h">Writing the name</h2>
+      <p>
+        Write it <strong>E-Shara</strong>, with a capital E, a hyphen and a
+        capital S. In Arabic, <strong lang="ar">إشارة</strong>. When you name
+        the first version, credit its four authors and the {LAU.school}.
+      </p>
+    </div>
+  </section>
+
+  <section class="mist" aria-labelledby="pictures-h">
+    <div class="wrap">
+      <h2 id="pictures-h">Pictures to download</h2>
+      <p>These are renderings, not photographs. Credit: Chronos.</p>
+      <ul class="pictures">
+        {PICTURES.map(({ path, name, label, alt }) => (
+          <li>
+            <a href={path} download>
+              <Image
+                src={files[name]}
+                alt={alt}
+                widths={[320, 640]}
+                sizes="(max-width: 700px) 90vw, 30vw"
+              />
+              <span>{label}, JPG</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Site>

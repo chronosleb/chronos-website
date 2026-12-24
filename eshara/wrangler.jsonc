@@ -1,0 +1,26 @@
+// E-Shara's site: the built pages (dist-eshara/) and a few lines that send
+// the name's other spellings to it (worker.js).
+//
+//   npm run eshara:build && npx wrangler deploy --config eshara/wrangler.jsonc
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "chronos-eshara",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../dist-eshara",
+    "binding": "ASSETS",
+    // The worker sees every request first, to catch the other spellings.
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  "routes": [
+    { "pattern": "eshara.chronosleb.com", "custom_domain": true },
+    { "pattern": "ishara.chronosleb.com", "custom_domain": true },
+    { "pattern": "e-shara.chronosleb.com", "custom_domain": true },
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false,
+}

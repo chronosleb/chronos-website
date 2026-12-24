@@ -1,0 +1,92 @@
+---
+import Reading from "../components/Reading.astro";
+import Story from "../components/Story.astro";
+import Word from "../components/Word.astro";
+import Site from "../layouts/Site.astro";
+import { PAGES } from "../data/pages.js";
+import {
+  FOR,
+  LANGUAGE,
+  LAU,
+  ONE_LINE,
+  STATUS,
+} from "../../../src/data/eshara.js";
+---
+
+<Site page={PAGES.home}>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-words">
+        <h1>The glove that reads {LANGUAGE}.</h1>
+        <p>{ONE_LINE}</p>
+        <div class="acts">
+          <a class="button" href="#talk">
+            Talk to the team
+          </a>
+          <a class="quiet" href={PAGES.how.path}>
+            See how it works
+          </a>
+        </div>
+      </div>
+      <Word />
+    </div>
+  </section>
+
+  <section class="paper" aria-labelledby="what-h">
+    <div class="wrap split">
+      <h2 id="what-h">Made for a conversation between two people.</h2>
+      <div>
+        <p class="big">
+          One of them signs. The other never learned to. E-Shara is for{" "}
+          {FOR.charAt(0).toLowerCase() + FOR.slice(1)}
+        </p>
+        <dl class="record">
+          <div>
+            <dt>Translates</dt>
+            <dd>{LANGUAGE}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{STATUS}</dd>
+          </div>
+          <div>
+            <dt>Developed by</dt>
+            <dd>
+              <a href="https://chronosleb.com/">Chronos</a>, Beirut
+            </dd>
+          </div>
+          <div>
+            <dt>Began</dt>
+            <dd>
+              {LAU.year}, at the {LAU.school}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="mist" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="split lead-in">
+        <h2 id="how-h">From a sign to a word.</h2>
+        <p>
+          Press the fingers and follow the lines. This page only counts how many
+          are up. The glove matches whole signs, with touch and movement too.{" "}
+          <a href={PAGES.how.path}>How the glove works</a>
+        </p>
+      </div>
+      <Reading />
+    </div>
+  </section>
+
+  <section class="paper" aria-labelledby="story-h">
+    <div class="wrap">
+      <h2 id="story-h">It started as a capstone.</h2>
+      <Story />
+      <a class="quiet" href={PAGES.story.path}>
+        Read the whole story
+      </a>
+    </div>
+  </section>
+</Site>

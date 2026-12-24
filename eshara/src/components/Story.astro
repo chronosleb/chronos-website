@@ -1,0 +1,25 @@
+---
+// The project's three dated steps (STORY in eshara.js), or their Arabic.
+import { STORY } from "../../../src/data/eshara.js";
+import { STORY_AR } from "../data/arabic.js";
+
+const { arabic = false } = Astro.props;
+const story = arabic ? STORY_AR : STORY;
+---
+
+<ol class="story">
+  {story.map((s) => (
+    <li>
+      <span class="when">{s.when}</span>
+      <div>
+        <h3>{s.title}</h3>
+        <p>{s.text}</p>
+        {s.link && (
+          <a class="quiet" href={s.link.href}>
+            {s.link.text}
+          </a>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>

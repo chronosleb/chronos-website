@@ -1,0 +1,43 @@
+---
+// The wrist display's words, laid on a picture of it inside an SVG: the name,
+// what the hand says in Arabic and English, and the five bends as bars.
+//
+// Props: matrix, from hand.json, lays a 100 x 100 square on the display; the
+// glass is 36.2 x 30.2 mm, so the drawing here is 120 x 100.
+import { HEIGHTS, HELLO } from "../data/fingers.js";
+
+const { matrix } = Astro.props;
+const [a, b, c, d, e, f] = matrix;
+const transform = `matrix(${a / 1.2} ${b / 1.2} ${c} ${d} ${e} ${f})`;
+---
+
+<g class="screen" transform={transform} data-screen aria-hidden="true">
+  {/* Its hyphen is written as a code so Site.astro's unbroken() passes it by. */}
+  <text x="17" y="23" class="screen-name" set:html="E&#45;Shara" />
+  <rect class="screen-line" x="92" y="17" width="11" height="6" rx="1.6" />
+  <rect
+    class="screen-dim"
+    x="93.4"
+    y="18.4"
+    width="6.4"
+    height="3.2"
+    rx="0.6"
+  />
+  <text x="60" y="61" class="screen-ar" lang="ar" data-ar>
+    {HELLO[0]}
+  </text>
+  <text x="60" y="84" class="screen-en" data-en>
+    {HELLO[1]}
+  </text>
+  {HEIGHTS.map((_, i) => (
+    <rect
+      class="screen-dim"
+      data-bar
+      x={17 + i * 3.6}
+      y="77"
+      width="2.1"
+      height="11"
+      rx="1"
+    />
+  ))}
+</g>

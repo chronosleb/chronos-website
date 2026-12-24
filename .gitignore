@@ -27,6 +27,7 @@ Desktop.ini
 
 # Build output
 /dist/
+dist-eshara/
 /.wrangler/
 /.astro/
 

@@ -8,12 +8,17 @@
 //   SITE_URL=https://chronosleb.com node scripts/indexnow.mjs            send
 //   SITE_URL=https://chronosleb.com node scripts/indexnow.mjs --dry-run  only print
 //
+// For E-Shara's own site, after `npm run eshara:build`, add its two folders:
+//
+//   SITE_URL=https://eshara.chronosleb.com node scripts/indexnow.mjs --public eshara/public --dist dist-eshara
+//
 // It reads the page list from the built sitemap (dist/), so run it after
 // `npm run build`. The key is the name and the content of a text file in
 // public/ (https://www.indexnow.org/documentation): the engines fetch it to
 // check that the notice comes from the site. It is public by design.
 import fs from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const ENDPOINT = "https://api.indexnow.org/indexnow";
@@ -64,14 +69,25 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error("Set SITE_URL, for example SITE_URL=https://chronosleb.com");
     process.exit(1);
   }
-  const body = payload(siteUrl, findKey(), sitemapUrls());
+  const { values } = parseArgs({
+    options: {
+      public: { type: "string", default: "public" },
+      dist: { type: "string", default: "dist" },
+      "dry-run": { type: "boolean" },
+    },
+  });
+  const body = payload(
+    siteUrl,
+    findKey(path.resolve(ROOT, values.public)),
+    sitemapUrls(path.resolve(ROOT, values.dist)),
+  );
   if (body.urlList.length === 0) {
     console.error(
-      `No pages on ${body.host} in dist/sitemap-index.xml: build first.`,
+      `No pages on ${body.host} in ${values.dist}/sitemap-index.xml: build first.`,
     );
     process.exit(1);
   }
-  if (process.argv.includes("--dry-run")) {
+  if (values["dry-run"]) {
     console.log(JSON.stringify(body, null, 2));
     process.exit(0);
   }

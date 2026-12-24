@@ -7,7 +7,8 @@
 // serves `about/index.html`, `/about` redirects to `/about/`, and unknown
 // paths get `404.html` with status 404 when the site has one. Headers from
 // DIR/_headers (Cloudflare's format) are applied too, so tests see the real
-// Content-Security-Policy. The _headers file itself isn't served.
+// Content-Security-Policy, and so are the redirects in DIR/_redirects. The two
+// files themselves aren't served.
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -64,6 +65,15 @@ if (isFile(path.join(root, "_headers"))) {
     }
   }
 }
+// _redirects: "/from /to 301" lines (Cloudflare's format, exact paths only).
+const redirects = new Map();
+if (isFile(path.join(root, "_redirects")))
+  for (const line of fs
+    .readFileSync(path.join(root, "_redirects"), "utf8")
+    .split("\n")) {
+    const [from, to, status = "302"] = line.trim().split(/\s+/);
+    if (from?.startsWith("/")) redirects.set(from, [to, Number(status)]);
+  }
 const headersFor = (pathname) =>
   Object.assign(
     {},
@@ -90,6 +100,11 @@ const server = http.createServer((req, res) => {
     res.writeHead(400).end("Bad request");
     return;
   }
+  const moved = redirects.get(pathname);
+  if (moved) {
+    res.writeHead(moved[1], { Location: `${moved[0]}${url.search}` }).end();
+    return;
+  }
   const file = path.join(root, path.normalize(pathname));
   if (file !== root && !file.startsWith(root + path.sep)) {
     res.writeHead(403).end("Forbidden");
@@ -100,7 +115,8 @@ const server = http.createServer((req, res) => {
   } else if (
     !pathname.endsWith("/") &&
     isFile(file) &&
-    pathname !== "/_headers"
+    pathname !== "/_headers" &&
+    pathname !== "/_redirects"
   ) {
     send(res, 200, file, pathname);
   } else if (!pathname.endsWith("/") && isFile(path.join(file, "index.html"))) {
