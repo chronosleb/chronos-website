@@ -5,6 +5,7 @@ import { services } from "../../src/data/services.js";
 import {
   FOUNDED,
   KIND,
+  LAUNCHED_AT,
   MAP,
   PROFILES,
   PURPOSE,
@@ -776,20 +777,35 @@ test("the homepage's footer is a curtain: the page lifts away at the end to reve
   ).toBeVisible();
 });
 
-test("the Beirut section's clock shows the time at the lab, and fills as it scrolls by", async ({
+test("the clock counts the days, hours and minutes since launch, and fills as it scrolls by", async ({
   page,
 }) => {
+  const later = (d, h, m, s) =>
+    new Date(
+      Date.parse(LAUNCHED_AT) + (((d * 24 + h) * 60 + m) * 60 + s) * 1e3,
+    );
+  await page.clock.setFixedTime(later(19, 14, 1, 30));
   await go(page, "home");
   const section = page.locator("#time");
-  const shown = await section.locator(".clock-time").textContent();
-  const beirut = (offset) =>
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Beirut",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    }).format(new Date(Date.now() + offset));
-  expect([beirut(-60_000), beirut(0)]).toContain(shown);
+  const count = section.locator(".clock-time");
+  await expect(count).toHaveText(
+    /^\s*19\s+days\s+14\s+hours\s+01\s+minute\s*$/,
+  );
+  await expect(count).toHaveAttribute("datetime", "P19DT14H1M");
+  // The hands started at twelve, and agree with the count.
+  await expect(section.locator(".hand.h")).toHaveAttribute(
+    "transform",
+    "rotate(60.5)",
+  );
+  await expect(section.locator(".hand.s")).toHaveAttribute(
+    "transform",
+    "rotate(180)",
+  );
+  // It keeps counting while the page is open.
+  await page.clock.setFixedTime(later(120, 0, 0, 0));
+  await expect(count).toHaveText(
+    /^\s*120\s+days\s+00\s+hours\s+00\s+minutes\s*$/,
+  );
   await expect(section.locator(".tick.lit")).toHaveCount(0);
   await section.scrollIntoViewIfNeeded();
   await expect
@@ -797,7 +813,7 @@ test("the Beirut section's clock shows the time at the lab, and fills as it scro
     .toBeGreaterThan(30);
 });
 
-test("on a phone, the Beirut clock keeps its dial", async ({ page }) => {
+test("on a phone, the clock keeps its dial", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await go(page, "home");
   const dial = page.locator("#time .dial");

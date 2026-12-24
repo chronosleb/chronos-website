@@ -2174,7 +2174,7 @@ section:focus {
   }
 }
 
-/* 10 Beirut: the clock (Clock.astro, clock.js) */
+/* 10 So far: the clock (Clock.astro, clock.js) */
 .clock-in {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2183,24 +2183,37 @@ section:focus {
 }
 
 .clock-now {
+  container-type: inline-size;
   margin: 36px 0 0;
 }
 
-.clock-now span {
+.clock-now > span,
+.clock-time small {
   display: block;
   color: var(--muted);
   font-size: 15px;
   font-weight: 700;
 }
 
+/* Sized by its own column, with room for the days to reach four digits. */
 .clock-time {
+  display: flex;
+  gap: clamp(18px, 6cqi, 40px);
+  margin-top: 14px;
+}
+
+.clock-time b {
   display: block;
   font-family: var(--display);
-  font-size: clamp(4.5rem, 11vw, 9.5rem);
+  font-size: clamp(2.75rem, 18cqi, 7rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 0.92;
   letter-spacing: -0.04em;
+}
+
+.clock-time small {
+  margin-top: 8px;
 }
 
 .dial {
@@ -5325,7 +5338,7 @@ ol.page-toc {
   }
 
   /* Shorter: no ticker after the film, and Services names its work once
-     (its tiles), not twice. The Beirut clock keeps its dial (Rami,
+     (its tiles), not twice. The clock keeps its dial (Rami,
      2026-12-14). */
   .ticker,
   h3:has(+ .svc-offers),
