@@ -10,7 +10,7 @@ the slots beside the driver). The wheels, the ESP32 board and the HC-SR04 come f
 earlier model (../chronos_rover.blend); the wordmark is src/assets/brand's.
 
 The chassis file is the lab's print file and is not kept in this public repo. The
-builder reads it from $CHRONOS_CHASSIS_3MF, by default ~/chronos/prints/rover/.
+builder reads it from $CHRONOS_CHASSIS_3MF, by default ~/chronos/prints/rover/parts/chassis/v1/.
 
     import chassis_rover
     root = chassis_rover.build()   # an empty named "Chassis rover" holding everything
@@ -31,7 +31,7 @@ from mathutils import Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 CHASSIS_3MF = os.environ.get("CHRONOS_CHASSIS_3MF",
-                             os.path.expanduser("~/chronos/prints/rover/chassis_rover_final.3mf"))
+                             os.path.expanduser("~/chronos/prints/rover/parts/chassis/v1/chassis_rover_final.3mf"))
 OLD_ROVER = os.path.join(REPO, "rover-blender", "chronos_rover.blend")
 WORDMARK_SVG = os.path.join(REPO, "src", "assets", "brand", "chronos-wordmark-white.svg")
 MM = 0.001
