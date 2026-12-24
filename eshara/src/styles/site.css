@@ -454,8 +454,9 @@ h3 {
   max-width: 13ch;
 }
 
+/* Half the width, so the text never runs over the letter beside it */
 .head p {
-  max-width: 46ch;
+  max-width: min(46ch, 46%);
   margin-block-start: 24px;
   font-size: clamp(1.15rem, 1.5vw, 1.35rem);
   line-height: 1.5;
@@ -470,6 +471,7 @@ h3 {
   );
   width: auto;
   height: 108%;
+  max-height: 48vw;
   fill: #fff;
 }
 
@@ -1072,6 +1074,10 @@ h3 {
     padding-block-end: 132px;
   }
 
+  .head p {
+    max-width: 46ch;
+  }
+
   .letter {
     inset-block: auto 0;
     height: 128px;
@@ -1084,6 +1090,7 @@ h3 {
 
   .letter-all {
     inset-block-end: 20px;
+    width: min(46%, 240px);
     height: auto;
   }
 
