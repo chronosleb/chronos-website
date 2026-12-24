@@ -1,0 +1,47 @@
+---
+// The way to the team, on the red of the glove's pull loop: who you are, and
+// WhatsApp opens with your first line written. Each card is one link.
+//
+// Props: arabic; level ("h1" on the contact page, where it is the page).
+import Letter from "./Letter.astro";
+import { REASONS, TALK } from "../../../src/data/eshara.js";
+import { EMAIL, PHONE } from "../../../src/data/identity.js";
+import { REASONS_AR } from "../data/arabic.js";
+
+const { arabic = false, level: Heading = "h2" } = Astro.props;
+const reasons = arabic ? REASONS_AR : REASONS;
+---
+
+<section class="pull" id="talk" aria-labelledby="talk-h">
+  {Heading === "h1" && <Letter index={4} />}
+  <div class="wrap">
+    <Heading id="talk-h">
+      {arabic ? "أخبرونا من أنتم." : "Tell us who you are."}
+    </Heading>
+    <p class="pull-lead">
+      {arabic
+        ? "اختاروا ما يناسبكم: يفتح واتساب وأوّل سطر من رسالتكم مكتوب. لا حاجة إلى اتصال هاتفي."
+        : "Pick the one that fits and WhatsApp opens with your first line written. No phone call needed."}
+    </p>
+    <ul class="reasons">
+      {reasons.map((r) => (
+        <li>
+          <a href={r.whatsapp}>
+            <strong>{r.who}</strong>
+            <span>{r.text}</span>
+            <em>{r.action}</em>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="pull-direct">
+      {arabic ? "أو مباشرةً:" : "Or write directly:"}{" "}
+      <a href={TALK.mail} dir="ltr" lang="en">
+        {EMAIL}
+      </a>
+      <a href={TALK.whatsapp} dir="ltr" lang="en">
+        WhatsApp {PHONE}
+      </a>
+    </p>
+  </div>
+</section>

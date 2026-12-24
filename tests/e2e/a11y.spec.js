@@ -84,7 +84,7 @@ async function settle(page) {
     await exhibit.scrollIntoViewIfNeeded();
     await page.locator(`.pe-${kind}[data-${kind}-ready]`).waitFor();
   }
-  // The exhibit films on Projects, Sign Language and The space.
+  // The exhibit films on Projects, E-Shara and The space.
   for (const film of await page.locator("[data-film]").all()) {
     const kind = await film.getAttribute("data-film");
     await film.scrollIntoViewIfNeeded();

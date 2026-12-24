@@ -103,6 +103,25 @@ Running the checks in two checkouts at once? Give one of them other ports:
 | `npm run check`        | Everything except the visual test: `check:fast`, then Lighthouse                            |
 | `npm run check:ci`     | What CI runs on pull requests: the same as `npm run check`                                  |
 
+### E-Shara's site
+
+`eshara/` is a second Astro site, https://eshara.chronosleb.com, for E-Shara,
+the sign language glove. It has its own Worker, which also sends
+ishara.chronosleb.com and e-shara.chronosleb.com to it. Its facts are in
+`src/data/eshara.js`, which the project's page on this site reads too; its
+Arabic is in `eshara/src/data/arabic.js`.
+
+| Command                                                                      | What it does                                                                                  |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run eshara:dev`                                                         | The site with live reload at http://localhost:4338/                                           |
+| `npm run eshara:build`                                                       | Build it into `dist-eshara/`                                                                  |
+| `npm run eshara:serve`                                                       | Serve the built site at http://127.0.0.1:4174/                                                |
+| `npm run eshara:card`                                                        | Make its link-preview card again                                                              |
+| `npm run eshara:build && npx wrangler deploy --config eshara/wrangler.jsonc` | Put it online (by hand: `deploy.yml` deploys only the Chronos site)                           |
+| `npm run eshara:indexnow -- --dry-run`                                       | The notice to Bing and the others that its pages changed; after a deploy, without `--dry-run` |
+
+`npm run check` builds and tests both sites.
+
 ### Visual tests (deprecated for now)
 
 Not run by `npm run check`, the git hooks or CI: it's slow. It still works on

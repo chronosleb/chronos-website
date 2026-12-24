@@ -119,7 +119,7 @@ test("the programs have posters, not the lab's objects, each marking its stage",
 test("the moved pages' objects load their frames and turn", async ({
   page,
 }) => {
-  for (const name of ["projects", "sign-language", "space"]) {
+  for (const name of ["projects", "e-shara", "space"]) {
     await go(page, name);
     const exhibit = page.locator("[data-exhibit]");
     await expect(exhibit, name).toHaveAttribute("aria-label", /\w/);
@@ -466,7 +466,7 @@ test("the redesigned pages have the homepage's navbar and a way back to their se
     ["program-04", "programs"],
     ["final-year-projects", "programs"],
     ["projects", "products"],
-    ["sign-language", "products"],
+    ["e-shara", "products"],
     ["about", "people"],
     ["space", "lab"],
     ["contact", "contact"],

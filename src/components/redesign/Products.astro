@@ -1,11 +1,12 @@
 ---
 // 08 Products: from idea to company as a path of five steps, each with a few
 // words, filled up to where Chronos's first project stands (step 03, the
-// Sign Language glove); then that project, its glove turning as it crosses
+// E-Shara glove); then that project, its glove turning as it crosses
 // the screen. No pictures on the path: the lab's objects stand for the
 // services, and the glove has its own place below.
 import Film from "../lab/Film.astro";
 import { PATH, PATH_AT, PROGRAMS } from "../../data/redesign.js";
+import { SUMMARY } from "../../data/eshara.js";
 import { url } from "../../data/routes.js";
 import Slate from "./Slate.astro";
 
@@ -38,8 +39,8 @@ const product =
           </h3>
           <p>{s.text}</p>
           {i === PATH_AT && (
-            <a class="pd-here" href={url("sign-language")}>
-              The Sign Language glove is here
+            <a class="pd-here" href={url("e-shara")}>
+              The E-Shara glove is here
             </a>
           )}
         </li>
@@ -48,17 +49,13 @@ const product =
     <div class="now">
       <div class="txt">
         <span class="who">In the lab now</span>
-        <h3>Sign Language Project</h3>
-        <p>
-          A Product Development project: a glove that translates Lebanese Sign
-          Language. The Chronos team started it in mid-2026, and it is now a
-          working prototype.
-        </p>
+        <h3>E-Shara</h3>
+        <p>{SUMMARY}</p>
         <div class="acts">
           <a class="pill line" href="#contact" data-topic="Product development">
             Bring your project
           </a>
-          <a class="more" href={url("sign-language")}>
+          <a class="more" href={url("e-shara")}>
             See the project
           </a>
         </div>
@@ -67,7 +64,7 @@ const product =
         <Film
           kind="glove"
           class="now-film"
-          label="The sensor glove concept: a knitted glove with flex sensors along the fingers and electronics at the wrist."
+          label="Rendering of the E-Shara glove: a knitted glove with flex sensors along the fingers and electronics at the wrist."
         />
         <span class="br" aria-hidden="true">
           <i></i>

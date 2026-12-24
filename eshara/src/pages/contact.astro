@@ -1,0 +1,20 @@
+---
+import Reasons from "../components/Reasons.astro";
+import Site from "../layouts/Site.astro";
+import { PAGES } from "../data/pages.js";
+import { ADDRESS } from "../../../src/data/eshara.js";
+import { MAP, VISITS } from "../../../src/data/identity.js";
+---
+
+<Site page={PAGES.contact} bare>
+  <Reasons level="h1" />
+  <section class="paper" aria-labelledby="visit-h">
+    <div class="wrap split">
+      <h2 id="visit-h">See it in the lab</h2>
+      <p>
+        {VISITS}: write first, and the team will agree a time with you. The lab
+        is at <a href={MAP}>{ADDRESS}</a>.
+      </p>
+    </div>
+  </section>
+</Site>

@@ -1,5 +1,5 @@
 // The exhibit films outside the Programs page (src/components/lab/Film.astro):
-// the glove on Projects and Sign Language, the circuit board on The space.
+// the glove on Projects and E-Shara, the circuit board on The space.
 // Each is a subject rendered ahead of time in Blender (chronos-journey-blender/
 // film/shots/exhibit_*.py) and played by exhibit-film.js: the still in the
 // page first, then, on a large screen with motion allowed, the film, which

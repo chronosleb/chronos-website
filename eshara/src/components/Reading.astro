@@ -1,0 +1,60 @@
+---
+// How a sign becomes a word, as one picture you can play: five keys, the five
+// signals they send, and the wrist that says what they add up to. The four
+// steps stand under the part of the picture they explain.
+import { Image } from "astro:assets";
+import wrist from "../assets/wrist.webp";
+import { FINGERS } from "../data/fingers.js";
+import hand from "../data/hand.json";
+import { STEPS } from "../../../src/data/eshara.js";
+import { STEPS_AR } from "../data/arabic.js";
+import Screen from "./Screen.astro";
+
+const { arabic = false } = Astro.props;
+const steps = arabic ? STEPS_AR : STEPS;
+const [w, h] = hand.wrist.size;
+---
+
+<div class="reading" data-reading>
+  <div class="reading-picture">
+    <div class="keys" role="group" aria-label={arabic ? "الأصابع" : "Fingers"}>
+      {FINGERS.map((f) => (
+        <button type="button" data-key aria-pressed="false">
+          <span lang={arabic ? "ar" : undefined}>{arabic ? f.ar : f.name}</span>
+        </button>
+      ))}
+    </div>
+    <canvas aria-hidden="true"></canvas>
+    <div class="reading-wrist">
+      <Image
+        src={wrist}
+        alt={
+          arabic
+            ? "وحدة المعصم وشاشتها"
+            : "The wrist unit and its display, a rendering"
+        }
+        widths={[480, 800, 1200]}
+        sizes="(max-width: 820px) 90vw, 34vw"
+      />
+      <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+        <Screen matrix={hand.wrist.display} />
+      </svg>
+    </div>
+  </div>
+  <ol class="reading-steps">
+    {steps.map((s) => (
+      <li>
+        <h3>{s.name}</h3>
+        <p>{s.text}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<script>
+  import { startScreens } from "../scripts/glove.js";
+  import { startReading } from "../scripts/reading.js";
+  for (const reading of document.querySelectorAll("[data-reading]"))
+    startReading(reading);
+  startScreens();
+</script>

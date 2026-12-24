@@ -61,10 +61,10 @@ const PAGES = {
     description:
       "Products and startups in development at Chronos: university projects and Chronos’s own, from idea to production.",
   },
-  "sign-language": {
-    title: "Sign Language Project",
+  "e-shara": {
+    title: "E-Shara, the Lebanese Sign Language glove",
     description:
-      "A glove that translates Lebanese Sign Language, started by the Chronos team in mid-2026 and now a working prototype.",
+      "E-Shara (إشارة) is a glove that translates Lebanese Sign Language: how it works, who builds it, its start at LAU in 2024–25, and how to reach the team in Beirut.",
   },
   work: {
     title: "Our work",
@@ -311,7 +311,7 @@ export function structuredData({ route, site, logo }) {
     ...(SERVICE_PAGES[route.name] && {
       mainEntity: { "@id": `${pageUrl}#service` },
     }),
-    ...(project && { mainEntity: { "@id": `${pageUrl}#project` } }),
+    ...(project && { mainEntity: { "@id": project.id } }),
     // The Projects page lists the projects that have their own page.
     ...(route.name === "projects" && {
       mainEntity: {
@@ -404,11 +404,31 @@ export function structuredData({ route, site, logo }) {
   if (project)
     graph.push({
       "@type": "CreativeWork",
-      "@id": `${pageUrl}#project`,
+      // The same address as on the project's own site, so search engines
+      // read the two pages as one thing.
+      "@id": project.id,
       name: project.name,
+      alternateName: project.otherNames,
       description: project.summary,
-      url: pageUrl,
+      url: project.site,
+      mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
       creator: { "@id": orgId },
+      // The university project it continues, with its authors, as the page
+      // credits them.
+      isBasedOn: {
+        "@type": "CreativeWork",
+        name: project.basedOn.title,
+        url: project.basedOn.url,
+        author: project.basedOn.authors.map((name) => ({
+          "@type": "Person",
+          name,
+        })),
+        sourceOrganization: {
+          "@type": "CollegeOrUniversity",
+          name: project.basedOn.school,
+          url: project.basedOn.schoolUrl,
+        },
+      },
       dateCreated: project.started,
       creativeWorkStatus: project.status,
       about: { "@type": "Language", name: project.about },
@@ -472,12 +492,8 @@ export function breadcrumbs(route) {
       ["Final-year projects", route.path],
     ];
   }
-  if (route.name === "sign-language")
-    return [
-      home,
-      ["Projects", "/projects/"],
-      ["Sign Language Project", route.path],
-    ];
+  if (route.name === "e-shara")
+    return [home, ["Projects", "/projects/"], ["E-Shara", route.path]];
   if (route.name === "services") return [home, ["Services", route.path]];
   return [home, [PAGES[route.name].title, route.path]];
 }

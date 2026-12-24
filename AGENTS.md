@@ -59,19 +59,21 @@ switched on yet). The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-| What                                           | Command                                                                                       |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Node                                           | `nvm use` (24.23.0, from `.nvmrc`)                                                            |
-| Install                                        | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once           |
-| Add or change a dependency                     | `npm install <package>` (saves the exact version)                                             |
-| Change how Chronos is described                | edit `src/data/identity.js`, then `npm run facts`                                             |
-| Change a page's title, headline or description | then `npm run build && npm run og:cards` (its link-preview card and `og-cards.json`)          |
-| Run locally                                    | `npm run dev` (http://localhost:4321/)                                                        |
-| The built site                                 | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                     |
-| Format and lint                                | `npm run format`, `npm run lint`                                                              |
-| Test                                           | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`                |
-| Quick loop                                     | `npm run check:quick` (the `pre-push` hook runs it); with browser tests: `npm run check:fast` |
-| **What CI runs**                               | `npm run check:ci` (the same as `npm run check`); the visual test only by hand                |
+| What                                           | Command                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Node                                           | `nvm use` (24.23.0, from `.nvmrc`)                                                                |
+| Install                                        | `npm ci` (also installs the git hooks), then `npx playwright install chromium` once               |
+| Add or change a dependency                     | `npm install <package>` (saves the exact version)                                                 |
+| Change how Chronos is described                | edit `src/data/identity.js`, then `npm run facts`                                                 |
+| Change a page's title, headline or description | then `npm run build && npm run og:cards` (its link-preview card and `og-cards.json`)              |
+| Run locally                                    | `npm run dev` (http://localhost:4321/)                                                            |
+| The built site                                 | `npm run build && npm run serve` (http://127.0.0.1:4173/)                                         |
+| E-Shara's site                                 | `npm run eshara:dev` (http://localhost:4338/), `npm run eshara:build && npm run eshara:serve`     |
+| Change a fact about E-Shara                    | edit `src/data/eshara.js` (both sites) and `eshara/src/data/arabic.js`; never call it "the first" |
+| Format and lint                                | `npm run format`, `npm run lint`                                                                  |
+| Test                                           | `npm run test:unit`, `npm run test:e2e`, `npm run test:visual`, `npm run lhci`                    |
+| Quick loop                                     | `npm run check:quick` (the `pre-push` hook runs it); with browser tests: `npm run check:fast`     |
+| **What CI runs**                               | `npm run check:ci` (the same as `npm run check`); the visual test only by hand                    |
 
 ### First-time setup (agents: do this before any work)
 
@@ -131,7 +133,9 @@ If a step fails, stop and tell the human what happened; don't work around it.
 ```
 src/               the site: pages/, layouts/, components/ (lab/, rover/), scripts/, three/, data/, styles/, assets/
 public/            files served as they are
-tests/             unit/, e2e/, visual/, and site.js (every page and its URL)
+eshara/            E-Shara's own site (https://eshara.chronosleb.com): a second Astro project, with its
+                   Worker; its facts come from src/data/eshara.js, which the project's page here reads too
+tests/             unit/, e2e/, eshara/ (E-Shara's site), visual/, and site.js (every page and its URL)
 scripts/           static server, link check, visual-test and Lighthouse runners, git hooks (git-hooks/)
 rover-blender/     the editable Blender rover, its generator and the raw GLB export (the rover story);
                    chassis/ builds the rover students build, on the lab's printed chassis (the first exhibit)

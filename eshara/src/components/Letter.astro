@@ -1,0 +1,22 @@
+---
+// One letter of إشارة, large, behind a page's opening. The five pages carry the
+// five letters in order, and moving between them turns one into the next. A
+// page outside the five carries the whole word (no index), as high as `bend`
+// says.
+import { boxOf, LETTERS, outline } from "../scripts/word.js";
+
+const { index, bend = 0 } = Astro.props;
+const whole = index === undefined;
+---
+
+<svg
+  class={whole ? "letter letter-all" : `letter letter-${index}`}
+  viewBox={whole ? "-2726 -885 2655 1180" : boxOf(index).join(" ")}
+  aria-hidden="true"
+>
+  {whole ? (
+    LETTERS.map((_, i) => <path d={outline(i, bend)} />)
+  ) : (
+    <path d={outline(index)} />
+  )}
+</svg>

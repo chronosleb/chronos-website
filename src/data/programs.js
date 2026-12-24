@@ -82,7 +82,7 @@ export const programs = [
     duration: "Project development",
     schedule: "Agreed per project with the team",
     status:
-      "Takes university projects now, such as final-year projects. Chronos’s own first project, the Sign Language glove, is a working prototype.",
+      "Takes university projects now, such as final-year projects. The first, the E-Shara glove, began as a university capstone and is now a working prototype.",
     theme: "From ideas to production.",
     summary:
       "We develop products and incubate startups: university projects we turn into viable products, and our own ideas that become new startups in Lebanon, for local and export markets.",

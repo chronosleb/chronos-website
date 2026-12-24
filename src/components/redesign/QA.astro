@@ -7,6 +7,7 @@
 import { linkHref, questionsFor } from "../../data/questions.js";
 import { url } from "../../data/routes.js";
 import Slate from "./Slate.astro";
+import Unbroken from "./Unbroken.astro";
 
 // Props: name, the page's route name (questions.js decides which questions
 // it shows); tone, true for the alternate ground.
@@ -38,11 +39,15 @@ const items = questionsFor(name).map((item, i) => ({
           <details>
             <summary>
               <span class="qa-n">{item.n}</span>
-              <h3>{item.q}</h3>
+              <h3>
+                <Unbroken text={item.q} />
+              </h3>
               <span class="qa-plus" aria-hidden="true" />
             </summary>
             <div class="qa-a">
-              <p>{item.a}</p>
+              <p>
+                <Unbroken text={item.a} />
+              </p>
               {item.href && (
                 <a class="more" href={item.href}>
                   {item.linkText}
