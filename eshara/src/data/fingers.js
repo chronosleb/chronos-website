@@ -29,5 +29,11 @@ export const COUNT = [
   ["خمسة", "Five"],
 ];
 
+/** What a screen reader hears when the hand changes. */
+export const SAID = {
+  en: "{up} fingers up. The wrist shows {word}.",
+  ar: "الأصابع المرفوعة: {up}. تعرض الشاشة: {word}.",
+};
+
 /** How tall each finger's bar stands in the mark, hand open (Bars.astro). */
 export const HEIGHTS = [0.47, 0.81, 0.9, 0.79, 0.58];

@@ -126,7 +126,8 @@ If a step fails, stop and tell the human what happened; don't work around it.
   drafts. Its minutes are shared and limited: push work in progress to a
   draft pull request.
 - Two checkouts running checks at once need different ports: `SITE_PORT`,
-  `BASELINE_PORT`, `LHCI_PORT` (4173, 4174, 4175 by default).
+  `BASELINE_PORT`, `LHCI_PORT`, `ESHARA_PORT` (4173, 4174, 4175, 4176 by
+  default).
 
 ### Structure
 

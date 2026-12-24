@@ -28,6 +28,7 @@ export function startReading(root) {
   const context = canvas.getContext("2d");
   const ink = getComputedStyle(root).color;
   const past = rehearse(); // newest first
+  const stacked = matchMedia("(max-width: 820px)"); // as in site.css
 
   const draw = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
@@ -43,8 +44,8 @@ export function startReading(root) {
     context.lineWidth = w < 500 ? 2.5 : 3;
     context.lineJoin = "round";
     context.lineCap = "round";
-    // On a phone the keys stand in a row above, and the lines run down.
-    const down = h > w * 1.02;
+    // Stacked, the keys stand in a row above, and the lines run down.
+    const down = stacked.matches;
     const long = down ? h : w;
     const wide = down ? w : h;
     const row = wide / FINGERS.length;

@@ -17,7 +17,7 @@
     "eshara:dev": "astro dev --root eshara",
     "eshara:build": "astro build --root eshara",
     "eshara:serve": "node scripts/serve.mjs dist-eshara --port 4174",
-    "eshara:indexnow": "SITE_URL=https://eshara.chronosleb.com node scripts/indexnow.mjs --public eshara/public --dist dist-eshara",
+    "eshara:indexnow": "node scripts/indexnow.mjs --site https://eshara.chronosleb.com --public eshara/public --dist dist-eshara",
     "eshara:card": "node scripts/make-eshara-card.mjs",
     "deploy:dry-run": "npm run build && wrangler deploy --dry-run",
     "model:optimize": "node scripts/optimize-model.mjs",

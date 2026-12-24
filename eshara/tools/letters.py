@@ -70,7 +70,7 @@ def main():
         ys = [n for c in shape for cmd in c for n in cmd[2::2]]
         xs = [n for c in shape for cmd in c for n in cmd[1::2]]
         letters.append({"letter": char, "x": x, "box": [min(xs), min(ys), max(xs), max(ys)], "contours": shape})
-    with open(OUT, "w") as f:
+    with open(OUT, "w", encoding="utf-8") as f:
         json.dump(letters, f, ensure_ascii=False, separators=(",", ":"))
     for item in letters:
         print(item["letter"], item["x"], item["box"], [

@@ -277,7 +277,7 @@ def main():
         return [cross(top, left), cross(top, right), cross(bottom, right), cross(bottom, left)]
 
     facts = {
-        "size": SIZE,
+        "size": [w, h],
         "display": quad(),
         "tips": {n: at(rig.matrix_world @ rig.pose.bones[f"{n}.3"].tail) for n in ishara.FINGERS},
         "roots": {n: at(rig.matrix_world @ rig.pose.bones[f"{n}.1"].head) for n in ishara.FINGERS},
@@ -336,7 +336,7 @@ def main():
             near = (middle.x + reach * math.sin(b), middle.y - reach * math.cos(b), middle.z + size * 0.09)
             camera.set(near, middle, lens=130, focus=middle, fstop=16)
             bpy.context.view_layer.update()
-            facts["wrist"] = {"size": [1400, 1050], "display": quad()}
+            facts["wrist"] = {"size": [scene.render.resolution_x, scene.render.resolution_y], "display": quad()}
             render("wrist")
             scene.render.resolution_x, scene.render.resolution_y = was
             camera.set(eye, centre, lens=args.lens, focus=centre, fstop=11)

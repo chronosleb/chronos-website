@@ -4,7 +4,7 @@
 // steps stand under the part of the picture they explain.
 import { Image } from "astro:assets";
 import wrist from "../assets/wrist.webp";
-import { FINGERS } from "../data/fingers.js";
+import { FINGERS, SAID } from "../data/fingers.js";
 import hand from "../data/hand.json";
 import { STEPS } from "../../../src/data/eshara.js";
 import { STEPS_AR } from "../data/arabic.js";
@@ -41,6 +41,12 @@ const [w, h] = hand.wrist.size;
       </svg>
     </div>
   </div>
+  {/* Read out only where Word.astro isn't: glove.js fills the page's first. */}
+  <p
+    class="visually-hidden"
+    aria-live="polite"
+    data-said={arabic ? SAID.ar : SAID.en}
+  ></p>
   <ol class="reading-steps">
     {steps.map((s) => (
       <li>

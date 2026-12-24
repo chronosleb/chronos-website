@@ -127,6 +127,20 @@ test("the large letters keep clear of a page's opening words", async ({
   }
 });
 
+test("the reading's result is read out, once a page", async ({ page }) => {
+  for (const { path } of [PAGES.home, PAGES.how, PAGES.ar, PAGES.arHow]) {
+    await page.goto(path);
+    await page.locator("[data-key]").first().click();
+    await expect
+      .poll(async () =>
+        (await page.locator("[data-said]").allTextContents()).filter((t) =>
+          t.trim(),
+        ),
+      )
+      .toHaveLength(1);
+  }
+});
+
 test("the glove is a picture beside the word, not a letter of it", async ({
   page,
 }) => {

@@ -6,7 +6,7 @@
 //
 // Two pictures for the hero's grid to place (site.css): the wrapper has no box
 // of its own. Without JavaScript the word stands and the hand is open.
-import { FINGERS } from "../data/fingers.js";
+import { FINGERS, SAID } from "../data/fingers.js";
 import hand from "../data/hand.json";
 import { reach } from "../scripts/shapes.js";
 import { LETTERS, outline } from "../scripts/word.js";
@@ -26,13 +26,11 @@ const words = arabic
       glove:
         "قفّاز E-Shara الأسود، صورة ثلاثية الأبعاد: حسّاس انثناء على كلّ إصبع، وحسّاس حركة على ظهر اليد، وشاشة على المعصم.",
       play: "اضغطوا إصبعاً لثنيه",
-      said: "الأصابع المرفوعة: {up}. تعرض الشاشة: {word}.",
     }
   : {
       glove:
         "The black E-Shara glove, a rendering: a bend sensor along each finger, a motion sensor on the back of the hand and a display on the wrist.",
       play: "Press a finger to bend it",
-      said: "{up} fingers up. The wrist shows {word}.",
     };
 ---
 
@@ -84,7 +82,11 @@ const words = arabic
       {arabic ? "اضغطوا على إصبع" : "Press a finger"}
     </p>
   </div>
-  <p class="visually-hidden" aria-live="polite" data-said={words.said}></p>
+  <p
+    class="visually-hidden"
+    aria-live="polite"
+    data-said={arabic ? SAID.ar : SAID.en}
+  ></p>
 </div>
 
 <script>
