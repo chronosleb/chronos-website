@@ -184,8 +184,9 @@ scripts/            test server, link check, budgets, model compression, test ru
                     and the git hooks (git-hooks/, installed by npm ci)
 rover-blender/      the editable Blender rover, its generator and the raw GLB export
 *-blender/          the other Blender projects: the journey (chronos-journey-blender/,
-                    whose film/ renders the homepage film and the Programs
-                    exhibits), the glove, and the earlier Core and workcell heroes
+                    whose film/ renders the homepage film and the exhibits of
+                    Services, Programs and The space), the glove, and the earlier
+                    Core and workcell heroes
 docs/               architecture, the refactor plan, going live, decisions (docs/adr/)
 ```
 

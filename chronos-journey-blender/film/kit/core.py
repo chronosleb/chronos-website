@@ -6,7 +6,6 @@ Sizes are metres, Z is up, and meshes keep unit object scale so textures
 mapped in object space come out at their real size.
 """
 
-import json
 import math
 import os
 
@@ -195,12 +194,6 @@ def bloom(scene, strength=0.35, threshold=1.6, size=0.55, maximum=None, mist=Non
 # --------------------------------------------------------------------------
 # Objects and meshes
 # --------------------------------------------------------------------------
-
-
-def collection(name, parent=None):
-    coll = bpy.data.collections.new(name)
-    (parent or bpy.context.scene.collection).children.link(coll)
-    return coll
 
 
 def _link(obj, coll=None):
@@ -488,25 +481,6 @@ def join(objs, name):
     return objs[0]
 
 
-def subdivide(obj, levels=2):
-    mod = obj.modifiers.new("Subdivision", "SUBSURF")
-    mod.levels = levels
-    mod.render_levels = levels
-    obj.data.shade_smooth()
-    return obj
-
-
-def bevel_mod(obj, width, segs=3):
-    mod = obj.modifiers.new("Bevel", "BEVEL")
-    mod.width = width
-    mod.segments = segs
-    mod.limit_method = "ANGLE"
-    obj.data.shade_smooth()
-    norm = obj.modifiers.new("Normals", "WEIGHTED_NORMAL")
-    norm.keep_sharp = True
-    return obj
-
-
 # --------------------------------------------------------------------------
 # Materials
 # --------------------------------------------------------------------------
@@ -597,103 +571,6 @@ def _image(path, colour=True):
     if not colour:
         img.colorspace_settings.name = "Non-Color"
     return img
-
-
-def _texture_size(asset):
-    """Real-world size of a Poly Haven texture in metres (from the cached catalogue, else 2 m)."""
-    path = os.path.join(PH, "textures", asset, "size.json")
-    if os.path.isfile(path):
-        return json.load(open(path))["metres"]
-    return 2.0
-
-
-def ph_material(
-    asset,
-    name=None,
-    size=None,
-    tint=None,
-    tint_mix=1.0,
-    rough_scale=1.0,
-    rough_add=0.0,
-    bump=0.4,
-    metal=None,
-    value=1.0,
-    saturation=1.0,
-    rotate=0.0,
-):
-    """A Poly Haven PBR texture, box-mapped in object space at `size` metres per repeat.
-
-    Needs no UVs. The relief comes from the height map through a Bump node,
-    which is correct under any projection (a tangent normal map wouldn't be).
-    `tint` multiplies the colour (tint_mix 0-1); `value`/`saturation` grade it.
-    """
-    folder = os.path.join(PH, "textures", asset)
-    mat = bpy.data.materials.new(name or asset)
-    mat.use_nodes = True
-    nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    b = _bsdf(mat)
-    coord = nodes.new("ShaderNodeTexCoord")
-    mapping = nodes.new("ShaderNodeMapping")
-    s = 1.0 / (size or _texture_size(asset))
-    mapping.inputs["Scale"].default_value = (s, s, s)
-    mapping.inputs["Rotation"].default_value = (0, 0, math.radians(rotate))
-    links.new(coord.outputs["Object"], mapping.inputs["Vector"])
-
-    def tex(file, colour):
-        path = os.path.join(folder, file)
-        if not os.path.isfile(path):
-            return None
-        node = nodes.new("ShaderNodeTexImage")
-        node.image = _image(path, colour)
-        node.projection = "BOX"
-        node.projection_blend = 0.25
-        links.new(mapping.outputs[0], node.inputs["Vector"])
-        return node
-
-    diff = tex("Diffuse.jpg", True)
-    grade = nodes.new("ShaderNodeHueSaturation")
-    grade.inputs["Saturation"].default_value = saturation
-    grade.inputs["Value"].default_value = value
-    links.new(diff.outputs["Color"], grade.inputs["Color"])
-    colour = grade.outputs["Color"]
-    if tint:
-        mix = nodes.new("ShaderNodeMix")
-        mix.data_type = "RGBA"
-        mix.blend_type = "MULTIPLY"
-        mix.inputs[0].default_value = tint_mix
-        links.new(colour, mix.inputs[6])
-        mix.inputs[7].default_value = _rgba(tint)
-        colour = mix.outputs[2]
-    links.new(colour, b.inputs["Base Color"])
-    arm = tex("arm.jpg", False)
-    rough_tex = None if arm else tex("Rough.jpg", False)
-    rough_out = None
-    if arm:
-        sep = nodes.new("ShaderNodeSeparateColor")
-        links.new(arm.outputs["Color"], sep.inputs[0])
-        rough_out = sep.outputs[1]
-        if metal is None:
-            links.new(sep.outputs[2], b.inputs["Metallic"])
-    elif rough_tex:
-        rough_out = rough_tex.outputs["Color"]
-    if rough_out:
-        math_node = nodes.new("ShaderNodeMath")
-        math_node.operation = "MULTIPLY_ADD"
-        math_node.use_clamp = True
-        math_node.inputs[1].default_value = rough_scale
-        math_node.inputs[2].default_value = rough_add
-        links.new(rough_out, math_node.inputs[0])
-        links.new(math_node.outputs[0], b.inputs["Roughness"])
-    if metal is not None:
-        b.inputs["Metallic"].default_value = metal
-    height = tex("Displacement.jpg", False)
-    if height and bump > 0:
-        bump_node = nodes.new("ShaderNodeBump")
-        bump_node.inputs["Strength"].default_value = bump
-        bump_node.inputs["Distance"].default_value = 0.02
-        links.new(height.outputs["Color"], bump_node.inputs["Height"])
-        links.new(bump_node.outputs[0], b.inputs["Normal"])
-    return mat
 
 
 def add_noise_roughness(mat, scale=3.0, amount=0.15, detail=4.0):
@@ -802,53 +679,6 @@ def painted_steel(name, colour, wear=0.5, rust=0.35, gloss=0.5):
     return mat
 
 
-def wet_ground(asset, name, size=3.0, puddles=0.5, value=0.5, puddle_scale=0.22):
-    """A Poly Haven ground texture after rain: dark, with standing water that mirrors the lights."""
-    mat = ph_material(asset, name, size=size, value=value, bump=0.5, saturation=0.7)
-    nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    b = _bsdf(mat)
-    coord = nodes.new("ShaderNodeTexCoord")
-    noise = nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = puddle_scale
-    noise.inputs["Detail"].default_value = 5
-    noise.inputs["Roughness"].default_value = 0.55
-    links.new(coord.outputs["Object"], noise.inputs["Vector"])
-    mask = nodes.new("ShaderNodeMapRange")
-    mask.inputs["From Min"].default_value = 0.62 - 0.3 * puddles
-    mask.inputs["From Max"].default_value = 0.66 - 0.3 * puddles
-    links.new(noise.outputs["Fac"], mask.inputs["Value"])
-    rough_in = b.inputs["Roughness"].links[0].from_socket
-    damp = nodes.new("ShaderNodeMath")
-    damp.operation = "MULTIPLY"
-    damp.inputs[1].default_value = 0.55
-    links.new(rough_in, damp.inputs[0])
-    rough = nodes.new("ShaderNodeMix")
-    rough.data_type = "FLOAT"
-    links.new(mask.outputs[0], rough.inputs[0])
-    links.new(damp.outputs[0], rough.inputs[2])
-    rough.inputs[3].default_value = 0.015
-    links.new(rough.outputs[0], b.inputs["Roughness"])
-    colour_in = b.inputs["Base Color"].links[0].from_socket
-    dark = nodes.new("ShaderNodeMix")
-    dark.data_type = "RGBA"
-    dark.blend_type = "MULTIPLY"
-    links.new(mask.outputs[0], dark.inputs[0])
-    links.new(colour_in, dark.inputs[6])
-    dark.inputs[7].default_value = (0.35, 0.36, 0.38, 1)
-    links.new(dark.outputs[2], b.inputs["Base Color"])
-    bump = next(n for n in nodes if n.type == "BUMP")
-    flat = nodes.new("ShaderNodeMath")
-    flat.operation = "SUBTRACT"
-    flat.inputs[0].default_value = 1.0
-    links.new(mask.outputs[0], flat.inputs[1])
-    scale = nodes.new("ShaderNodeMath")
-    scale.operation = "MULTIPLY"
-    scale.inputs[1].default_value = 0.5
-    links.new(flat.outputs[0], scale.inputs[0])
-    links.new(scale.outputs[0], bump.inputs["Strength"])
-    return mat
-
-
 # --------------------------------------------------------------------------
 # World and lights
 # --------------------------------------------------------------------------
@@ -938,34 +768,11 @@ def spot_light(name, loc, target, power, angle=60, blend=0.4, colour=(1, 1, 1), 
     return obj
 
 
-def point_light(name, loc, power, colour=(1, 1, 1), radius=0.05, coll=None):
-    obj = _light(name, "POINT", loc, power, colour, coll)
-    obj.data.shadow_soft_size = radius
-    return obj
-
-
 def sun_light(name, direction_to, strength, colour=(1, 1, 1), angle=1.0, coll=None):
     """A sun shining towards `direction_to` (a vector)."""
     obj = _light(name, "SUN", (0, 0, 10), strength, colour, coll)
     obj.data.angle = math.radians(angle)
     obj.rotation_euler = Vector(direction_to).to_track_quat("-Z", "Y").to_euler()
-    return obj
-
-
-def haze(name, size, loc, density=0.02, colour=(0.8, 0.86, 0.95), anisotropy=0.35, coll=None):
-    """A box of thin haze: gives lights their glow and beams."""
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    nodes.clear()
-    out = nodes.new("ShaderNodeOutputMaterial")
-    scatter = nodes.new("ShaderNodeVolumeScatter")
-    scatter.inputs["Color"].default_value = _rgba(colour)
-    scatter.inputs["Density"].default_value = density
-    scatter.inputs["Anisotropy"].default_value = anisotropy
-    links.new(scatter.outputs[0], out.inputs["Volume"])
-    obj = box(name, size, loc, mat=mat, coll=coll)
-    obj.visible_shadow = False
     return obj
 
 
@@ -1003,39 +810,6 @@ def shadow_catcher(size=4.0, z=0.0):
 _models = {}
 
 
-def ph_model(asset, loc=(0, 0, 0), rot_z=0.0, scale=1.0, name=None, coll=None):
-    """Place a Poly Haven model. The first use imports it; later uses are cheap linked copies."""
-    if asset not in _models:
-        path = os.path.join(PH, "models", asset, asset + ".gltf")
-        before = set(bpy.data.objects)
-        bpy.ops.import_scene.gltf(filepath=path)
-        new = [o for o in bpy.data.objects if o not in before]
-        root = bpy.data.objects.new("lib_" + asset, None)
-        library = bpy.data.collections.get("Library")
-        if not library:
-            library = bpy.data.collections.new("Library")
-            bpy.context.scene.collection.children.link(library)
-        library.objects.link(root)
-        for obj in new:
-            for users in list(obj.users_collection):
-                users.objects.unlink(obj)
-            library.objects.link(obj)
-            if obj.parent is None:
-                obj.parent = root
-            obj.hide_render = True
-            obj.hide_viewport = True
-        root.hide_render = True
-        _models[asset] = root
-    dup = copy(_models[asset], name=name or asset, coll=coll)
-    for obj in [dup, *dup.children_recursive]:
-        obj.hide_render = False
-        obj.hide_viewport = False
-    dup.location = loc
-    dup.rotation_euler = (0, 0, math.radians(rot_z))
-    dup.scale = (scale,) * 3 if isinstance(scale, (int, float)) else scale
-    return dup
-
-
 def bounds(obj):
     """World-space bounding box (min, max) of obj and its children."""
     bpy.context.view_layer.update()
@@ -1049,24 +823,6 @@ def bounds(obj):
             lo = Vector(map(min, lo, p))
             hi = Vector(map(max, hi, p))
     return lo, hi
-
-
-def import_glb(path, loc=(0, 0, 0), rot_z=0.0, scale=1.0, name=None, coll=None):
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=path)
-    new = [o for o in bpy.data.objects if o not in before]
-    root = empty(name or os.path.basename(path), coll=coll)
-    for obj in new:
-        if coll:
-            for users in list(obj.users_collection):
-                users.objects.unlink(obj)
-            coll.objects.link(obj)
-        if obj.parent is None:
-            obj.parent = root
-    root.location = loc
-    root.rotation_euler = (0, 0, math.radians(rot_z))
-    root.scale = (scale,) * 3
-    return root
 
 
 # --------------------------------------------------------------------------

@@ -10,7 +10,7 @@ the lab's own printed chassis. The first Programs exhibit
   flipped, so the motor brackets hang down and the face printed on the bed is the
   deck, with a red outline round every edge. The print file is not in this
   public repo: the builder reads it from `$CHRONOS_CHASSIS_3MF`, by default
-  `~/chronos/prints/rover/chassis_rover_final.3mf`.
+  `~/chronos/prints/rover/parts/chassis/v1/chassis_rover_final.3mf`.
 - **On it**, the parts its holes and cutouts were designed for: four TT gear
   motors in the brackets, an L298N on the four-hole square, an SG90 servo in the
   front cutout panning an HC-SR04, a printed 3x18650 battery box on the rear

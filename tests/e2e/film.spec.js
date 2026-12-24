@@ -61,8 +61,8 @@ test("on a metered connection the film doesn't load: the chapters are stills", a
       value: { saveData: true, effectiveType: "4g" },
     });
   });
-  // The film's frames are named after their shots (the glove's and the
-  // circuit board's exhibit films aren't the film).
+  // The film's frames are named after their shots (the
+  // exhibits' own films aren't the film).
   const frames = [];
   page.on("request", (request) => {
     if (

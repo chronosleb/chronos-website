@@ -1,5 +1,5 @@
-// The stills the redesigned homepage shows: one per exhibit (rover, network,
-// glove, workspace, circuit) and one per film chapter, wide and tall
+// The stills the redesigned homepage shows: one per exhibit (rover, glove,
+// mechanism, print, …) and one per film chapter, wide and tall
 // ("wide-0-departure" … "tall-4-society"). Their URLs carry a content hash.
 const files = {
   ...import.meta.glob("../../assets/exhibits/stills/*.webp", {

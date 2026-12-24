@@ -1,0 +1,390 @@
+<!doctype html>
+<!-- The laptop's and the phone's screens in the Software development exhibit
+     (shots/exhibit_software.py): an order book for a workshop, first as its own
+     code, then as the running app. "Daftar" (دفتر, the shop's ledger) is
+     invented, as are its orders. #laptop or #phone, and a moment from 0 to 1:
+     software.html#laptop,0.5. Photographed by make_screens.mjs. -->
+<meta charset="utf-8" />
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+  body {
+    font-family: Figtree, sans-serif;
+    color: #243b49;
+    background: #fff;
+    overflow: hidden;
+  }
+  .laptop {
+    position: relative;
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+  }
+  .phone {
+    width: 780px;
+    height: 1690px;
+    background: #f4f7f8;
+    padding: 96px 48px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .code {
+    position: absolute;
+    inset: 0;
+    background: #0f1d26;
+    color: #cfdce2;
+    padding: 40px 0 0 0;
+    font:
+      500 28px/41px "DejaVu Sans Mono",
+      monospace;
+    white-space: pre;
+  }
+  .code i {
+    display: inline-block;
+    width: 92px;
+    padding-right: 30px;
+    text-align: right;
+    color: #4c6472;
+    font-style: normal;
+  }
+  .code .k {
+    color: #ff8f88;
+  }
+  .code .s {
+    color: #a9d6a0;
+  }
+  .code .f {
+    color: #8cc7e6;
+  }
+  .code .c {
+    color: #64808f;
+  }
+  .code .n {
+    color: #f0c987;
+  }
+  .app {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    background: #fff;
+  }
+  .side {
+    background: #0b161d;
+    color: #9db0ba;
+    padding: 44px 34px;
+    font-size: 28px;
+    font-weight: 600;
+  }
+  .side b {
+    display: block;
+    color: #fff;
+    font: 800 44px "Bricolage Grotesque";
+    margin-bottom: 56px;
+  }
+  .side span {
+    display: block;
+    padding: 15px 20px;
+    border-radius: 14px;
+    margin: 0 -20px 6px;
+  }
+  .side .on {
+    background: #b12129;
+    color: #fff;
+  }
+  .main {
+    padding: 44px 52px;
+  }
+  h1 {
+    font: 800 62px/1 "Bricolage Grotesque";
+    letter-spacing: -0.02em;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    padding-bottom: 32px;
+  }
+  .top p {
+    font-size: 27px;
+    color: #56646d;
+    font-weight: 600;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 96px 1fr 330px 172px;
+    align-items: center;
+    gap: 22px;
+    height: 94px;
+    border-top: 2px solid #dbe4e8;
+    font-size: 30px;
+    font-weight: 600;
+  }
+  .row em {
+    font-style: normal;
+    color: #7b8b94;
+  }
+  .row small {
+    display: block;
+    color: #56646d;
+    font-size: 23px;
+    font-weight: 500;
+  }
+  .bar {
+    height: 16px;
+    border-radius: 8px;
+    background: #e3ecef;
+    overflow: hidden;
+  }
+  .bar u {
+    display: block;
+    height: 100%;
+    background: #243b49;
+    border-radius: 8px;
+  }
+  .row.hot .bar u {
+    background: #b12129;
+  }
+  .row strong {
+    text-align: right;
+    font-weight: 700;
+    font-size: 27px;
+  }
+  .row.hot strong {
+    color: #b12129;
+  }
+  .week {
+    display: flex;
+    align-items: end;
+    gap: 20px;
+    height: 262px;
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 2px solid #dbe4e8;
+  }
+  .week div {
+    flex: 1;
+    text-align: center;
+    font-size: 23px;
+    font-weight: 600;
+    color: #56646d;
+  }
+  .week u {
+    display: block;
+    border-radius: 10px 10px 0 0;
+    background: #c4d1d7;
+    margin-bottom: 12px;
+  }
+  .week .on u {
+    background: #b12129;
+  }
+  .week .on {
+    color: #b12129;
+  }
+  .edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    margin-left: -2px;
+    background: #b12129;
+  }
+  .phone header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font: 800 52px "Bricolage Grotesque";
+  }
+  .phone header s {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: #243b49;
+    color: #fff;
+    text-decoration: none;
+    font: 700 30px/74px Figtree;
+    text-align: center;
+  }
+  .job {
+    background: #fff;
+    border-radius: 44px;
+    padding: 44px;
+    margin-top: 44px;
+    box-shadow: 0 8px 30px #243b4914;
+  }
+  .job h2 {
+    font: 800 60px/1.05 "Bricolage Grotesque";
+    margin: 10px 0 6px;
+  }
+  .job p {
+    font-size: 31px;
+    font-weight: 600;
+    color: #56646d;
+  }
+  .big {
+    font: 800 220px/0.9 "Bricolage Grotesque";
+    letter-spacing: -0.05em;
+    margin: 44px 0 26px;
+  }
+  .big small {
+    font-size: 84px;
+    color: #9db0ba;
+    letter-spacing: -0.02em;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-size: 38px;
+    font-weight: 600;
+    padding: 21px 0;
+    color: #7b8b94;
+  }
+  .step q {
+    quotes: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 5px solid #c4d1d7;
+    flex: none;
+  }
+  .step.done {
+    color: #243b49;
+  }
+  .step.done q {
+    background: #243b49;
+    border-color: #243b49;
+  }
+  .step.now {
+    color: #b12129;
+  }
+  .step.now q {
+    border-color: #b12129;
+    background: radial-gradient(#b12129 42%, #fff 46%);
+  }
+  .btn {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    bottom: 86px;
+    height: 142px;
+    border-radius: 71px;
+    background: #b12129;
+    color: #fff;
+    font-size: 44px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+  .btn.ok {
+    background: #243b49;
+  }
+  .toast {
+    position: absolute;
+    left: 32px;
+    right: 32px;
+    top: 34px;
+    background: #0b161d;
+    color: #fff;
+    border-radius: 44px;
+    padding: 34px 42px;
+    font-size: 34px;
+    font-weight: 600;
+  }
+  .toast small {
+    display: block;
+    color: #9db0ba;
+    font-size: 29px;
+  }
+</style>
+<body></body>
+<script>
+  const [screen, at] = location.hash.slice(1).split(",");
+  const t = Number(at);
+  const ease = (a, b) => {
+    const x = Math.min(1, Math.max(0, (t - a) / (b - a)));
+    return x * x * (3 - 2 * x);
+  };
+  const made = Math.round(7 + 5 * ease(0.1, 0.72)); // of 12 tables
+  const done = made === 12;
+  const share = Math.round((made / 12) * 100);
+  const lines = `// The orders board: what's on the floor today.
+import { orders, onChange } from "./daftar.js";
+import { Row, Week } from "./ui.js";
+
+const stages = ["Cutting", "Assembly", "Finish", "Ready"];
+
+export function progress(order) {
+  const { made, count } = order;
+  return Math.round((made / count) * 100);
+}
+
+export async function board(root) {
+  const open = await orders({ status: "open" });
+
+  open.sort((a, b) => a.due - b.due);
+  root.replaceChildren(
+    ...open.map((order) =>
+      Row({
+        no: order.no,
+        name: order.name,
+        stage: stages[order.stage],
+        done: progress(order),
+      }),
+    ),
+    Week(open),
+  );
+}
+
+// A table is finished on the phone: move the bar.
+onChange("orders", () => board(app));`.split("\n");
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const paint = (l) =>
+    l.trim().startsWith("//")
+      ? `<span class="c">${esc(l)}</span>`
+      : esc(l)
+          .replace(/("[^"]*")/g, '<span class="s">$1</span>')
+          .replace(
+            /\b(import|from|export|async|function|const|return|await)\b/g,
+            '<span class="k">$1</span>',
+          )
+          .replace(/\b(\d+)\b(?![^<]*>)/g, '<span class="n">$1</span>')
+          .replace(
+            /\b(progress|board|orders|onChange|Row|Week|round|sort|map|replaceChildren)(?=\()/g,
+            '<span class="f">$1</span>',
+          );
+  const row = (no, name, who, pct, state, hot) =>
+    `<div class="row ${hot ? "hot" : ""}"><em>${no}</em><div>${name}<small>${who}</small></div><div class="bar"><u style="width:${pct}%"></u></div><strong>${state}</strong></div>`;
+  if (screen === "laptop") {
+    const edge = 1600 * (1 - ease(0.06, 0.86));
+    const days = [
+      ["Mon", 118],
+      ["Tue", 142],
+      ["Wed", 96],
+      ["Thu", 164],
+      ["Fri", 60 + 116 * ease(0.1, 0.72)],
+      ["Sat", 26],
+    ];
+    document.body.innerHTML = `<div class="laptop"><div class="code">${lines.map((l, i) => `<i>${i + 1}</i>${paint(l)}`).join("\n")}</div>
+      <div class="app" style="clip-path: inset(0 0 0 ${edge}px)"><div class="side"><b>Daftar</b><span class="on">Orders</span><span>Stock</span><span>Team</span><span>Clients</span><span>Reports</span></div>
+      <div class="main"><div class="top"><h1>On the floor</h1><p>Friday, 5 open orders</p></div>
+      ${row("148", "Oak table", "12 pieces, Saida", share, done ? "Ready" : `${made} of 12`, true)}
+      ${row("151", "School desks", "60 pieces, Zahle", 45, "Assembly")}
+      ${row("152", "Kitchen, walnut", "1 set, Beirut", 80, "Finish")}
+      ${row("155", "Café chairs", "24 pieces, Batroun", 25, "Cutting")}
+      ${row("156", "Shelving", "8 pieces, Tripoli", 10, "Cutting")}
+      <div class="week">${days.map(([d, h]) => `<div class="${d === "Fri" ? "on" : ""}"><u style="height:${h}px"></u>${d}</div>`).join("")}</div></div></div>
+      ${edge > 4 && edge < 1596 ? `<div class="edge" style="left:${edge}px"></div>` : ""}</div>`;
+  } else {
+    const step = (name, state) =>
+      `<div class="step ${state}"><q></q>${name}</div>`;
+    const drop = ease(0.74, 0.84);
+    document.body.innerHTML = `<div class="phone"><header>Daftar<s>H</s></header>
+      <div class="job"><p>Order 148</p><h2>Oak table</h2><p>For Saida, due Friday</p><div class="big">${made}<small> / 12</small></div><div class="bar" style="height:26px;border-radius:13px"><u style="width:${share}%;background:#b12129"></u></div></div>
+      <div class="job" style="padding:26px 44px">${step("Cutting", "done")}${step("Assembly", done ? "done" : "now")}${step("Finish", done ? "done" : "")}${step("Delivery", done ? "now" : "")}</div>
+      <div class="btn ${done ? "ok" : ""}">${done ? "Order finished" : "One more done"}</div>
+      <div class="toast" style="transform:translateY(${-260 * (1 - drop)}px)">Order 148 is ready<small>12 oak tables, Saida</small></div></div>`;
+  }
+</script>

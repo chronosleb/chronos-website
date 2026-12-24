@@ -1,138 +1,79 @@
-"""Chapter 3, Commitment: a small workshop, late, one lamp on.
+"""Commitment. Night, an empty plot in the middle of the town: a workshop goes up around the one who stayed.
 
-The graduate stayed. He and a colleague work on the rover prototype at the
-bench, in a pool of warm light, with the town's night outside the window.
-The camera looks towards +Y; the bench stands against the back wall.
+The parts come in the way they were cut: floor, frames, walls, roof, lamps, the sign. Then the lights go on.
 """
 
 import math
-import random
 
-from kit import core, humans, props
+from kit import core, hall, model, places
 
-FRAMES = 32
-BENCH = (1.0, 2.6)
-TOP = 0.92
+FRAMES = 40
 
-
-def _room():
-    wall = core.ph_material("plastered_wall_04", "Wall", size=3.2, value=0.5, saturation=0.5, tint=(0.72, 0.8, 0.9), bump=0.5)
-    floor = core.ph_material("garage_floor", "Floor", size=1.9, value=0.4, rough_scale=0.8, bump=0.3)
-    ceiling = core.principled("Ceiling", (0.2, 0.2, 0.2), rough=0.9)
-    core.plane("floor", (16, 16), (0, -2, 0), mat=floor)
-    core.plane("ceiling", (16, 16), (0, -2, 3.4), (180, 0, 0), ceiling)
-    core.box("back", (12, 0.2, 3.4), (0, 3.1, 1.7), mat=wall)
-    core.box("right", (0.2, 16, 3.4), (4.7, -2, 1.7), mat=wall)
-    core.box("behind", (12, 0.2, 3.4), (0, -9, 1.7), mat=wall)
-    # Left wall, with a steel-framed window in it.
-    x, y0, y1, z0, z1 = -4.6, -1.9, 1.9, 0.95, 2.8
-    core.box("left_low", (0.2, 16, z0), (x, -2, z0 / 2), mat=wall)
-    core.box("left_high", (0.2, 16, 3.4 - z1), (x, -2, (3.4 + z1) / 2), mat=wall)
-    core.box("left_a", (0.2, y0 + 10, z1 - z0), (x, (y0 - 10) / 2, (z0 + z1) / 2), mat=wall)
-    core.box("left_b", (0.2, 6 - y1, z1 - z0), (x, (6 + y1) / 2, (z0 + z1) / 2), mat=wall)
-    frame = core.principled("WindowFrame", (0.02, 0.021, 0.023), rough=0.4, metal=0.8)
-    for i in range(7):
-        y = y0 + (y1 - y0) * i / 6
-        core.box("bar", (0.05, 0.035, z1 - z0), (x, y, (z0 + z1) / 2), mat=frame)
-    for z in (z0, (z0 + z1) / 2 + 0.25, z1):
-        core.box("bar", (0.05, y1 - y0, 0.035), (x, (y0 + y1) / 2, z), mat=frame)
-    core.plane("glass", (z1 - z0, y1 - y0), (x, (y0 + y1) / 2, (z0 + z1) / 2), (0, 90, 0), core.glass("Glass", reflect=0.8))
-    core.box("ledge", (0.34, y1 - y0 + 0.1, 0.04), (x + 0.12, (y0 + y1) / 2, z0 - 0.02), mat=core.principled("Ledge", (0.3, 0.3, 0.3), rough=0.5), bevel=0.006)
-    props.city_backdrop("Town", (500, 160), (-70, 30, 14), (90, 0, 90), density=0.42, strength=30.0, scale=0.35)
-
-
-def _bench(rng):
-    bx, by = BENCH
-    props.workbench("Bench", (2.7, 0.82, TOP), (bx, by, 0))
-    props.pegboard("Pegboard", (2.5, 0.95), (bx, 2.985, 1.72), colour=(0.07, 0.085, 0.1))
-    hang = [("adjustable_wrench", -0.95, 1.9), ("pliers", -0.7, 2.0), ("ratchet_wrench", -0.5, 1.92), ("screwdriver", -0.3, 1.9), ("pliers", 0.95, 1.95), ("adjustable_wrench", 0.7, 1.86), ("screwdriver", 0.5, 1.88), ("ratchet_wrench", 1.1, 1.9)]
-    for asset, dx, z in hang:
-        core.ph_model(asset, (bx + dx, 2.965, z), rot_z=rng.uniform(-6, 6))
-    for dx in (-0.1, 0.02, 0.14):
-        tool = core.ph_model("combination_wrench", (bx + dx, 2.965, 1.72), rot_z=0)
-        tool.rotation_euler = (math.radians(90), 0, 0)
-    shelf = core.ph_material("plywood", "Shelf", size=0.5, value=0.7)
-    core.box("shelf", (2.5, 0.26, 0.03), (bx, 2.87, 2.36), mat=shelf)
-    for dx, asset, r in ((-0.95, "plastic_crate_02", 4), (-0.35, "plastic_crate_01", 90), (0.25, "metal_toolbox", -3), (0.85, "plastic_crate_02", -6)):
-        core.ph_model(asset, (bx + dx, 2.87, 2.375), rot_z=r)
-    # On the bench: the prototype, a laptop, the lamp and the mess of real work.
-    rover = props.rover((bx + 0.28, by - 0.06, TOP), rot_z=28, scale=1.5)
-    props.laptop("Laptop", (bx - 0.72, by + 0.02, TOP), rot_z=14, strength=2.6)
-    lamp = core.ph_model("desk_lamp_arm_01", (bx + 1.02, by + 0.22, TOP + 0.09), rot_z=-55)
-    core.ph_model("screwdrivers_02", (bx - 0.2, by - 0.22, TOP + 0.01), rot_z=30)
-    core.ph_model("measuring_tape_01", (bx + 0.72, by - 0.2, TOP), rot_z=50)
-    core.ph_model("binder_notebook", (bx - 1.02, by - 0.24, TOP), rot_z=-8, scale=0.6)
-    core.ph_model("plastic_crate_01", (bx + 0.85, by + 0.2, TOP), rot_z=80)
-    core.ph_model("Drill_01", (bx + 0.62, by + 0.12, TOP + 0.01), rot_z=200)
-    wrench = core.ph_model("combination_wrench", (bx - 0.02, by - 0.3, TOP + 0.012), rot_z=64)
-    core.ph_model("potted_plant_04", (bx - 1.18, by + 0.26, TOP))
-    core.ph_model("metal_toolbox", (bx - 0.4, by, 0.25), rot_z=4)
-    core.ph_model("cardboard_box_01", (bx + 0.5, by, 0.25), rot_z=92)
-    return rover
-
-
-def _furniture(rng):
-    shelves = core.ph_model("steel_frame_shelves_01", (-1.55, 2.72, 0), scale=0.1)
-    for z, items in ((0.52, ("cardboard_box_01", "plastic_crate_02")), (0.98, ("plastic_crate_02", "cardboard_box_01")), (1.44, ("cardboard_box_01", "plastic_crate_01"))):
-        for dx, asset in zip((-0.27, 0.25), items):
-            core.ph_model(asset, (-1.55 + dx, 2.72, z), rot_z=90 + rng.uniform(-8, 8))
-    core.ph_model("tool_cart", (3.25, 2.5, 0), rot_z=0)
-    core.ph_model("metal_tool_chest", (3.25, 2.5, 0.93), rot_z=0)
-    core.ph_model("korean_fire_extinguisher_01", (4.35, 1.3, 0), rot_z=-90)
-    core.ph_model("worn_metal_rack", (-3.6, 2.7, 0), rot_z=0)
-    core.ph_model("cardboard_box_01", (-3.6, 2.7, 0.95), rot_z=80)
-    core.ph_model("potted_plant_02", (-4.05, 0.3, 0), rot_z=40)
-    core.ph_model("metal_stool_02", (-0.6, 1.2, 0), rot_z=10)
+VIEW = {
+    "wide": ((-0.166, -0.316, 0.0880), (-0.062, 0.030, 0.0470), (-0.150, -0.268, 0.0640), (-0.060, 0.030, 0.0480), 34, 28),
+    "tall": ((-0.080, -0.400, 0.1380), (-0.018, 0.030, 0.0400), (-0.060, -0.345, 0.1000), (-0.018, 0.030, 0.0420), 58, 28),
+}
 
 
 def build(scene, aspect):
-    rng = random.Random(5)
-    core.world_hdri(scene, "qwantani_dusk_2_puresky", strength=0.03, rotate=250)
-    _room()
-    _bench(rng)
-    _furniture(rng)
-    bx, by = BENCH
+    model.load()
+    kit = model.Kit()
+    places.world(kit, lit=0.30, glow=0.9, lamps=0.8)
+    shed = hall.Hall(kit)
+    x, y, z = hall.AT
+    # The outline pencilled on the plot, before anything stands there.
+    line = core.principled("pencil line", core.srgb("#3c4448"), rough=0.8)
+    for dx, dy, w, d in ((0, -0.056, 0.202, 0.0006), (0, 0.056, 0.202, 0.0006), (-0.101, 0, 0.0006, 0.112), (0.101, 0, 0.0006, 0.112)):
+        core.box("outline", (w, d, 0.00008), (x + dx, y + dy, z + 0.00004), mat=line)
+    red = model.figure("stand", kit.hero)
+    red.location = (x + 0.0105, y - 0.030, z + hall.FLOOR)
+    red.rotation_euler = (0, 0, math.radians(12))
+    # The suitcase is still here, put down.
+    case = model.suitcase(kit.hero, kit.dark)
+    case.location = (x + 0.0150, y - 0.0275, z + hall.FLOOR)
+    case.rotation_euler = (0, 0, math.radians(-25))
+    others = []
+    for pose, mat, start, end, turn, a, b in (
+        ("carry", kit.print, (-0.115, -0.052), (-0.036, 0.004), 95, 0.52, 0.86),
+        ("walk", kit.print_grey, (0.110, -0.054), (0.024, -0.004), -100, 0.56, 0.90),
+        ("walk", kit.dark, (0.135, -0.060), (0.046, -0.016), -98, 0.62, 0.98),
+        ("carry", kit.warm, (-0.150, -0.057), (-0.062, -0.020), 92, 0.60, 0.98),
+    ):
+        fig = model.figure(pose, mat)
+        others.append((fig, start, end, turn, a, b))
 
-    hero = humans.Person("Hero", outfit="male_casualsuit01")
-    hero.colours(top=core.srgb("#3d4a57"), bottom=core.srgb("#1d2a3c"), shoes=core.srgb("#0d0e10"), hair=core.srgb("#120d0a"))
-    hero.at_bench(reach=0.6, lean=12, look_down=20)
-    hero.head(turn=-14)
-    hero.place((bx - 0.52, by - 0.86, 0), facing=(0.1, 1)).ground()
+    model.sky(scene, core.srgb("#2f4d63"), core.srgb("#0b1a26"), 0.7, light=0.50, falloff=0.42)
+    core.area_light("moon", (-1.3, -0.5, 1.7), (0, 0, 0), 30.0, 1.2, core.srgb("#94b9e0"))
+    core.area_light("rim", (0.9, 1.0, 0.9), (0, 0, 0.02), 14.0, 0.8, core.srgb("#7fa8d2"))
+    core.area_light("figure", (x - 0.045, y - 0.110, z + 0.050), (x + 0.0105, y - 0.030, z + 0.004), 0.030, 0.03, core.kelvin(4600))
+    core.bloom(scene, 0.32, 1.3, 0.5, mist=(0.45, 1.6, core.srgb("#22384a"), 0.45))
+    scene.view_settings.exposure = 0.45
 
-    core.ph_model("metal_stool_01", (bx + 0.9, by - 0.95, 0))
-    mate = humans.Person("Colleague", gender=0.0, skin="young_caucasian_female", outfit="female_casualsuit01", hair="ponytail01", height=1.66, shoes="shoes06")
-    mate.colours(top=core.srgb("#9c3231"), bottom=core.srgb("#15171a"), shoes=core.srgb("#c9c9c9"), hair=core.srgb("#1a100a"))
-    mate.seated(spread=0.05, lean=14)
-    mate.arm("L", (0.25, -0.5, -0.8), (-0.15, -1, 0.12), (-0.2, -1, -0.1))
-    mate.arm("R", (-0.22, -0.55, -0.8), (0.1, -1, 0.2), (0.1, -1, 0.0))
-    mate.fingers("R", 0.2, 0.2).fingers("L", 0.4, 0.3)
-    mate.head(down=22, turn=-6)
-    mate.place((bx + 0.9, by - 0.93, 0), facing=(-0.3, 1), seat=0.86)
-
-    # The pendant over the bench: the pool of light the scene lives in.
-    core.ph_model("hanging_industrial_lamp", (bx + 0.1, by - 0.25, 3.4))
-    core.sphere("bulb", 0.045, (bx + 0.1, by - 0.25, 2.2), core.emission("Bulb", core.kelvin(2900), 22.0), segs=12)
-    pendant = core.spot_light("pendant", (bx + 0.1, by - 0.25, 2.16), (bx + 0.1, by - 0.25, 0), 2600, angle=118, blend=0.55, colour=core.kelvin(2900), radius=0.07)
-    desk = core.spot_light("desk_lamp", (bx + 0.86, by + 0.06, TOP + 0.58), (bx + 0.3, by - 0.05, TOP + 0.08), 260, angle=75, blend=0.6, colour=core.kelvin(3100), radius=0.04)
-    # Night through the window: a cold slant of light across the floor.
-    core.sun_light("moon", (1.0, 0.28, -0.42), 5.0, (0.5, 0.66, 1.0), angle=2.0)
-    core.area_light("sky", (-5.6, 0, 2.2), (0, 0.5, 1.0), 520, 3.4, (0.5, 0.66, 1.0), size_y=1.8)
-    core.area_light("fill", (-1.5, -6, 2.6), (0.5, 1, 1), 110, 4, (0.6, 0.72, 1.0))
-    core.spot_light("rim", (2.9, 2.2, 2.6), (bx + 0.3, by - 0.1, TOP), 160, angle=30, blend=0.7, colour=core.kelvin(3400), radius=0.1)
-    core.haze("air", (9.2, 12, 3.3), (0.05, -3, 1.7), density=0.009, anisotropy=0.4)
-    core.bloom(scene, strength=0.4, threshold=2.5, size=0.5)
-    return {"camera": core.Camera(scene, lens=40)}
+    cam = core.Camera(scene)
+    cam.data.clip_start = 0.004
+    motion = model.Motion()
+    motion.add(cam.obj, *[p[0] for p in shed.parts], *[o[0] for o in others], red)
+    motion.add(cam.data.dof, paths=("focus_distance",))
+    hidden = []
+    for p in shed.parts:
+        hidden += [p[0], *p[0].children_recursive]
+    motion.add(*hidden, paths=("hide_render",))
+    motion.add(*[light.data for light in shed.lamps], paths=("energy",))
+    motion.add(core._bsdf(shed.bulb).inputs["Emission Strength"], core._bsdf(shed.sign_mat).inputs["Emission Strength"], paths=("default_value",))
+    return {"cam": cam, "shed": shed, "others": others, "red": red, "motion": motion, "case": case}
 
 
-def frame(state, t, aspect):
-    cam = state["camera"]
-    bx, by = BENCH
-    focus = (bx + 0.28, by - 0.02, TOP + 0.1)
-    if aspect == "wide":
-        eye = core.lerp((-2.1, -3.5, 1.66), (-1.05, -1.5, 1.52), t)
-        target = core.lerp((0.25, by, 1.22), (0.55, by, 1.1), t)
-        cam.set(eye, target, lens=40, focus=focus, fstop=2.0)
-    else:
-        eye = core.lerp((0.3, -3.4, 1.7), (0.55, -2.4, 1.62), t)
-        target = core.lerp((1.05, by, 0.7), (1.1, by, 0.72), t)
-        cam.set(eye, target, lens=52, focus=focus, fstop=2.0)
+def frame(s, t, aspect):
+    s["shed"].assemble(t * 1.02)
+    s["shed"].lights(model.span(t, 0.72, 0.97), power=0.042, sign=0.9)
+    for fig, a, b, turn, start, end in s["others"]:
+        u = model.span(t, start, end)
+        k = core.ease(u)
+        hop = 0.00025 * abs(math.sin(math.pi * 7 * k))
+        fig.location = (hall.AT[0] + a[0] + (b[0] - a[0]) * k, hall.AT[1] + a[1] + (b[1] - a[1]) * k, hall.AT[2] + (hall.FLOOR if b[1] + (a[1] - b[1]) * (1 - k) > -0.054 else 0.0011) + hop)
+        fig.rotation_euler = (0, 0, math.radians(turn + (hall.AT[0] * 0)))
+    s["red"].location.z = hall.AT[2] + hall.FLOOR * core.ease(model.span(t, 0.06, 0.13))
+    s["case"].location.z = s["red"].location.z
+    e0, t0, e1, t1, lens, stop = VIEW[aspect]
+    u = core.ease(t)
+    s["cam"].set(core.lerp(e0, e1, u), core.lerp(t0, t1, u), lens=lens, focus=(hall.AT[0], hall.AT[1] - 0.02, 0.018), fstop=stop)
