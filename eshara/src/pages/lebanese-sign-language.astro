@@ -1,6 +1,7 @@
 ---
 // A short guide for people who search for the language, not the glove. Its
 // words and sources are in guide.js.
+import Answers from "../components/Answers.astro";
 import Head from "../components/Head.astro";
 import Site from "../layouts/Site.astro";
 import { GUIDE, LANGUAGE_AR } from "../data/guide.js";
@@ -15,26 +16,5 @@ import { PAGES } from "../data/pages.js";
       sign in Lebanon, and what a glove can and can’t read of it.
     </p>
   </Head>
-  <section class="paper" aria-label="The guide">
-    <div class="wrap answers">
-      {GUIDE.map((item) => (
-        <article>
-          <h2>{item.q}</h2>
-          <div>
-            <p>{item.a}</p>
-            {item.source && (
-              <p class="source">
-                Source: <a href={item.source.href}>{item.source.text}</a>
-              </p>
-            )}
-            {item.more && (
-              <a class="quiet" href={item.more.href}>
-                {item.more.text}
-              </a>
-            )}
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
+  <Answers items={GUIDE} label="The guide" />
 </Site>

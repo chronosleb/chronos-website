@@ -3,7 +3,7 @@
 // search engines and AI tools read.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base } from "@playwright/test";
-import { PAGES, PICTURES } from "../../eshara/src/data/pages.js";
+import { PAGES, PICTURES, twinOf } from "../../eshara/src/data/pages.js";
 import { ENTITY_ID, QUESTIONS, SITE } from "../../src/data/eshara.js";
 import { EMAIL, WHATSAPP } from "../../src/data/identity.js";
 
@@ -47,6 +47,15 @@ for (const [size, viewport] of Object.entries(SIZES))
         "href",
         `${SITE}${path}`,
       );
+      // Each language names the other's page, and leads to it.
+      const twin = twinOf(PAGES[name]);
+      for (const p of [PAGES[name], twin])
+        await expect(
+          page.locator(`link[rel="alternate"][hreflang="${p.lang ?? "en"}"]`),
+        ).toHaveAttribute("href", `${SITE}${p.path}`);
+      await expect(
+        page.locator(`.top nav a[href="${twin.path}"]`),
+      ).toBeVisible();
       // The team is one press away on every page.
       await expect(page.locator(`a[href^="mailto:${EMAIL}"]`)).not.toHaveCount(
         0,
@@ -83,6 +92,39 @@ test("pressing a finger folds it, lowers its letter and changes the wrist", asyn
   await expect(fingers.nth(4)).toHaveAttribute("aria-pressed", "false");
   expect(await letters.first().getAttribute("d")).toBe(little);
   await expect(page.locator(".hero [data-en]")).toHaveText("Five");
+});
+
+test("the large letters keep clear of a page's opening words", async ({
+  page,
+}) => {
+  for (const width of [640, 900, 1024, 1180]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const { path } of Object.values(PAGES)) {
+      await page.goto(path);
+      const covered = await page.evaluate(() => {
+        const letters = [...document.querySelectorAll(".head .letter path")];
+        const lines = [...document.querySelectorAll(".head :is(h1, p)")];
+        return lines
+          .filter((line) => {
+            const range = document.createRange();
+            range.selectNodeContents(line);
+            return [...range.getClientRects()].some((a) =>
+              letters
+                .map((letter) => letter.getBoundingClientRect())
+                .some(
+                  (b) =>
+                    a.left < b.right &&
+                    b.left < a.right &&
+                    a.top < b.bottom &&
+                    b.top < a.bottom,
+                ),
+            );
+          })
+          .map((line) => line.textContent.trim());
+      });
+      expect(covered, `${path} at ${width}`).toEqual([]);
+    }
+  }
 });
 
 test("the glove is a picture beside the word, not a letter of it", async ({

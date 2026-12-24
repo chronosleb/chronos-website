@@ -12,6 +12,20 @@ export const unbroken = (html) =>
     ),
   );
 
+/** @typedef {{ text: string, href: string }} Link */
+
+/**
+ * The questions Answers.astro shows, with their type.
+ * @type {(items: { q: string, a: string, source?: Link, link?: Link, more?: Link }[]) => typeof items}
+ */
+export const answers = (items) => items;
+
+/**
+ * The dated steps Story.astro shows, with their type.
+ * @type {(items: { when: string, title: string, text: string, link?: Link }[]) => typeof items}
+ */
+export const steps = (items) => items;
+
 /**
  * aria-current for a link: "page" when it leads to the page it is on.
  * @param {{ path: string }} page

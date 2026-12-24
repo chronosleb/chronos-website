@@ -1,0 +1,22 @@
+---
+import Reasons from "../../components/Reasons.astro";
+import Site from "../../layouts/Site.astro";
+import { PAGES } from "../../data/pages.js";
+import { MAP } from "../../../../src/data/identity.js";
+import { ADDRESS } from "../../../../src/data/eshara.js";
+---
+
+<Site page={PAGES.arContact} bare>
+  <Reasons level="h1" arabic />
+  <section class="paper" aria-labelledby="visit-h">
+    <div class="wrap split">
+      <h2 id="visit-h">شاهدوه في المختبر</h2>
+      <p>
+        الزيارة بموعد: راسلونا أوّلاً لنتّفق على الوقت. عنوان المختبر:{" "}
+        <a href={MAP} lang="en" dir="ltr">
+          {ADDRESS}
+        </a>
+      </p>
+    </div>
+  </section>
+</Site>

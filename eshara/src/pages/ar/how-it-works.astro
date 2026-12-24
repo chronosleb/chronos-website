@@ -1,0 +1,72 @@
+---
+import Head from "../../components/Head.astro";
+import Parts from "../../components/Parts.astro";
+import Reading from "../../components/Reading.astro";
+import Site from "../../layouts/Site.astro";
+import { CAPSTONE_FACTS_AR } from "../../data/arabic.js";
+import { PAGES } from "../../data/pages.js";
+import { LAU } from "../../../../src/data/eshara.js";
+---
+
+<Site page={PAGES.arHow}>
+  <Head letter={0}>
+    <h1>كيف يقرأ القفّاز الإشارة.</h1>
+    <p>
+      يقرأ E-Shara اليد بثلاثة أنواع من الحسّاسات، ويطابق ما قرأه مع إشارة في لغة
+      الإشارة اللبنانية، ثم يعرض الكلمة على المعصم.
+    </p>
+  </Head>
+
+  <section class="mist" aria-labelledby="parts-h">
+    <div class="wrap">
+      <h2 id="parts-h">ماذا في داخله</h2>
+      <Parts arabic />
+    </div>
+  </section>
+
+  <section class="paper" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="split lead-in">
+        <h2 id="steps-h">من الإشارة إلى الكلمة</h2>
+        <p>
+          اضغطوا الأصابع وتابعوا الخطوط. هذه الصفحة تعدّ الأصابع المرفوعة فقط،
+          أمّا القفّاز فيقارن إشارات كاملة، باللمس والحركة أيضاً.
+        </p>
+      </div>
+      <Reading arabic />
+    </div>
+  </section>
+
+  <section class="paper ruled" aria-labelledby="capstone-h">
+    <div class="wrap split">
+      <h2 id="capstone-h">ماذا أظهرت النسخة الأولى</h2>
+      <div>
+        <p>
+          من قفّاز مشروع التخرّج عام 2024-2025 جاء E-Shara. وبحسب{" "}
+          <a href={LAU.url}>صفحته على موقع الجامعة</a>:
+        </p>
+        <ul class="plain">
+          {CAPSTONE_FACTS_AR.map((fact) => (
+            <li>{fact}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper ruled" aria-labelledby="limits-h">
+    <div class="wrap split">
+      <h2 id="limits-h">ما الذي لا يقرأه القفّاز</h2>
+      <div>
+        <p>
+          لغة الإشارة أكثر من يدين. فالوجه والجسد والمساحة حول الشخص تحمل معنى
+          أيضاً، والقفّاز لا يراها. لذلك لا يحلّ E-Shara محلّ المترجم، ولا بدّ أن
+          يشارك من يستخدمون لغة الإشارة كلّ يوم في رسم ما يفعله.
+        </p>
+        <a class="quiet" href={PAGES.arGloves.path}>
+          عن قفّازات لغة الإشارة
+        </a>
+      </div>
+    </div>
+  </section>
+</Site>

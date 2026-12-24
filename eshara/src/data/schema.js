@@ -29,8 +29,9 @@ import {
 } from "../../../src/data/identity.js";
 import { people } from "../../../src/data/people.js";
 import { QUESTIONS_AR } from "./arabic.js";
-import { GUIDE_SOURCES, LANGUAGE_AR } from "./guide.js";
-import { PAGES, PICTURES, UPDATED } from "./pages.js";
+import { GLOVE_QUESTIONS, GLOVES } from "./gloves.js";
+import { GUIDE, LANGUAGE_AR, sourcesOf } from "./guide.js";
+import { PAGES, PICTURES, twinOf, UPDATED } from "./pages.js";
 
 export const CHRONOS_SITE = "https://chronosleb.com";
 const ORG = `${CHRONOS_SITE}/#organization`;
@@ -87,6 +88,26 @@ const faq = (url, questions, inLanguage) => ({
   })),
 });
 
+// The two guides: what each is about, and the pages it cites.
+const glove = {
+  "@type": "Thing",
+  name: "Sign language glove",
+  alternateName: "قفّاز لغة الإشارة",
+  sameAs: "https://en.wikipedia.org/wiki/Sign_language_glove",
+};
+const guides = [
+  {
+    pages: [PAGES.guide, PAGES.arGuide],
+    about: language,
+    sources: sourcesOf(GUIDE),
+  },
+  {
+    pages: [PAGES.gloves, PAGES.arGloves],
+    about: glove,
+    sources: [...GLOVES.map((g) => g.link), ...sourcesOf(GLOVE_QUESTIONS)],
+  },
+];
+
 const project = (image) => ({
   "@type": "CreativeWork",
   "@id": ENTITY_ID,
@@ -142,6 +163,8 @@ const project = (image) => ({
 export function structuredData({ page, image }) {
   const url = `${SITE}${page.path}`;
   const inLanguage = page.lang ?? "en";
+  const twin = twinOf(page);
+  const is = (...pages) => pages.includes(page);
   const graph = [
     organization,
     project(image),
@@ -155,7 +178,7 @@ export function structuredData({ page, image }) {
       publisher: { "@id": ORG },
     },
     {
-      "@type": page === PAGES.contact ? "ContactPage" : "WebPage",
+      "@type": is(PAGES.contact, PAGES.arContact) ? "ContactPage" : "WebPage",
       "@id": `${url}#webpage`,
       url,
       name: page.title,
@@ -165,12 +188,18 @@ export function structuredData({ page, image }) {
       about: { "@id": ENTITY_ID },
       primaryImageOfPage: { "@type": "ImageObject", contentUrl: image },
       dateModified: UPDATED,
+      ...(twin && {
+        [page.lang ? "translationOfWork" : "workTranslation"]: {
+          "@id": `${SITE}${twin.path}#webpage`,
+        },
+      }),
     },
   ];
-  if (page === PAGES.questions) graph.push(faq(url, QUESTIONS, inLanguage));
-  if (page === PAGES.ar) graph.push(faq(url, QUESTIONS_AR, inLanguage));
-  if (page === PAGES.press) graph.push(...pictures);
-  if (page === PAGES.guide)
+  if (is(PAGES.questions)) graph.push(faq(url, QUESTIONS, inLanguage));
+  if (is(PAGES.arQuestions)) graph.push(faq(url, QUESTIONS_AR, inLanguage));
+  if (is(PAGES.press, PAGES.arPress)) graph.push(...pictures);
+  const guide = guides.find(({ pages }) => is(...pages));
+  if (guide)
     graph.push({
       "@type": "Article",
       "@id": `${url}#article`,
@@ -182,22 +211,28 @@ export function structuredData({ page, image }) {
       dateModified: UPDATED,
       author: { "@id": ORG },
       publisher: { "@id": ORG },
-      about: language,
+      about: guide.about,
       mentions: { "@id": ENTITY_ID },
-      citation: GUIDE_SOURCES.map(({ text, href }) => ({
+      citation: [
+        ...new Map(guide.sources.map((s) => [s.href, s])).values(),
+      ].map(({ text, href }) => ({
         "@type": "CreativeWork",
         name: text,
         url: href,
       })),
       mainEntityOfPage: { "@id": `${url}#webpage` },
     });
-  if (page.nav || page === PAGES.guide)
+  if (page.nav || guide)
     graph.push({
       "@type": "BreadcrumbList",
       "@id": `${url}#breadcrumb`,
       itemListElement: [
-        [NAME, `${SITE}/`],
-        [page.nav ?? LANGUAGE, url],
+        [NAME, `${SITE}${(page.lang ? PAGES.ar : PAGES.home).path}`],
+        [
+          page.nav ??
+            (page.lang ? guide.about.alternateName : guide.about.name),
+          url,
+        ],
       ].map(([name, item], i) => ({
         "@type": "ListItem",
         position: i + 1,

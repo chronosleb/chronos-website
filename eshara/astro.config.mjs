@@ -6,7 +6,7 @@
 //   npm run eshara:build    into dist-eshara/
 import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
-import { PICTURES, PAGES, UPDATED } from "./src/data/pages.js";
+import { PICTURES, PAGES, twinOf, UPDATED } from "./src/data/pages.js";
 
 export default defineConfig({
   root: import.meta.dirname,
@@ -19,15 +19,22 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !page.includes("/404"),
-      // Only the home page has an Arabic twin; the layout's hreflang links say
-      // so. Here: when the words last changed, and the press page's pictures.
+      // Each page with its twin in the other language, when the words last
+      // changed, and the press pages' pictures.
       serialize(item) {
         const { origin, pathname } = new URL(item.url);
-        const img =
-          pathname === PAGES.press.path
-            ? PICTURES.map(({ path }) => ({ url: `${origin}${path}` }))
-            : undefined;
-        return { ...item, lastmod: UPDATED, img };
+        const img = [PAGES.press.path, PAGES.arPress.path].includes(pathname)
+          ? PICTURES.map(({ path }) => ({ url: `${origin}${path}` }))
+          : undefined;
+        const page = Object.values(PAGES).find((p) => p.path === pathname);
+        const twin = page && twinOf(page);
+        const links =
+          twin &&
+          [page, twin].map((p) => ({
+            lang: p.lang ?? "en",
+            url: `${origin}${p.path}`,
+          }));
+        return { ...item, lastmod: UPDATED, img, links };
       },
     }),
   ],

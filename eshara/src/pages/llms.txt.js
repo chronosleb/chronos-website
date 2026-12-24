@@ -15,6 +15,10 @@ import { PAGES, UPDATED } from "../data/pages.js";
 
 export function GET({ site }) {
   const url = (path) => new URL(path, site).href;
+  const list = (lang) =>
+    Object.values(PAGES)
+      .filter((p) => (p.lang ?? "en") === lang)
+      .map((p) => `- [${p.title}](${url(p.path)}): ${p.description}`);
   const text = [
     `# ${NAME}`,
     "",
@@ -34,9 +38,11 @@ export function GET({ site }) {
     "",
     "## Pages",
     "",
-    ...Object.values(PAGES).map(
-      (p) => `- [${p.title}](${url(p.path)}): ${p.description}`,
-    ),
+    ...list("en"),
+    "",
+    "## بالعربية",
+    "",
+    ...list("ar"),
     "",
     "## Full text",
     "",

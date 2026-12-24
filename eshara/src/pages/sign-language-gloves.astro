@@ -1,0 +1,31 @@
+---
+// A short guide for people who search for sign language gloves in general. Its
+// words and sources are in gloves.js.
+import Answers from "../components/Answers.astro";
+import Head from "../components/Head.astro";
+import Site from "../layouts/Site.astro";
+import Story from "../components/Story.astro";
+import { GLOVE_QUESTIONS, GLOVES } from "../data/gloves.js";
+import { PAGES } from "../data/pages.js";
+---
+
+<Site page={PAGES.gloves}>
+  <Head bend={0.45}>
+    <h1>Sign language gloves.</h1>
+    <p>
+      How they work, who has built them, in Lebanon and elsewhere, and what they
+      can’t do.
+    </p>
+  </Head>
+  <Answers items={GLOVE_QUESTIONS} label="What people ask about them" />
+  <section class="mist" aria-labelledby="gloves-h">
+    <div class="wrap">
+      <h2 id="gloves-h">Six gloves, from 1983 to today</h2>
+      <p>Not every glove ever built: six whose story is published.</p>
+      <Story items={GLOVES} />
+      <a class="quiet" href={PAGES.guide.path}>
+        About Lebanese Sign Language
+      </a>
+    </div>
+  </section>
+</Site>

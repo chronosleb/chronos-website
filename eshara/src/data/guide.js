@@ -3,7 +3,7 @@
 // in its first sentence. Every outside claim has its source beside it, read
 // 2026-12-24. No number of signers in Lebanon: no source gives one.
 
-const SOURCES = {
+export const SOURCES = {
   levantine: {
     text: "Hendriks and Zeshan, “Sign Languages”, Encyclopedia of Arabic Language and Linguistics, 2009",
     href: "https://glottolog.org/resource/reference/id/460304",
@@ -27,22 +27,40 @@ export const GUIDE = [
     source: SOURCES.levantine,
   },
   {
-    q: "How does a sign language glove work?",
-    a: "Sensors in the glove measure how the fingers bend, what they touch and how the hand moves. A model trained on recorded signs matches those readings to a sign, and a screen shows the word.",
-    more: { text: "How E-Shara does it", href: "/how-it-works/" },
-  },
-  {
     q: "What can’t a glove read?",
     a: "The face and the body, and they carry grammar. In American Sign Language, LATE and NOT YET differ only in the signer’s face, and the eyebrows, the mouth or a turn of the shoulders can mark a question or a negation.",
     source: SOURCES.letter,
   },
   {
-    q: "What do Deaf signers say about gloves?",
-    a: "Often, that nobody asked them. The signers quoted in the 2016 letter, about an American glove, asked where the Deaf people on its team were, and why it worked in one direction only. E-Shara’s team is looking for people who sign to test the glove, correct it and choose which signs come first.",
-    source: SOURCES.letter,
+    q: "How much of it does E-Shara translate?",
+    a: "The team hasn’t published a number yet. E-Shara is a working prototype, and it reads the hand only. People who sign can help choose which signs come first.",
     more: { text: "Try the glove", href: "/contact/" },
   },
 ];
 
-/** The sources, once each, for the structured data and llms-full.txt. */
-export const GUIDE_SOURCES = [...new Set(GUIDE.flatMap((g) => g.source ?? []))];
+export const GUIDE_AR = [
+  {
+    q: "ما هي لغة الإشارة اللبنانية؟",
+    a: "هي اللغة التي يتواصل بها الصمّ في لبنان بالإشارة. وهي لغة قائمة بذاتها، لها إشاراتها وقواعدها، وليست العربية مكتوبة باليد.",
+  },
+  {
+    q: "هل هي نفسها لغة الإشارة العربية؟",
+    a: "ليس تماماً. تختلف الإشارة من بلد عربي إلى آخر. وقد اقترح لغويّون جمع إشارات لبنان وفلسطين وسوريا والأردن تحت اسم واحد: لغة الإشارة العربية الشامية.",
+    source: SOURCES.levantine,
+  },
+  {
+    q: "ما الذي لا يستطيع القفّاز قراءته؟",
+    a: "الوجه والجسد، وهما يحملان جزءاً من القواعد. ففي لغة الإشارة الأميركية لا يفرّق بين «متأخّر» و«ليس بعد» إلا وجه الشخص، وقد يدلّ الحاجبان أو الفم أو حركة الكتفين على السؤال أو النفي.",
+    source: SOURCES.letter,
+  },
+  {
+    q: "كم يترجم E-Shara منها؟",
+    a: "لم ينشر الفريق رقماً بعد. E-Shara نموذج أوّلي يعمل، وهو يقرأ اليد فقط. ويمكن لمن يستخدمون لغة الإشارة أن يساعدوا في اختيار الإشارات الأولى.",
+    more: { text: "جرّبوا القفّاز", href: "/ar/contact/" },
+  },
+];
+
+/** A guide's sources, once each, for its structured data. */
+export const sourcesOf = (items) => [
+  ...new Set(items.flatMap((item) => item.source ?? [])),
+];

@@ -1,0 +1,63 @@
+---
+import Head from "../../components/Head.astro";
+import Site from "../../layouts/Site.astro";
+import Story from "../../components/Story.astro";
+import { LAU_AR, STORY_AR } from "../../data/arabic.js";
+import { PAGES } from "../../data/pages.js";
+import { CONTINUED_BY, LAU } from "../../../../src/data/eshara.js";
+---
+
+<Site page={PAGES.arStory}>
+  <Head letter={1}>
+    <h1>من مشروع تخرّج إلى مختبر في بيروت.</h1>
+    <p>
+      بدأ E-Shara عام 2024-2025 مشروع تخرّج في الهندسة في {LAU_AR}. واليوم تتابعه
+      إحدى أصحابه الأربعة في Chronos.
+    </p>
+  </Head>
+
+  <section class="paper" aria-label="القصّة خطوة خطوة">
+    <div class="wrap">
+      <Story items={STORY_AR} level="h2" />
+    </div>
+  </section>
+
+  <section class="mist" aria-labelledby="who-h">
+    <div class="wrap split">
+      <h2 id="who-h">من بنى النسخة الأولى</h2>
+      <div>
+        <ul class="names">
+          {LAU.authors.map((name) => (
+            <li>
+              <span lang="en">{name}</span>
+              {name === CONTINUED_BY && (
+                <small>تتابعه في Chronos مع الفريق</small>
+              )}
+            </li>
+          ))}
+        </ul>
+        <p>
+          المشرف: الدكتور Samer Saab Jr. وتدرج الجامعة المشروع باسم{" "}
+          <a href={LAU.url} dir="ltr">
+            E-S.H.A.R.A. - إشارة
+          </a>
+          .
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper" aria-labelledby="name-h">
+    <div class="wrap split">
+      <h2 id="name-h">من أين جاء الاسم</h2>
+      <div>
+        <p class="spelled">إشارة</p>
+        <p>
+          الاسم هو الكلمة العربية نفسها. وضع مشروع التخرّج أمامها حرف E، من كلمة
+          electronic أي إلكتروني، وبقي القفّاز E-Shara منذ ذلك الحين. ويكتبه
+          الناس أيضاً Eshara أو Ishara، وكلاهما يقود إلى هنا.
+        </p>
+      </div>
+    </div>
+  </section>
+</Site>
