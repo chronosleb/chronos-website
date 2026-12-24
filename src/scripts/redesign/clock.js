@@ -1,7 +1,8 @@
-// 10 Beirut (src/components/redesign/Clock.astro): the clock's hands and the
-// caption follow the time in Beirut, every second; the sixty ticks fill with
-// red, and the mark turns a quarter, as the section scrolls by. With reduced
-// motion every tick is filled and the mark stays still.
+// 10 So far (src/components/redesign/Clock.astro): the clock started at
+// twelve when chronosleb.com went live, and its hands and the count beside it
+// have run since, every second; the sixty ticks fill with red, and the mark
+// turns a quarter, as the section scrolls by. With reduced motion every tick
+// is filled and the mark stays still.
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
 export function startClock() {
@@ -12,20 +13,25 @@ export function startClock() {
   const [h, m, s] = ["h", "m", "s"].map(hand);
   const mark = section.querySelector(".dial-mark");
   const now = section.querySelector(".clock-now");
-  const label = section.querySelector(".clock-time");
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Beirut",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  });
+  const time = section.querySelector(".clock-time");
+  const units = [...time.children];
+  const since = Number(section.dataset.since);
   const tick = () => {
-    const [hh, mm, ss] = parts.format(new Date()).split(":").map(Number);
+    // Never below zero, for a visitor whose own clock is set wrong.
+    const t = Math.max(0, Math.floor((Date.now() - since) / 1000));
+    const dd = Math.floor(t / 86400);
+    const hh = Math.floor(t / 3600) % 24;
+    const mm = Math.floor(t / 60) % 60;
+    const ss = t % 60;
     s.setAttribute("transform", `rotate(${ss * 6})`);
     m.setAttribute("transform", `rotate(${mm * 6 + ss * 0.1})`);
     h.setAttribute("transform", `rotate(${(hh % 12) * 30 + mm * 0.5})`);
-    label.textContent = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+    time.dateTime = `P${dd}DT${hh}H${mm}M`;
+    [dd, hh, mm].forEach((n, i) => {
+      const [number, name] = units[i].children;
+      number.textContent = String(n).padStart(i && 2, "0");
+      name.textContent = units[i].dataset.unit + (n === 1 ? "" : "s");
+    });
   };
   tick();
   now.hidden = false;

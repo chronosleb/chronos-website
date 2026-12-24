@@ -141,9 +141,11 @@ JavaScript all four panels show. People is a set of prints, numbered like a
 roll of film: a portrait dropped into `src/assets/people/` (named after the
 person, see its README) replaces that person's placeholder, shown in black and
 white until pointed at; their links come from `personalSites` in
-`src/data/people.js` and `PROFILES` in `src/data/redesign.js`. Section 10, Beirut, is a clock
-with the Chronos mark as its hub showing the time at the lab, its sixty
-ticks filling as the section scrolls by (`src/scripts/redesign/clock.js`).
+`src/data/people.js` and `PROFILES` in `src/data/redesign.js`. Section 10, So far,
+is a clock with the Chronos mark as its hub, running since
+chronosleb.com went live (`LAUNCHED_AT` in `src/data/identity.js`), with the
+days, hours and minutes so far beside it; its sixty ticks fill as the section
+scrolls by (`src/scripts/redesign/clock.js`).
 The footer is a curtain (`src/scripts/redesign/curtain.js`): pinned under
 `#app`, which lifts away at the end to reveal it in the brand red, the
 wordmark rising across its full width. On a screen too short for it, the
