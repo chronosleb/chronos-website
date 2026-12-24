@@ -64,8 +64,12 @@ export function startWord(root) {
       [rest, ...FINGERS.map(({ id }) => strips[id])].map(load),
     );
     onMove(draw);
-    root.classList.add("ready");
-    setTimeout(wave, 500);
+    // In a tab nobody is looking at, nothing drawn reaches the screen: the
+    // picture stays, and the hand waves once someone comes.
+    requestAnimationFrame(() => {
+      root.classList.add("ready");
+      setTimeout(wave, 500);
+    });
   };
   if (document.readyState === "complete") start().catch(() => {});
   else addEventListener("load", () => start().catch(() => {}), { once: true });
