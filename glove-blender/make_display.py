@@ -51,7 +51,7 @@ def main():
 
     # The top line: the name, and the battery.
     small = grotesk(round(1.5 * PX), 500)
-    draw.text((x0 + pad, y0 + pad), "I S H A R A", font=small, fill=DIM, anchor="lt")
+    draw.text((x0 + pad, y0 + pad), "E - S H A R A", font=small, fill=DIM, anchor="lt")
     bw, bh = round(2.6 * PX), round(1.25 * PX)
     bx, by = x0 + pw - pad - bw, y0 + pad
     draw.rounded_rectangle((bx, by, bx + bw, by + bh), radius=5, outline=DIM, width=3)

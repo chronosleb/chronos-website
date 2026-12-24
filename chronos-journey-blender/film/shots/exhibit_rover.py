@@ -1,4 +1,4 @@
-"""Programs page, program 01: the rover students build, alone in a dark studio.
+"""Programs page, program 01: the rover students build, alone in a bright studio.
 
 The lab's printed chassis with the parts it was designed for (rover-blender/chassis/),
 path traced. Scrolling past the program walks the camera part of the way round it while
@@ -10,7 +10,7 @@ import math
 import bpy
 from mathutils import Matrix, Vector
 
-from kit import core, props
+from kit import bench, core, props
 
 FRAMES = 32
 # How far the wheels turn over the shot (radians).
@@ -49,8 +49,7 @@ def build(scene, aspect):
             axle = obj.matrix_world.to_3x3() @ Vector((1, 0, 0))
             side = 1 if axle.y > 0 else -1
             wheels.append((obj, obj.matrix_local.copy(), side, (w_hi.z - w_lo.z) / 2))
-    core.studio(scene, key=440, rim=760, fill=100, radius=size * 1.5)
-    core.shadow_catcher(size * 8)
+    bench.bright_studio(scene, radius=size * 0.75, strength=0.55, key=24)
     return {"camera": core.Camera(scene, lens=70), "size": size, "height": hi.z - lo.z, "rover": rover, "start": start, "wheels": wheels}
 
 

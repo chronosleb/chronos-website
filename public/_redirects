@@ -1,0 +1,6 @@
+# Old addresses that moved for good (Cloudflare Workers static assets; and
+# scripts/serve.mjs in tests). The Sign Language Project became E-Shara
+# (2026-12-24).
+/projects/sign-language /projects/e-shara/ 301
+/projects/sign-language/ /projects/e-shara/ 301
+/projects/sign-language/index.html /projects/e-shara/ 301

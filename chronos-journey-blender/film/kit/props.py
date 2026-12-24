@@ -1,4 +1,4 @@
-"""Props the scenes share, modelled here rather than downloaded: luggage, seating, an airliner."""
+"""Props the scenes share, modelled here rather than downloaded."""
 
 import math
 import os
@@ -23,163 +23,28 @@ def mono_font():
     return None
 
 
-def sans_font():
-    for path in (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-        "/System/Library/Fonts/Helvetica.ttc",
-        "C:/Windows/Fonts/arialbd.ttf",
-    ):
-        if os.path.isfile(path):
-            return core.load_font(path)
-    return None
-
-
-# --------------------------------------------------------------------------
-# Luggage
-# --------------------------------------------------------------------------
-
-
-def suitcase(name="Suitcase", colour=core.RED, loc=(0, 0, 0), rot_z=0.0, handle_up=True):
-    """A hard-shell spinner suitcase, 0.46 x 0.28 x 0.70 m, standing on its wheels."""
-    shell = core.principled(name + "_shell", colour, rough=0.32, coat=0.35, coat_rough=0.12)
-    core.add_bump_noise(shell, scale=900, strength=0.06, distance=0.0004)
-    rubber = core.principled(name + "_rubber", (0.012, 0.012, 0.013), rough=0.75)
-    metal = core.principled(name + "_metal", (0.62, 0.63, 0.65), rough=0.28, metal=1.0)
-    dark = core.principled(name + "_trim", (0.03, 0.03, 0.032), rough=0.5)
-    root = core.empty(name, loc, (0, 0, rot_z))
-    parts = [core.box("shell", (0.44, 0.27, 0.64), (0, 0, 0.39), mat=shell, bevel=0.055, segs=6)]
-    # The zip line where the two halves meet, and the moulded ribs.
-    parts.append(core.box("zip", (0.446, 0.016, 0.646), (0, 0, 0.39), mat=dark, bevel=0.0079, segs=2))
-    for side in (-1, 1):
-        for i in range(5):
-            parts.append(
-                core.box(
-                    "rib",
-                    (0.036, 0.014, 0.50),
-                    (-0.14 + i * 0.07, side * 0.134, 0.39),
-                    mat=shell,
-                    bevel=0.0065,
-                    segs=3,
-                )
-            )
-    for x in (-0.17, 0.17):
-        for y in (-0.095, 0.095):
-            parts.append(core.box("fork", (0.03, 0.045, 0.04), (x, y, 0.072), mat=dark, bevel=0.006))
-            for off in (-0.012, 0.012):
-                parts.append(
-                    core.cylinder("wheel", 0.028, 0.016, (x + off, y, 0.028), (0, 90, 0), rubber, verts=24, bevel=0.004)
-                )
-    top = 1.04 if handle_up else 0.74
-    for x in (-0.075, 0.075):
-        parts.append(core.cylinder("stem", 0.008, top - 0.70, (x, 0.105, (top + 0.70) / 2), mat=metal, verts=16))
-    parts.append(core.box("grip", (0.19, 0.03, 0.032), (0, 0.105, top), mat=dark, bevel=0.012, segs=4))
-    parts.append(
-        core.tube(
-            "carry",
-            [(-0.07, 0, 0.705), (-0.06, 0, 0.74), (0.06, 0, 0.74), (0.07, 0, 0.705)],
-            0.008,
-            dark,
-        )
-    )
-    core.parent(parts, root)
-    return root
-
-
-def backpack(name="Backpack", colour=(0.02, 0.022, 0.026)):
-    """A day pack, built around the origin: its back panel sits at y = 0 and it extends to +Y."""
-    fabric = core.principled(name + "_fabric", colour, rough=0.82, sheen=0.25)
-    core.add_bump_noise(fabric, scale=1400, strength=0.25, distance=0.0006)
-    trim = core.principled(name + "_trim", (0.008, 0.008, 0.009), rough=0.6)
-    root = core.empty(name)
-    body = core.box("body", (0.29, 0.15, 0.43), (0, 0.085, 0), mat=fabric, bevel=0.07, segs=6)
-    pocket = core.box("pocket", (0.22, 0.05, 0.20), (0, 0.165, -0.085), mat=fabric, bevel=0.024, segs=4)
-    zipper = core.box("zip", (0.23, 0.012, 0.008), (0, 0.166, 0.14), mat=trim, bevel=0.003)
-    loop = core.tube("loop", [(-0.04, 0.05, 0.21), (-0.03, 0.05, 0.25), (0.03, 0.05, 0.25), (0.04, 0.05, 0.21)], 0.007, trim)
-    parts = [body, pocket, zipper, loop]
-    for x in (-0.085, 0.085):
-        parts.append(
-            core.tube(
-                "strap",
-                [(x, 0.03, 0.2), (x, -0.07, 0.235), (x * 1.15, -0.2, 0.17), (x * 1.3, -0.24, 0.02), (x * 1.25, -0.14, -0.14), (x, 0.0, -0.2)],
-                0.016,
-                trim,
-            )
-        )
-    core.parent(parts, root)
-    return root
-
-
-# --------------------------------------------------------------------------
-# Airport seating
-# --------------------------------------------------------------------------
-
-
-def beam_seats(name="Seats", seats=4, loc=(0, 0, 0), rot_z=0.0):
-    """A row of gate seats on a steel beam. Sitters face -Y."""
-    steel = core.principled(name + "_steel", (0.45, 0.46, 0.48), rough=0.32, metal=1.0)
-    pad = core.principled(name + "_pad", (0.012, 0.013, 0.015), rough=0.42, coat=0.15)
-    core.add_bump_noise(pad, scale=600, strength=0.12, distance=0.0005)
-    root = core.empty(name, loc, (0, 0, rot_z))
-    pitch = 0.6
-    width = seats * pitch
-    parts = [core.box("beam", (width + 0.1, 0.09, 0.06), (0, 0.02, 0.36), mat=steel, bevel=0.008)]
-    for x in (-width / 2 + 0.35, width / 2 - 0.35):
-        parts.append(core.box("leg", (0.06, 0.07, 0.34), (x, 0.02, 0.18), mat=steel, bevel=0.01))
-        parts.append(core.box("foot", (0.07, 0.6, 0.03), (x, 0.0, 0.015), mat=steel, bevel=0.01))
-    for i in range(seats):
-        x = -width / 2 + pitch / 2 + i * pitch
-        parts.append(core.box("pan", (0.5, 0.48, 0.03), (x, -0.04, 0.405), (4, 0, 0), steel, bevel=0.012))
-        parts.append(core.box("cushion", (0.47, 0.44, 0.05), (x, -0.045, 0.44), (4, 0, 0), pad, bevel=0.022, segs=4))
-        parts.append(core.box("back", (0.5, 0.03, 0.5), (x, 0.235, 0.7), (-12, 0, 0), steel, bevel=0.012))
-        parts.append(core.box("backpad", (0.47, 0.05, 0.42), (x, 0.205, 0.71), (-12, 0, 0), pad, bevel=0.022, segs=4))
-    for i in range(seats + 1):
-        x = -width / 2 + i * pitch
-        parts.append(
-            core.tube(
-                "arm",
-                [(x, 0.2, 0.42), (x, 0.2, 0.63), (x, -0.22, 0.63), (x, -0.24, 0.42)],
-                0.014,
-                steel,
-                smooth_path=False,
-            )
-        )
-    core.parent(parts, root)
-    return root
-
-
 # --------------------------------------------------------------------------
 # An airliner (a generic twin-engine narrow-body, about 37.6 m long)
 # --------------------------------------------------------------------------
 
-_STATIONS = [
-    # distance from the nose, radius, height of the centreline
-    (0.0, 0.03, -0.36),
-    (0.25, 0.42, -0.33),
-    (0.7, 0.82, -0.27),
-    (1.4, 1.23, -0.19),
-    (2.3, 1.57, -0.11),
-    (3.4, 1.82, -0.04),
-    (4.8, 1.95, 0.0),
-    (6.0, 1.975, 0.0),
-    (24.0, 1.975, 0.0),
-    (27.0, 1.90, 0.07),
-    (30.0, 1.62, 0.30),
-    (33.0, 1.18, 0.60),
-    (35.5, 0.72, 0.86),
-    (37.0, 0.36, 1.02),
-    (37.6, 0.08, 1.08),
-]
+_RADIUS = 1.975  # the cabin's
+_NOSE = 5.6  # how far back the nose reaches full width
+_TAIL = (24.0, 37.6)  # where the tail starts to narrow, and its end
 
 
 def _hull(y):
-    """Radius and centreline height of the fuselage at distance y from the nose."""
-    for (y0, r0, c0), (y1, r1, c1) in zip(_STATIONS, _STATIONS[1:]):
-        if y0 <= y <= y1:
-            t = (y - y0) / (y1 - y0)
-            t = t * t * (3 - 2 * t) if y1 < 6.5 or y0 > 23 else t
-            return r0 + (r1 - r0) * t, c0 + (c1 - c0) * t
-    return _STATIONS[-1][1:]
+    """Radius and centreline height of the fuselage at distance y from the nose.
+
+    One smooth curve each for the nose (round, and drooping a little) and the
+    tail (its top line nearly straight): any kink shows as a dent in the skin.
+    """
+    if y < _NOSE:
+        left = 1 - y / _NOSE
+        return max(0.01, _RADIUS * (1 - left * left) ** 0.55), -0.36 * left * left
+    if y > _TAIL[0]:
+        t = min(1.0, (y - _TAIL[0]) / (_TAIL[1] - _TAIL[0]))
+        return _RADIUS - 1.86 * t**1.7, 1.08 * t**1.6
+    return _RADIUS, 0.0
 
 
 def _skin_point(y, angle, lift=0.0):
@@ -191,11 +56,18 @@ def _skin_point(y, angle, lift=0.0):
 
 def _patch(name, y0, y1, a0, a1, mat, lift=0.012, steps=5):
     """A panel lying on the fuselage skin (a window)."""
+    return _pane(name, ((y0, a0), (y0, a1), (y1, a1), (y1, a0)), mat, lift, steps)
+
+
+def _pane(name, corners, mat, lift=0.012, steps=8):
+    """A four-cornered panel lying on the skin: its corners in turn, as (distance from the nose, angle)."""
     bm = bmesh.new()
-    grid = [
-        [bm.verts.new(_skin_point(y0 + (y1 - y0) * i / steps, a0 + (a1 - a0) * j / steps, lift)) for j in range(steps + 1)]
-        for i in range(steps + 1)
-    ]
+
+    def at(u, v):
+        a, b, c, d = corners
+        return [(a[k] * (1 - u) + b[k] * u) * (1 - v) + (d[k] * (1 - u) + c[k] * u) * v for k in (0, 1)]
+
+    grid = [[bm.verts.new(_skin_point(*at(j / steps, i / steps), lift)) for j in range(steps + 1)] for i in range(steps + 1)]
     for i in range(steps):
         for j in range(steps):
             bm.faces.new((grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]))
@@ -245,7 +117,6 @@ def airliner(name="Airliner", tail_colour=core.RED, cabin_lit=0.8, seed=4):
     rng = random.Random(seed)
     white = core.principled(name + "_white", (0.78, 0.79, 0.8), rough=0.3, coat=0.5, coat_rough=0.1)
     core.add_noise_roughness(white, scale=1.5, amount=0.08)
-    grey = core.principled(name + "_grey", (0.3, 0.31, 0.33), rough=0.4, coat=0.3)
     tail = core.principled(name + "_tail", tail_colour, rough=0.3, coat=0.5)
     lip = core.principled(name + "_lip", (0.72, 0.73, 0.75), rough=0.18, metal=1.0)
     dark = core.principled(name + "_dark", (0.01, 0.011, 0.013), rough=0.25, metal=0.6)
@@ -259,15 +130,11 @@ def airliner(name="Airliner", tail_colour=core.RED, cabin_lit=0.8, seed=4):
 
     # Fuselage: rings lofted along Y, smoothed.
     bm = bmesh.new()
-    segs = 40
+    segs = 64
     rings = []
-    ys = [s[0] for s in _STATIONS]
-    dense = []
-    for a, b in zip(ys, ys[1:]):
-        n = 1 if b - a > 10 else 4
-        dense += [a + (b - a) * k / n for k in range(n)]
-    dense.append(ys[-1])
-    for y in dense:
+    nose = [_NOSE * (k / 28) ** 2 for k in range(29)]  # closest together at the tip, where it curves most
+    tail_end = [_TAIL[0] + (_TAIL[1] - _TAIL[0]) * k / 24 for k in range(25)]
+    for y in nose + tail_end:
         rings.append([bm.verts.new(_skin_point(y, 360 * i / segs)) for i in range(segs)])
     for a, b in zip(rings, rings[1:]):
         for i in range(segs):
@@ -281,18 +148,18 @@ def airliner(name="Airliner", tail_colour=core.RED, cabin_lit=0.8, seed=4):
     bm.free()
     mesh.shade_smooth()
     mesh.materials.append(white)
-    mesh.materials.append(grey)
-    for poly in mesh.polygons:
-        if poly.center.z < -1.15 and 3 < poly.center.y < 30:
-            poly.material_index = 1
     body = bpy.data.objects.new("fuselage", mesh)
     bpy.context.scene.collection.objects.link(body)
     parts.append(body)
 
-    # Cockpit windows: three a side, wrapping the nose.
+    # Cockpit windows: three a side, one band wrapping the nose, with thin posts between.
     for side in (1, -1):
-        for a0, a1, y0, y1 in ((3, 33, 1.72, 2.62), (37, 60, 2.02, 2.95), (63, 80, 2.42, 3.3)):
-            parts.append(_patch("cockpit", y0, y1, side * a0, side * a1, glass, lift=0.014))
+        for pane in (
+            ((1.25, 3), (2.15, 3), (2.45, 36), (1.62, 44)),
+            ((1.69, 47), (2.52, 39), (3.06, 47), (2.44, 60)),
+            ((2.52, 61.5), (3.13, 49.5), (3.66, 54), (3.46, 64)),
+        ):
+            parts.append(_pane("cockpit", [(y, side * a) for y, a in pane], glass, lift=0.014))
     # Cabin windows, most of them lit.
     y = 5.6
     while y < 27.2:
@@ -516,41 +383,8 @@ def quay_crane(name="Crane", loc=(0, 0, 0), rot_z=0.0, colour=(0.05, 0.12, 0.2))
 
 
 # --------------------------------------------------------------------------
-# Workshop: screens, a laptop, a workbench, a pegboard
+# Screens
 # --------------------------------------------------------------------------
-
-
-def code_image(name="Code", width=640, height=400, seed=3, accent=(0.9, 0.35, 0.3)):
-    """A picture of an editor full of code: coloured bars on a dark ground. Good enough for a screen across a room."""
-    import numpy as np
-
-    rng = random.Random(seed)
-    px = np.zeros((height, width, 4), dtype=np.float32)
-    px[..., :3] = (0.012, 0.017, 0.024)
-    px[..., 3] = 1.0
-    px[height - 22 :, :, :3] = (0.03, 0.04, 0.055)  # title bar (image rows run bottom-up)
-    px[:, :70, :3] = (0.018, 0.025, 0.035)  # gutter
-    palette = [(0.55, 0.75, 0.95), (0.85, 0.85, 0.8), (0.55, 0.85, 0.6), accent, (0.8, 0.7, 0.4)]
-    y = height - 44
-    indent = 0
-    while y > 14:
-        if rng.random() < 0.12:
-            y -= 13
-            continue
-        indent = max(0, min(4, indent + rng.choice((-1, 0, 0, 1))))
-        x = 84 + indent * 26
-        px[y : y + 5, 22:48, :3] = (0.16, 0.2, 0.25)
-        for _ in range(rng.randint(1, 5)):
-            length = rng.randint(14, 90)
-            if x + length > width - 20:
-                break
-            px[y : y + 5, x : x + length, :3] = rng.choice(palette)
-            x += length + 9
-        y -= 13
-    image = bpy.data.images.new(name, width, height)
-    image.pixels.foreach_set(px.ravel())
-    image.pack()
-    return image
 
 
 def screen_material(name, image, strength=2.2):
@@ -568,136 +402,11 @@ def screen_material(name, image, strength=2.2):
     return mat
 
 
-def laptop(name="Laptop", loc=(0, 0, 0), rot_z=0.0, open_angle=108, seed=3, strength=2.2):
-    """An open laptop, its screen facing -Y."""
-    shell = core.principled(name + "_shell", (0.32, 0.33, 0.35), rough=0.32, metal=1.0)
-    keys = core.principled(name + "_keys", (0.015, 0.015, 0.017), rough=0.55)
-    root = core.empty(name, loc, (0, 0, rot_z))
-    parts = [core.box("base", (0.34, 0.235, 0.014), (0, 0, 0.007), mat=shell, bevel=0.005)]
-    parts.append(core.box("keys", (0.29, 0.11, 0.002), (0, 0.03, 0.0148), mat=keys))
-    parts.append(core.box("pad", (0.11, 0.07, 0.001), (0, -0.07, 0.0146), mat=keys))
-    hinge = core.empty(name + "_hinge", (0, 0.117, 0.014), (open_angle - 90, 0, 0))
-    lid = core.box("lid", (0.34, 0.008, 0.225), (0, 0.004, 0.1125), mat=shell, bevel=0.003)
-    screen = core.plane("screen", (0.318, 0.2), (0, -0.0006, 0.115), (90, 0, 0), screen_material(name + "_screen", code_image(name + "_code", seed=seed), strength))
-    core.parent([lid, screen], hinge)
-    core.parent(parts + [hinge], root)
-    return root
-
-
-def workbench(name="Bench", size=(2.6, 0.8, 0.92), loc=(0, 0, 0), rot_z=0.0):
-    """A steel-framed bench with a thick wooden top and a lower shelf."""
-    width, depth, height = size
-    top = core.ph_material("wood_table_worn", name + "_top", size=1.1, value=0.75, rough_scale=0.9, bump=0.5)
-    steel = core.principled(name + "_steel", (0.035, 0.037, 0.04), rough=0.42, metal=0.9)
-    core.add_noise_roughness(steel, scale=8, amount=0.12)
-    root = core.empty(name, loc, (0, 0, rot_z))
-    parts = [core.box("top", (width, depth, 0.05), (0, 0, height - 0.025), mat=top, bevel=0.004)]
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            parts.append(core.box("leg", (0.05, 0.05, height - 0.05), (sx * (width / 2 - 0.06), sy * (depth / 2 - 0.06), (height - 0.05) / 2), mat=steel, bevel=0.004))
-        parts.append(core.box("rail", (0.04, depth - 0.12, 0.04), (sx * (width / 2 - 0.06), 0, 0.2), mat=steel))
-        parts.append(core.box("rail", (0.04, depth - 0.12, 0.04), (sx * (width / 2 - 0.06), 0, height - 0.09), mat=steel))
-    for sy in (-1, 1):
-        parts.append(core.box("rail", (width - 0.12, 0.04, 0.04), (0, sy * (depth / 2 - 0.06), height - 0.09), mat=steel))
-    parts.append(core.box("rail", (width - 0.12, 0.04, 0.04), (0, depth / 2 - 0.06, 0.2), mat=steel))
-    parts.append(core.box("shelf", (width - 0.14, depth - 0.14, 0.02), (0, 0, 0.23), mat=top))
-    core.parent(parts, root)
-    return root
-
-
-def pegboard(name="Pegboard", size=(2.4, 1.0), loc=(0, 0, 0), rot_z=0.0, colour=(0.36, 0.25, 0.14)):
-    """A perforated hardboard panel on the wall, facing -Y."""
-    mat = core.principled(name, colour, rough=0.6)
-    nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-    coord = nodes.new("ShaderNodeTexCoord")
-    grid = nodes.new("ShaderNodeTexVoronoi")
-    grid.inputs["Scale"].default_value = 40.0
-    grid.inputs["Randomness"].default_value = 0.0
-    links.new(coord.outputs["Object"], grid.inputs["Vector"])
-    hole = nodes.new("ShaderNodeMath")
-    hole.operation = "LESS_THAN"
-    hole.inputs[1].default_value = 0.14
-    links.new(grid.outputs["Distance"], hole.inputs[0])
-    mix = nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    mix.inputs[6].default_value = (*colour, 1)
-    mix.inputs[7].default_value = (0.01, 0.008, 0.006, 1)
-    links.new(hole.outputs[0], mix.inputs[0])
-    links.new(mix.outputs[2], bsdf.inputs["Base Color"])
-    root = core.empty(name + "_root", loc, (0, 0, rot_z))
-    board = core.box("board", (size[0], 0.012, size[1]), (0, 0, 0), mat=mat)
-    frame = core.principled(name + "_frame", (0.03, 0.03, 0.033), rough=0.4, metal=0.8)
-    parts = [board]
-    for z in (-size[1] / 2, size[1] / 2):
-        parts.append(core.box("frame", (size[0] + 0.03, 0.02, 0.025), (0, -0.002, z), mat=frame))
-    for x in (-size[0] / 2, size[0] / 2):
-        parts.append(core.box("frame", (0.025, 0.02, size[1] + 0.03), (x, -0.002, 0), mat=frame))
-    core.parent(parts, root)
-    return root
-
-
-def city_backdrop(name="City", size=(400, 120), loc=(0, 0, 0), rot=(90, 0, 0), density=0.5, strength=40.0, scale=0.6):
-    """A dark plane sprinkled with warm window lights: a town at night seen through a window."""
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-    bsdf.inputs["Base Color"].default_value = (0.004, 0.006, 0.012, 1)
-    coord = nodes.new("ShaderNodeTexCoord")
-    cells = nodes.new("ShaderNodeTexVoronoi")
-    cells.inputs["Scale"].default_value = scale
-    links.new(coord.outputs["Object"], cells.inputs["Vector"])
-    dot = nodes.new("ShaderNodeMath")
-    dot.operation = "LESS_THAN"
-    dot.inputs[1].default_value = 0.09
-    links.new(cells.outputs["Distance"], dot.inputs[0])
-    lottery = nodes.new("ShaderNodeSeparateColor")
-    links.new(cells.outputs["Color"], lottery.inputs[0])
-    keep = nodes.new("ShaderNodeMath")
-    keep.operation = "LESS_THAN"
-    keep.inputs[1].default_value = density
-    links.new(lottery.outputs[0], keep.inputs[0])
-    both = nodes.new("ShaderNodeMath")
-    both.operation = "MULTIPLY"
-    links.new(dot.outputs[0], both.inputs[0])
-    links.new(keep.outputs[0], both.inputs[1])
-    ramp = nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].color = (1.0, 0.5, 0.18, 1)
-    ramp.color_ramp.elements[1].color = (0.8, 0.9, 1.0, 1)
-    links.new(lottery.outputs[1], ramp.inputs["Fac"])
-    power = nodes.new("ShaderNodeMath")
-    power.operation = "MULTIPLY"
-    power.inputs[1].default_value = strength
-    links.new(both.outputs[0], power.inputs[0])
-    links.new(ramp.outputs["Color"], bsdf.inputs["Emission Color"])
-    links.new(power.outputs[0], bsdf.inputs["Emission Strength"])
-    return core.plane(name, size, loc, rot, mat)
-
-
 # --------------------------------------------------------------------------
 # The Chronos rover (the lab's own teaching robot, from rover-blender/)
 # --------------------------------------------------------------------------
 
 _rover = {}
-
-
-def rover(loc=(0, 0, 0), rot_z=0.0, scale=1.0, name="Rover"):
-    """The rover prototype, imported once from the repo's own Blender export."""
-    if "root" not in _rover or _rover["scene"] != bpy.context.scene.name_full or _rover["root"].name not in bpy.data.objects:
-        path = os.path.join(core.REPO, "rover-blender", "chronos_rover.glb")
-        root = core.import_glb(path, name="lib_rover")
-        root.location = (0, 0, -600)
-        for obj in [root, *root.children_recursive]:
-            obj.hide_render = True
-        _rover.update(root=root, scene=bpy.context.scene.name_full)
-    dup = core.copy(_rover["root"], name=name)
-    for obj in [dup, *dup.children_recursive]:
-        obj.hide_render = False
-    dup.location = loc
-    dup.rotation_euler = (0, 0, math.radians(rot_z))
-    dup.scale = (scale,) * 3
-    return dup
 
 
 def chassis_rover(loc=(0, 0, 0), rot_z=0.0, name="Chassis rover"):
@@ -715,158 +424,6 @@ def chassis_rover(loc=(0, 0, 0), rot_z=0.0, name="Chassis rover"):
     root = module.build(name=name)
     root.location = (loc[0], loc[1], root.location.z + loc[2])
     root.rotation_euler = (0, 0, math.radians(rot_z))
-    return root
-
-
-# --------------------------------------------------------------------------
-# Production: the logo, a conveyor, printers, a machining centre, a robot arm
-# --------------------------------------------------------------------------
-
-
-def logo_sign(name="Logo", width=3.0, loc=(0, 0, 0), rot=(90, 0, 0), glow=0.0, white=False):
-    """The Chronos wordmark (src/assets/chronos-logo.webp) as a sign: only its letters are there."""
-    path = os.path.join(core.REPO, "src", "assets", "chronos-logo.webp")
-    image = bpy.data.images.load(path, check_existing=True)
-    mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
-    nodes, links = mat.node_tree.nodes, mat.node_tree.links
-    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-    tex = nodes.new("ShaderNodeTexImage")
-    tex.image = image
-    tex.extension = "CLIP"
-    if white:
-        bsdf.inputs["Base Color"].default_value = (0.8, 0.8, 0.78, 1)
-    else:
-        links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-    links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
-    bsdf.inputs["Roughness"].default_value = 0.45
-    if glow > 0:
-        links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
-        bsdf.inputs["Emission Strength"].default_value = glow
-    return core.plane(name, (width, width * image.size[1] / image.size[0]), loc, rot, mat)
-
-
-def conveyor(name="Conveyor", length=18.0, width=0.62, height=0.86, loc=(0, 0, 0)):
-    """A belt conveyor running along Y, its belt top at `height`."""
-    steel = core.principled(name + "_steel", (0.55, 0.56, 0.58), rough=0.35, metal=1.0)
-    core.add_noise_roughness(steel, scale=6, amount=0.1)
-    belt = core.principled(name + "_belt", (0.012, 0.013, 0.014), rough=0.55)
-    core.add_bump_noise(belt, scale=500, strength=0.15, distance=0.0004)
-    root = core.empty(name, loc)
-    parts = [core.box("belt", (width, length, 0.02), (0, 0, height - 0.01), mat=belt)]
-    for sx in (-1, 1):
-        parts.append(core.box("rail", (0.05, length + 0.2, 0.14), (sx * (width / 2 + 0.03), 0, height - 0.04), mat=steel, bevel=0.006))
-        parts.append(core.box("guard", (0.012, length, 0.05), (sx * (width / 2 + 0.01), 0, height + 0.045), mat=steel))
-    for sy in (-1, 1):
-        parts.append(core.cylinder("drum", 0.06, width, (0, sy * length / 2, height - 0.07), (0, 90, 0), steel, verts=24))
-    count = int(length // 1.8) + 1
-    for i in range(count):
-        y = -length / 2 + 0.3 + i * (length - 0.6) / (count - 1)
-        for sx in (-1, 1):
-            parts.append(core.box("leg", (0.05, 0.05, height - 0.1), (sx * (width / 2 + 0.03), y, (height - 0.1) / 2), mat=steel, bevel=0.005))
-        parts.append(core.box("tie", (width + 0.06, 0.04, 0.04), (0, y, 0.2), mat=steel))
-    core.parent(parts, root)
-    return root
-
-
-def printer(name="Printer", loc=(0, 0, 0), rot_z=0.0, part_colour=core.RED, seed=1):
-    """A desktop 3D printer: an open aluminium frame, a bed, a gantry and a part half made."""
-    rng = random.Random(seed)
-
-    def shared(key, make):
-        # Every printer shares its materials: a farm of them builds fast.
-        mat = bpy.data.materials.get(key)
-        return mat or make(key)
-
-    alu = shared("Printer_alu", lambda k: core.principled(k, (0.08, 0.085, 0.09), rough=0.38, metal=0.9))
-    bed = shared("Printer_bed", lambda k: core.principled(k, (0.02, 0.02, 0.022), rough=0.25, coat=0.3))
-    part = shared("Printer_part_%.2f" % part_colour[0], lambda k: core.principled(k, part_colour, rough=0.45))
-    glow = shared("Printer_led", lambda k: core.emission(k, (0.75, 0.86, 1.0), 9.0))
-    root = core.empty(name, loc, (0, 0, rot_z))
-    s, h, t = 0.42, 0.46, 0.022
-    parts = []
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            parts.append(core.box("post", (t, t, h), (sx * s / 2, sy * s / 2, h / 2), mat=alu))
-        for z in (t / 2, h - t / 2):
-            parts.append(core.box("beam", (t, s, t), (sx * s / 2, 0, z), mat=alu))
-            parts.append(core.box("beam", (s, t, t), (0, sx * s / 2, z), mat=alu))
-    parts.append(core.box("bed", (0.3, 0.3, 0.008), (0, 0, 0.09), mat=bed, bevel=0.002))
-    height = rng.uniform(0.03, 0.11)
-    parts.append(core.box("part", (0.11, 0.08, height), (rng.uniform(-0.04, 0.04), rng.uniform(-0.03, 0.03), 0.094 + height / 2), mat=part, bevel=0.006))
-    gz = 0.11 + height + 0.045
-    parts.append(core.box("gantry", (s, 0.02, 0.02), (0, rng.uniform(-0.08, 0.08), gz + 0.03), mat=alu))
-    parts.append(core.box("head", (0.05, 0.05, 0.06), (rng.uniform(-0.1, 0.1), parts[-1].location.y, gz), mat=alu, bevel=0.004))
-    parts.append(core.box("led", (s - 0.05, 0.008, 0.006), (0, s / 2 - 0.012, h - 0.03), mat=glow))
-    parts.append(core.cylinder("spool", 0.09, 0.05, (s / 2 + 0.04, 0, h * 0.6), (0, 90, 0), part, verts=24))
-    core.parent(parts, root)
-    return root
-
-
-def printer_rack(name="PrintFarm", loc=(0, 0, 0), rot_z=0.0, columns=3, seed=2):
-    """A rack of printers at work: three shelves of them."""
-    steel = bpy.data.materials.get("Rack_steel") or core.principled("Rack_steel", (0.03, 0.032, 0.035), rough=0.45, metal=0.9)
-    board = bpy.data.materials.get("Rack_board") or core.ph_material("plywood", "Rack_board", size=0.5, value=0.75)
-    root = core.empty(name, loc, (0, 0, rot_z))
-    width = columns * 0.62 + 0.1
-    parts = []
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            parts.append(core.box("post", (0.04, 0.04, 2.1), (sx * width / 2, sy * 0.28, 1.05), mat=steel))
-    for level, z in enumerate((0.3, 0.95, 1.6)):
-        parts.append(core.box("shelf", (width + 0.04, 0.62, 0.03), (0, 0, z), mat=board))
-        for c in range(columns):
-            x = -width / 2 + 0.36 + c * 0.62
-            parts.append(printer(f"{name}_{level}_{c}", (x, 0, z + 0.015), seed=seed * 31 + level * 7 + c, part_colour=core.RED if (level + c) % 3 else (0.6, 0.6, 0.58)))
-    core.parent(parts, root)
-    return root
-
-
-def machining_centre(name="CNC", loc=(0, 0, 0), rot_z=0.0, seed=2):
-    """An enclosed CNC machine, its door window glowing, facing -Y."""
-    body = core.principled(name + "_body", (0.62, 0.63, 0.64), rough=0.38, coat=0.2)
-    core.add_noise_roughness(body, scale=4, amount=0.08)
-    dark = core.principled(name + "_dark", (0.035, 0.04, 0.047), rough=0.4)
-    window = core.principled(name + "_window", (0.01, 0.015, 0.02), rough=0.05, coat=1.0)
-    inside = core.emission(name + "_inside", (0.8, 0.9, 1.0), 4.0)
-    green = core.emission(name + "_ok", (0.05, 1.0, 0.25), 30.0)
-    root = core.empty(name, loc, (0, 0, rot_z))
-    parts = [core.box("body", (2.3, 1.7, 2.05), (0, 0, 1.1), mat=body, bevel=0.04, segs=4)]
-    parts.append(core.box("plinth", (2.34, 1.74, 0.16), (0, 0, 0.08), mat=dark, bevel=0.01))
-    parts.append(core.box("door", (1.25, 0.05, 1.25), (-0.3, -0.86, 1.25), mat=body, bevel=0.02))
-    parts.append(core.box("glass", (0.95, 0.02, 0.8), (-0.3, -0.89, 1.35), mat=window, bevel=0.01))
-    parts.append(core.box("glow", (0.8, 0.01, 0.1), (-0.3, -0.9, 1.68), mat=inside))
-    parts.append(core.box("handle", (0.04, 0.05, 0.6), (0.27, -0.91, 1.25), mat=dark, bevel=0.012))
-    parts.append(core.box("panel", (0.5, 0.12, 0.7), (0.78, -0.9, 1.35), (0, 0, -12), dark, bevel=0.02))
-    screen = core.plane("screen", (0.36, 0.27), (0.77, -0.966, 1.48), (90, 0, -12), screen_material(name + "_screen", code_image(name + "_ui", 320, 240, seed=seed, accent=(0.3, 0.9, 0.5)), 2.0))
-    parts.append(screen)
-    parts.append(core.cylinder("stop", 0.03, 0.03, (0.86, -0.975, 1.12), (90, 0, -12), core.principled(name + "_stop", core.RED, rough=0.4), verts=20))
-    parts.append(core.cylinder("tower", 0.03, 0.34, (0.9, 0.5, 2.3), mat=dark, verts=16))
-    parts.append(core.cylinder("lamp", 0.034, 0.09, (0.9, 0.5, 2.5), mat=green, verts=16))
-    core.parent(parts, root)
-    return root
-
-
-def robot_arm(name="Robot", loc=(0, 0, 0), rot_z=0.0, shoulder=35, elbow=75, colour=(0.75, 0.3, 0.05)):
-    """A six-axis arm on a pedestal, reaching towards -Y and down to its work."""
-    paint = core.principled(name + "_paint", colour, rough=0.35, coat=0.4)
-    dark = core.principled(name + "_dark", (0.02, 0.021, 0.024), rough=0.45)
-    steel = core.principled(name + "_steel", (0.5, 0.51, 0.53), rough=0.3, metal=1.0)
-    root = core.empty(name, loc, (0, 0, rot_z))
-    parts = [core.cylinder("pedestal", 0.2, 0.7, (0, 0, 0.35), mat=dark, verts=32, bevel=0.01)]
-    parts.append(core.cylinder("base", 0.17, 0.22, (0, 0, 0.81), mat=paint, verts=32, bevel=0.03))
-    pivot = core.empty(name + "_shoulder", (0, 0, 0.95), (shoulder, 0, 0))
-    core.cylinder("joint", 0.13, 0.3, (0, 0, 0), (0, 90, 0), dark, verts=28, bevel=0.02).parent = pivot
-    core.box("upper", (0.16, 0.14, 0.72), (0.0, 0, 0.36), mat=paint, bevel=0.05, segs=4).parent = pivot
-    elbow_pivot = core.empty(name + "_elbow", (0, 0, 0.72), (-elbow - 90 + 20, 0, 0))
-    elbow_pivot.parent = pivot
-    core.cylinder("joint", 0.11, 0.26, (0, 0, 0), (0, 90, 0), dark, verts=28, bevel=0.02).parent = elbow_pivot
-    core.box("fore", (0.12, 0.11, 0.62), (0, 0, 0.31), mat=paint, bevel=0.04, segs=4).parent = elbow_pivot
-    core.cylinder("wrist", 0.055, 0.14, (0, 0, 0.67), mat=dark, verts=24, bevel=0.01).parent = elbow_pivot
-    core.box("gripper", (0.14, 0.04, 0.03), (0, 0, 0.755), mat=steel, bevel=0.005).parent = elbow_pivot
-    for sx in (-1, 1):
-        core.box("finger", (0.014, 0.03, 0.07), (sx * 0.045, 0, 0.8), mat=steel, bevel=0.003).parent = elbow_pivot
-    core.parent(parts + [pivot], root)
     return root
 
 

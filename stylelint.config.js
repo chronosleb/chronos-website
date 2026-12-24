@@ -9,6 +9,7 @@ export default {
 
     "node_modules/**",
     "dist/**",
+    "dist-eshara/**",
   ],
   rules: {
     // Keep `(max-width: 760px)`: the range form `(width <= 760px)` needs

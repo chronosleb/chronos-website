@@ -1,0 +1,14 @@
+---
+// An inner page's opening: its heading on the lilac, and its letter of the word
+// (or the whole word, when no letter is given; see Letter.astro).
+import Letter from "./Letter.astro";
+
+const { letter, bend } = Astro.props;
+---
+
+<header class="head">
+  <Letter index={letter} bend={bend} />
+  <div class="wrap">
+    <slot />
+  </div>
+</header>

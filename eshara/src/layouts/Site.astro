@@ -1,0 +1,196 @@
+---
+// Every page's frame: the head (titles, link previews, structured data), the
+// header, the page, the way to the team, and the footer.
+//
+// Props: page (from pages.js), bare (no contact band: the page has its own).
+import bricolage from "../../../src/assets/fonts/bricolage-grotesque-latin.woff2?url";
+import figtree from "../../../src/assets/fonts/figtree-latin.woff2?url";
+import { ARABIC, NAME, TALK } from "../../../src/data/eshara.js";
+import {
+  CITY,
+  COUNTRY,
+  EMAIL,
+  MAP,
+  PHONE,
+  STREET,
+} from "../../../src/data/identity.js";
+import Bars from "../components/Bars.astro";
+import Reasons from "../components/Reasons.astro";
+import { NAV, PAGES, twinOf } from "../data/pages.js";
+import { current, unbroken } from "../scripts/text.js";
+import { CHRONOS_SITE, structuredData } from "../data/schema.js";
+import { GROUND } from "../data/theme.js";
+import "../styles/site.css";
+
+const { page, bare = false } = Astro.props;
+const arabic = page.lang === "ar";
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(page.path, site).href;
+const image = new URL("/card.jpg", site).href;
+const jsonLd = JSON.stringify(structuredData({ page, image })).replace(
+  /</g,
+  "\\u003c",
+);
+const preview = process.env.SITE_ENV === "preview";
+const twin = twinOf(page);
+const [english, inArabic] = arabic ? [twin, page] : [page, twin];
+const nav = NAV[arabic ? "ar" : "en"];
+const contact = arabic ? PAGES.arContact : PAGES.contact;
+const guides = arabic
+  ? [
+      { path: PAGES.arGuide.path, name: "لغة الإشارة اللبنانية" },
+      { path: PAGES.arGloves.path, name: "قفّازات لغة الإشارة" },
+    ]
+  : [
+      { path: PAGES.guide.path, name: "Lebanese Sign Language" },
+      { path: PAGES.gloves.path, name: "Sign language gloves" },
+    ];
+const here = current(page);
+// The finger the mark folds: the header's pages in order, then Contact.
+const bent = [...nav, contact].findIndex((p) => p.path === page.path);
+const content = unbroken(await Astro.slots.render("default"));
+---
+
+<!doctype html>
+<html lang={arabic ? "ar" : "en"} dir={arabic ? "rtl" : "ltr"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content={GROUND} />
+    <meta
+      name="robots"
+      content={
+        preview
+          ? "noindex"
+          : "max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      }
+    />
+    <title>{page.title}</title>
+    <meta name="description" content={page.description} />
+    <link rel="canonical" href={canonical} />
+    {twin &&
+      [
+        ["en", english],
+        ["ar", inArabic],
+        ["x-default", english],
+      ].map(([lang, { path }]) => (
+        <link rel="alternate" hreflang={lang} href={new URL(path, site).href} />
+      ))}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={NAME} />
+    <meta property="og:locale" content={arabic ? "ar_LB" : "en_US"} />
+    <meta property="og:title" content={page.title} />
+    <meta property="og:description" content={page.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The black E-Shara glove beside the word إشارة and the name E-Shara"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={jsonLd} />
+    <link
+      rel="preload"
+      href={bricolage}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={figtree}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+  </head>
+  <body class:list={{ home: page.path === "/" || arabic }}>
+    <a class="skip" href="#main">
+      {arabic ? "إلى المحتوى" : "Skip to content"}
+    </a>
+    <header class="top">
+      <a class="brand" href={arabic ? "/ar/" : "/"}>
+        <Bars bent={bent} />
+        <span lang="en">{NAME}</span>
+        <span lang="ar" class="brand-ar">
+          {ARABIC}
+        </span>
+        <span class="visually-hidden">{arabic ? "، البداية" : ", home"}</span>
+      </a>
+      <nav aria-label={arabic ? "الموقع" : "Site"}>
+        {nav.map((p) => (
+          <a href={p.path} aria-current={here(p.path)}>
+            {p.nav}
+          </a>
+        ))}
+        {arabic ? (
+          <a href={twin?.path ?? "/"} lang="en" hreflang="en">
+            English
+          </a>
+        ) : (
+          <a href={twin?.path ?? "/ar/"} lang="ar" hreflang="ar">
+            العربية
+          </a>
+        )}
+      </nav>
+      <a
+        class="button small"
+        href={contact.path}
+        aria-current={here(contact.path)}
+      >
+        {arabic ? "تواصلوا معنا" : "Contact"}
+      </a>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <Fragment set:html={content} />
+    </main>
+
+    {!bare && <Reasons arabic={arabic} />}
+
+    <footer class="foot">
+      <div class="wrap foot-in">
+        <p class="foot-who">
+          {arabic ? (
+            <>
+              <span lang="en">{NAME}</span> مشروع من{" "}
+              <a href={`${CHRONOS_SITE}/`} lang="en">
+                Chronos
+              </a>
+              ، مختبر هندسي وحاضنة شركات ناشئة في بيروت. وقد ترون اسمه مكتوباً
+              Eshara أو Ishara.
+            </>
+          ) : (
+            <>
+              {NAME} is developed by <a href={`${CHRONOS_SITE}/`}>Chronos</a>,
+              an engineering lab and startup incubator in {CITY}. You may also
+              see it written Eshara, Ishara or <span lang="ar">{ARABIC}</span>.
+            </>
+          )}
+        </p>
+        <nav aria-label={arabic ? "أدلّة" : "Guides"}>
+          {guides.map(({ path, name }) => (
+            <a href={path} aria-current={here(path)}>
+              {name}
+            </a>
+          ))}
+        </nav>
+        <address lang="en" dir="ltr">
+          <a href={TALK.mail}>{EMAIL}</a>
+          <a href={TALK.whatsapp}>WhatsApp {PHONE}</a>
+          <a href={MAP}>
+            {STREET}, {CITY}, {COUNTRY}
+          </a>
+          <a href={`${CHRONOS_SITE}/projects/e-shara/`}>
+            {NAME} on the Chronos site
+          </a>
+        </address>
+      </div>
+    </footer>
+  </body>
+</html>

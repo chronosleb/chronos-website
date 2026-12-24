@@ -7,6 +7,8 @@ import astro from "eslint-plugin-astro";
 export default [
   {
     ignores: [
+      // Local QA scripts, archived backups and development artifacts (.gitignore).
+      ".qa/**",
       ".cache/",
       ".claude/worktrees/",
       "test-results/",
@@ -15,7 +17,8 @@ export default [
 
       "node_modules/",
       "dist/",
-      ".astro/",
+      "dist-eshara/",
+      "**/.astro/",
       // Blender projects: generators, verifiers and their own preview tooling.
       "*-blender/",
     ],
@@ -33,7 +36,8 @@ export default [
       "*.config.mjs",
       "scripts/**",
       // Endpoints such as robots.txt.js run at build time, in Node.
-      "src/pages/**/*.js",
+      "**/src/pages/**/*.js",
+      "eshara/*.mjs",
     ],
     languageOptions: { globals: { ...globals.node } },
   },

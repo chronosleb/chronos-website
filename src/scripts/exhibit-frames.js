@@ -10,7 +10,7 @@ const files = import.meta.glob("../assets/exhibits/*/*.avif", {
   import: "default",
 });
 
-/** The frames of one exhibit ("rover", "network", "glove", "workspace" or "circuit"). */
+/** The frames of one exhibit, by its name ("rover", "mechanism", "print", …). */
 const frames = (kind) =>
   Object.keys(files)
     .filter((path) => path.includes(`/exhibits/${kind}/`))
@@ -22,5 +22,11 @@ export const films = {
   network: { frames: frames("network"), labels: network },
   glove: { frames: frames("glove") },
   workspace: { frames: frames("workspace") },
-  circuit: { frames: frames("circuit") },
+  lab: { frames: frames("lab") },
+  // The services, each being done.
+  software: { frames: frames("software") },
+  mechanism: { frames: frames("mechanism") },
+  robot: { frames: frames("robot") },
+  print: { frames: frames("print") },
+  line: { frames: frames("line") },
 };

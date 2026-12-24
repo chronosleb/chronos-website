@@ -81,7 +81,8 @@ apply at once. A hook of your own that is already there is left alone, and
 (as husky does): it switches off the org's guardrails.
 
 Running the checks in two checkouts at once? Give one of them other ports:
-`SITE_PORT`, `BASELINE_PORT` and `LHCI_PORT` (4173, 4174 and 4175 by default).
+`SITE_PORT`, `BASELINE_PORT`, `LHCI_PORT` and `ESHARA_PORT` (4173, 4174, 4175 and
+4176 by default).
 
 ## Commands
 
@@ -102,6 +103,25 @@ Running the checks in two checkouts at once? Give one of them other ports:
 | `npm run check:fast`   | `check:quick`, then the browser tests                                                       |
 | `npm run check`        | Everything except the visual test: `check:fast`, then Lighthouse                            |
 | `npm run check:ci`     | What CI runs on pull requests: the same as `npm run check`                                  |
+
+### E-Shara's site
+
+`eshara/` is a second Astro site, https://eshara.chronosleb.com, for E-Shara,
+the sign language glove. It has its own Worker, which also sends
+ishara.chronosleb.com and e-shara.chronosleb.com to it. Its facts are in
+`src/data/eshara.js`, which the project's page on this site reads too; its
+Arabic is in `eshara/src/data/arabic.js`.
+
+| Command                                                                      | What it does                                                                                  |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run eshara:dev`                                                         | The site with live reload at http://localhost:4338/                                           |
+| `npm run eshara:build`                                                       | Build it into `dist-eshara/`                                                                  |
+| `npm run eshara:serve`                                                       | Serve the built site at http://127.0.0.1:4174/                                                |
+| `npm run eshara:card`                                                        | Make its link-preview card again                                                              |
+| `npm run eshara:build && npx wrangler deploy --config eshara/wrangler.jsonc` | Put it online (by hand: `deploy.yml` deploys only the Chronos site)                           |
+| `npm run eshara:indexnow -- --dry-run`                                       | The notice to Bing and the others that its pages changed; after a deploy, without `--dry-run` |
+
+`npm run check` builds and tests both sites.
 
 ### Visual tests (deprecated for now)
 
@@ -164,8 +184,9 @@ scripts/            test server, link check, budgets, model compression, test ru
                     and the git hooks (git-hooks/, installed by npm ci)
 rover-blender/      the editable Blender rover, its generator and the raw GLB export
 *-blender/          the other Blender projects: the journey (chronos-journey-blender/,
-                    whose film/ renders the homepage film and the Programs
-                    exhibits), the glove, and the earlier Core and workcell heroes
+                    whose film/ renders the homepage film and the exhibits of
+                    Services, Programs and The space), the glove, and the earlier
+                    Core and workcell heroes
 docs/               architecture, the refactor plan, going live, decisions (docs/adr/)
 ```
 

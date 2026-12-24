@@ -1,0 +1,27 @@
+---
+// Dated steps, one under the other: the project's story, or the gloves of the
+// guide.
+//
+// Props: items ({ when, title, text, link? }), level (their headings').
+import { steps } from "../scripts/text.js";
+
+const { level: Heading = "h3" } = Astro.props;
+const items = steps(Astro.props.items);
+---
+
+<ol class="story">
+  {items.map((s) => (
+    <li>
+      <span class="when">{s.when}</span>
+      <div>
+        <Heading>{s.title}</Heading>
+        <p>{s.text}</p>
+        {s.link && (
+          <a class="quiet" href={s.link.href}>
+            {s.link.text}
+          </a>
+        )}
+      </div>
+    </li>
+  ))}
+</ol>

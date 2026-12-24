@@ -1,10 +1,11 @@
-# Ishara, the sign-language glove
+# E-Shara, the sign language glove
 
-The model of Chronos's sign-language glove (the Sign Language Project) that
-the site shows: the exhibit on Programs 03, Projects and Sign Language
-(`chronos-journey-blender/film/shots/exhibit_glove.py`).
+The model of E-Shara (called Ishara until 2026-12-24; the code's names keep
+it) that both sites show: the exhibit on Programs 03, Projects and E-Shara
+(`chronos-journey-blender/film/shots/exhibit_glove.py`), and the hand whose
+fingers fold on E-Shara's own site (`render_fingers.py`).
 
-It follows the working prototype in Rami's Ishara photos, part for part, drawn
+It follows the working prototype in Rami's photos, part for part, drawn
 as a finished product (Rami, 2026-12-17: "neat, not cheap like a prototype,
 no ugly wires … like a real product"):
 
@@ -24,13 +25,18 @@ The display shows a sign just translated: مرحبا, "Hello".
 
 - `build_ishara.py` builds the glove in Blender: the shell, the rig, the
   sensors and the wrist unit, all from code. Import it and call `build()`,
-  then `pose(rig, closure)` (0 an open hand, 1 a loose grip); the exhibit film
-  does. Run on its own with `-- --blend` it saves `ishara_glove.blend` (not
+  then `pose(rig, closure)` (0 an open hand, 1 a loose grip, or a number for
+  each finger); the exhibit film does. Run on its own with `-- --blend` it saves `ishara_glove.blend` (not
   committed) to open and look round.
 - `make_display.py` draws `textures/ishara-display.png` (the display) and
   `textures/chronos-mark.png` (the printed mark, from
   `src/assets/brand/chronos-mark-white.svg`). Run it with `python3 -I`; it
   needs Pillow with libraqm and the Noto Sans Arabic font.
+- `render_fingers.py` renders the hand for E-Shara's site, in layers: the hand
+  without its fingers, and each finger on its own through its fold. Laid over
+  each other they give the hand in any pose. Whole hands (a fist among them)
+  are rendered too, to check that. Into `.cache/film/frames/fingers/`, with
+  the palm and the wrist unit.
 - `render_previews.py` renders the stills in `previews/`, in the exhibit
   film's studio: a three-quarter view, the wrist unit close, and two 16:10
   pictures of the whole glove, its back (`card.png`) and its palm with the
@@ -72,7 +78,16 @@ blender -b --factory-startup --python chronos-journey-blender/film/render.py -- 
 node scripts/encode-film.mjs
 ```
 
-The second renders the exhibit's 32 frames into `.cache/film/frames/`; the
+For E-Shara's site (`eshara/`): the hand's 81 frames (about 80 seconds), then its pictures, the
+press pictures and where the parts are (`eshara/src/data/hand.json`):
+
+```bash
+blender -b --factory-startup --python glove-blender/render_fingers.py
+blender -b --factory-startup --python glove-blender/render_fingers.py -- --only open,wrist --lit
+node scripts/encode-hand.mjs
+```
+
+In the first block, the second command renders the exhibit's 32 frames into `.cache/film/frames/`; the
 encoder turns them into the site's AVIF frames and its still
 (`src/assets/exhibits/glove/`, `src/assets/exhibits/stills/glove.webp`),
 skipping any exhibit that wasn't rendered.

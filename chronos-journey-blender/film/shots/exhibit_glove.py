@@ -1,4 +1,4 @@
-"""Programs 03, Projects and Sign Language: Ishara, the sign-language glove.
+"""Programs 03, Projects and E-Shara: the sign-language glove.
 
 The finished-product model built by glove-blender/build_ishara.py (Rami,
 2026-12-17): a black knit glove with a flex sensor sealed along each finger,

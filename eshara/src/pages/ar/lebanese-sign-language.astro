@@ -1,0 +1,15 @@
+---
+import Answers from "../../components/Answers.astro";
+import Head from "../../components/Head.astro";
+import Site from "../../layouts/Site.astro";
+import { GUIDE_AR, LANGUAGE_AR } from "../../data/guide.js";
+import { PAGES } from "../../data/pages.js";
+---
+
+<Site page={PAGES.arGuide}>
+  <Head>
+    <h1>{LANGUAGE_AR}.</h1>
+    <p>اللغة التي يتواصل بها الصمّ في لبنان، وما يستطيع القفّاز قراءته منها.</p>
+  </Head>
+  <Answers items={GUIDE_AR} arabic label="الدليل" />
+</Site>

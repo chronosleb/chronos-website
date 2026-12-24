@@ -1,0 +1,128 @@
+---
+import Slate from "../redesign/Slate.astro";
+import CurriculumVisual from "./CurriculumVisual.astro";
+import {
+  sessions,
+  applicationTracks,
+} from "../../data/pre-university-curriculum.js";
+---
+
+<section
+  class="band b-deep curriculum"
+  id="curriculum"
+  aria-labelledby="curriculum-h"
+  data-curriculum
+>
+  <div class="wrap">
+    <Slate label="The learning journey" />
+    <div class="curriculum-intro">
+      <h2 class="display curriculum-title" id="curriculum-h">
+        10 SESSIONS.
+        <br />
+        <em>ONE COMPLETE PROJECT.</em>
+      </h2>
+      <p class="curriculum-lead">
+        From your first lines of code to a working smart rover, each session
+        introduces new skills that come together in one project.
+      </p>
+    </div>
+
+    <p class="curriculum-hint">Choose a session to explore the journey.</p>
+    <nav class="curriculum-nav" aria-label="Learning sessions">
+      <ol data-session-list>
+        {sessions.map((session) => (
+          <li>
+            <a
+              class="curriculum-tab"
+              id={`curriculum-tab-${session.n}`}
+              href={`#curriculum-session-${session.n}`}
+              aria-label={`${session.n} ${session.stage}: ${session.title}`}
+              data-session-link
+            >
+              <b aria-hidden="true">{session.n}</b> <span>{session.stage}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+
+    <div class="curriculum-panels">
+      {sessions.map((session, index) => (
+        <div
+          class="curriculum-panel"
+          id={`curriculum-session-${session.n}`}
+          data-session-panel
+        >
+          <details open={index === 0}>
+            <summary>
+              <b>{session.n}</b>
+              <span>{session.title}</span>
+            </summary>
+            <div class="curriculum-panel-body">
+              <div class="curriculum-copy">
+                <p class="curriculum-kicker">{session.stage}</p>
+                <div class="curriculum-session-heading">
+                  <span class="curriculum-number" aria-hidden="true">
+                    {session.n}
+                  </span>
+                  <div>
+                    <p class="curriculum-count">Session {session.n} / 10</p>
+                    <h3>{session.title}</h3>
+                  </div>
+                </div>
+                <h4 class="curriculum-topics-label">What you’ll explore</h4>
+                <ul class="curriculum-topics">
+                  {session.topics.map((topic) => (
+                    <li>{topic}</li>
+                  ))}
+                </ul>
+                <p class="curriculum-purpose">{session.purpose}</p>
+                {session.n === "07" && (
+                  <a class="more" href="#application-tracks">
+                    Explore the three application tracks
+                  </a>
+                )}
+              </div>
+              <CurriculumVisual kind={session.visual} />
+            </div>
+          </details>
+        </div>
+      ))}
+    </div>
+
+    <section
+      class="curriculum-tracks"
+      id="application-tracks"
+      aria-labelledby="curriculum-tracks-h"
+    >
+      <p class="curriculum-kicker">Your application</p>
+      <h3 id="curriculum-tracks-h">
+        One rover. <em>Choose one direction.</em>
+      </h3>
+      <p class="curriculum-track-intro">
+        During the later part of the program, students choose one of three
+        applications.
+      </p>
+      <div class="curriculum-track-grid">
+        {applicationTracks.map((track) => (
+          <article>
+            <span class="curriculum-track-number" aria-hidden="true">
+              {track.n}
+            </span>
+            <h4>{track.title}</h4>
+            <p class="curriculum-track-sensors">
+              <strong>Sensors</strong>
+              {track.sensors}
+            </p>
+            <p>{track.application}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</section>
+
+<script>
+  import { startCurriculum } from "../../scripts/pre-university-curriculum.js";
+  startCurriculum();
+</script>

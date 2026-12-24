@@ -1,0 +1,26 @@
+---
+import Answers from "../../components/Answers.astro";
+import Head from "../../components/Head.astro";
+import Site from "../../layouts/Site.astro";
+import Story from "../../components/Story.astro";
+import { GLOVE_QUESTIONS_AR, GLOVES_AR } from "../../data/gloves.js";
+import { PAGES } from "../../data/pages.js";
+---
+
+<Site page={PAGES.arGloves}>
+  <Head bend={0.45}>
+    <h1>قفّازات لغة الإشارة.</h1>
+    <p>كيف تعمل، ومن بناها في لبنان وخارجه، وما الذي لا تستطيعه.</p>
+  </Head>
+  <Answers items={GLOVE_QUESTIONS_AR} arabic label="ما يُسأل عنها" />
+  <section class="mist" aria-labelledby="gloves-h">
+    <div class="wrap">
+      <h2 id="gloves-h">ستّة قفّازات، من 1983 إلى اليوم</h2>
+      <p>ليست كلّ القفّازات، بل ستّة نُشرت قصّتها.</p>
+      <Story items={GLOVES_AR} />
+      <a class="quiet" href={PAGES.arGuide.path}>
+        عن لغة الإشارة اللبنانية
+      </a>
+    </div>
+  </section>
+</Site>

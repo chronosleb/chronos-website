@@ -52,21 +52,22 @@ export const WORK = [
     order: 2,
   },
   {
-    id: "ishara",
+    // Named Ishara until 2026-12-24, in the INJAZ application too.
+    id: "e-shara",
     group: "highlights",
     label: "Product development · Inclusion",
-    title: "Ishara, a glove that translates Lebanese Sign Language",
+    title: "E-Shara, a glove that translates Lebanese Sign Language",
     card: "A wearable glove that translates Lebanese Sign Language.",
     summary:
-      "A wearable glove that reads the hand’s movements and translates Lebanese Sign Language. It is Chronos’s own first product, developed in our lab.",
-    part: "The whole product, from the idea to a working prototype.",
+      "A wearable glove that reads the hand’s movements and translates Lebanese Sign Language. It began as a university capstone and is now developed in our lab.",
+    part: "The product’s development, for Lebanese Sign Language.",
     for: "Deaf and hard-of-hearing people in Lebanon, and those around them who don’t sign.",
     proofLabel: "Status",
     proof: "Working prototype.",
     imageFit: "cover",
     imageBg: "night",
     link: {
-      href: "https://chronosleb.com/projects/sign-language/",
+      href: "https://chronosleb.com/projects/e-shara/",
       text: "The project",
     },
     order: 1,

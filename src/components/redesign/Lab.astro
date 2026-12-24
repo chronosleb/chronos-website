@@ -1,10 +1,11 @@
 ---
 // 06 The lab: what Chronos builds, as a reel. On a large screen the section
 // holds still while scrolling slides the services past, one panel each, and
-// each panel's object turns as it crosses (src/scripts/redesign/lab.js), as
-// the film above does. On a phone, with reduced motion or without
-// JavaScript it's a row to swipe or scroll. The objects are the exhibit
-// films' renders; 3D printing is the Chronos gear being printed, in CSS.
+// each panel shows its work being done as it crosses: the code becomes the
+// app, the gearbox goes together, the robot places the chip, the gear is
+// printed, the bottles are capped (src/scripts/redesign/lab.js), as the film
+// above does. On a phone, with reduced motion or without JavaScript it's a
+// row to swipe or scroll. The pictures are the exhibit films' renders.
 // Each panel is its link as a whole (its "More on …" link covers it, with a
 // small arrow), and shows no tags: Rami, 2026-12-14.
 // The services, their equipment and their counts come from src/data
@@ -45,27 +46,15 @@ import { still } from "./stills.js";
               )}
             </div>
             <div class="reel-vis">
-              {s.exhibit === "print" ? (
-                <div class="reel-print" aria-hidden="true">
-                  <div class="reel-print-box">
-                    <span class="reel-print-part" />
-                    <span class="reel-print-head" />
-                  </div>
-                  <span class="reel-print-bed" />
-                </div>
-              ) : (
-                <div
-                  class:list={["reel-obj", { ink: s.exhibit === "network" }]}
-                >
-                  <img
-                    src={still(s.exhibit)}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <canvas data-spin={s.exhibit} aria-hidden="true" />
-                </div>
-              )}
+              <div class="reel-obj">
+                <img
+                  src={still(s.exhibit)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <canvas data-spin={s.exhibit} aria-hidden="true" />
+              </div>
               {s.stat && (
                 <p class="reel-stat">
                   <b>{s.stat[0]}</b>

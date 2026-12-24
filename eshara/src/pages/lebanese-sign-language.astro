@@ -1,0 +1,20 @@
+---
+// A short guide for people who search for the language, not the glove. Its
+// words and sources are in guide.js.
+import Answers from "../components/Answers.astro";
+import Head from "../components/Head.astro";
+import Site from "../layouts/Site.astro";
+import { GUIDE, LANGUAGE_AR } from "../data/guide.js";
+import { PAGES } from "../data/pages.js";
+---
+
+<Site page={PAGES.guide}>
+  <Head>
+    <h1>Lebanese Sign Language.</h1>
+    <p>
+      In Arabic, <span lang="ar">{LANGUAGE_AR}</span>: the language Deaf people
+      sign in Lebanon, and what a glove can and can’t read of it.
+    </p>
+  </Head>
+  <Answers items={GUIDE} label="The guide" />
+</Site>

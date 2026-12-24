@@ -1,0 +1,15 @@
+---
+import Answers from "../../components/Answers.astro";
+import Head from "../../components/Head.astro";
+import Site from "../../layouts/Site.astro";
+import { QUESTIONS_AR } from "../../data/arabic.js";
+import { PAGES } from "../../data/pages.js";
+---
+
+<Site page={PAGES.arQuestions}>
+  <Head letter={2}>
+    <h1>أسئلة وأجوبة.</h1>
+    <p>أجوبة قصيرة. وإن لم تجدوا سؤالكم هنا، فاسألوا الفريق.</p>
+  </Head>
+  <Answers items={QUESTIONS_AR} arabic label="الأسئلة والأجوبة" />
+</Site>

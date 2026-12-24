@@ -1,0 +1,15 @@
+---
+import Answers from "../components/Answers.astro";
+import Head from "../components/Head.astro";
+import Site from "../layouts/Site.astro";
+import { PAGES } from "../data/pages.js";
+import { QUESTIONS } from "../../../src/data/eshara.js";
+---
+
+<Site page={PAGES.questions}>
+  <Head letter={2}>
+    <h1>Questions, answered.</h1>
+    <p>Short answers. If yours isn’t here, ask the team.</p>
+  </Head>
+  <Answers items={QUESTIONS} label="Questions and answers" />
+</Site>
