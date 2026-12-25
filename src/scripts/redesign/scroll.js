@@ -6,10 +6,13 @@
 //
 // In-page links (#lab, #contact, …) glide too: they still change the address
 // and move the focus, as a plain jump would.
-import Lenis from "lenis";
+//
+// Lenis is most of a page's JavaScript, so it comes once the page runs. Until
+// it's here (or if it never is), the browser scrolls by itself.
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-let lenis = null;
+let started = false;
+let lenis = null; // once it's here
 
 const barHeight = () => document.querySelector(".bar")?.offsetHeight ?? 0;
 
@@ -39,13 +42,19 @@ export function scrollToElement(el) {
 }
 
 export function startSmoothScroll() {
-  if (reduced.matches || lenis) return;
-  lenis = new Lenis({
-    autoRaf: true,
-    lerp: 0.1,
-    smoothWheel: true,
-    syncTouch: false,
-  });
+  if (reduced.matches || started) return;
+  started = true;
+  import("lenis").then(
+    ({ default: Lenis }) => {
+      lenis = new Lenis({
+        autoRaf: true,
+        lerp: 0.1,
+        smoothWheel: true,
+        syncTouch: false,
+      });
+    },
+    () => {},
+  );
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button !== 0) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
