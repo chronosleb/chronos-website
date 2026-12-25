@@ -14,12 +14,21 @@
 
 const KEEP = 7; // unpacked pictures held, for each film
 const AWAY_MS = 2000; // a film not shown for this long lets them go
-const SLOW = 0.04; // seconds: a slower screen frame than this is a struggle
+// Seconds: a screen frame slower than this is a struggle; one far slower is
+// the browser pausing a page that's out of sight, which says nothing.
+const SLOW = 0.04;
+const PAUSED = 0.4;
+// Slower than this on average is a strain: in-between pictures are then
+// drawn only while a film moves slowly, when they're seen. Sending every
+// picture to the chip is most of the work of a fast scroll.
+const STRAIN = 0.021; // seconds
+const FAST = 0.3; // pictures passed in one screen frame
 
 const sets = new Set();
 let fetching = 0;
 let unpacking = 0;
 let struggles = 0;
+let usual = 0; // how long a screen frame takes on average, in seconds
 let lens = null; // draws the in-between pictures; null until it's needed
 let weak = navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
 
@@ -37,6 +46,8 @@ function lighten() {
 
 /** Say how long a moving film's last screen frame took, in seconds. */
 export function pace(seconds) {
+  if (seconds > PAUSED || document.hidden) return;
+  usual += (seconds - usual) * 0.1;
   struggles = seconds > SLOW ? struggles + 1 : Math.max(0, struggles - 1);
   if (struggles > 12) lighten();
 }
@@ -136,7 +147,7 @@ export class Pictures {
     this.rank = rank;
     this.changed = changed;
     this.skip = skip;
-    this.at = this.goal = 0;
+    this.at = this.goal = this.speed = 0;
     this.shown = -Infinity;
     this.width = 0; // how wide it's drawn, in pixels
     this.size = null; // how large the pictures are
@@ -202,6 +213,7 @@ export class Pictures {
    * null when there's none. The same `key` means the same picture.
    */
   pick(at, goal = at) {
+    if (at !== this.at) this.speed = Math.abs(at - this.at);
     this.at = at;
     this.goal = goal;
     this.shown = performance.now();
@@ -209,7 +221,8 @@ export class Pictures {
     unpackMore();
     let i = Math.floor(at);
     let part = Math.round((at - i) * 100) / 100;
-    if (weak || part < 0.02 || part > 0.98) {
+    const plain = weak || (usual > STRAIN && this.speed > FAST);
+    if (plain || part < 0.02 || part > 0.98) {
       i = Math.round(at);
       part = 0;
     }

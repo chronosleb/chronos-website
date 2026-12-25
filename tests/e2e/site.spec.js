@@ -378,64 +378,112 @@ test("the homepage film plays, ends in the name in dots, and can be skipped", as
     .toBeGreaterThan(100);
 });
 
+/**
+ * Scroll steadily through a stretch of a section and stop dead: how many
+ * different pictures its canvas shows from then to when it rests, how many
+ * of the drawings were in-between pictures, and whether it does rest.
+ */
+async function scrollAndStop(page, section, canvas, from) {
+  await page.evaluate(
+    ([section, from]) => {
+      const el = document.querySelector(section);
+      const top = el.getBoundingClientRect().top + scrollY;
+      const span = el.offsetHeight - innerHeight;
+      window.scrollToPart = (p) =>
+        scrollTo({ top: top + span * p, behavior: "instant" });
+      window.scrollToPart(from);
+      // An in-between picture comes from the player's own canvas (pictures.js);
+      // the film's own pictures are bitmaps.
+      window.between = 0;
+      const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+      if (!window.watching)
+        CanvasRenderingContext2D.prototype.drawImage = function (image, ...at) {
+          if (image instanceof HTMLCanvasElement && this.canvas.isConnected)
+            window.between++;
+          return drawImage.call(this, image, ...at);
+        };
+      window.watching = true;
+    },
+    [section, from],
+  );
+  await page.waitForTimeout(2500);
+  return page.evaluate(
+    async ([canvas, from]) => {
+      const frame = () => new Promise(requestAnimationFrame);
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      // A small copy of the canvas: quick to read, however busy the machine.
+      const small = document.createElement("canvas");
+      const [w, h] = [(small.width = 120), (small.height = 80)];
+      const copy = small.getContext("2d", { willReadFrequently: true });
+      const shows = () => {
+        copy.clearRect(0, 0, w, h);
+        copy.drawImage(document.querySelector(canvas), 0, 0, w, h);
+        return copy.getImageData(0, 0, w, h).data.join();
+      };
+      const started = performance.now();
+      const past = () => (performance.now() - started) / 1000;
+      while (past() < 0.6) {
+        window.scrollToPart(from + past() * 0.2);
+        await frame();
+      }
+      const seen = new Set();
+      while (past() < 1.8) {
+        seen.add(shows());
+        await frame();
+      }
+      await wait(1800);
+      const rest = shows();
+      await wait(500);
+      return {
+        pictures: seen.size,
+        between: window.between,
+        rests: shows() === rest,
+      };
+    },
+    [canvas, from],
+  );
+}
+
 test("the film and the lab's objects play on a moment when the scrolling stops, then rest", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await go(page, "home");
   await page.mouse.move(700, 450);
-  // Scroll steadily through a stretch of the page and stop dead; then count
-  // the different pictures the canvas shows on its way to rest. A dead stop
-  // would show one, and a card that steps from frame to frame three or four.
-  const watch = async (section, canvas, from) => {
-    await page.evaluate(
-      ([section, from]) => {
-        const el = document.querySelector(section);
-        const top = el.getBoundingClientRect().top + scrollY;
-        const span = el.offsetHeight - innerHeight;
-        window.scrollToPart = (p) =>
-          scrollTo({ top: top + span * p, behavior: "instant" });
-        window.scrollToPart(from);
-      },
-      [section, from],
-    );
-    await page.waitForTimeout(2500);
-    return page.evaluate(
-      async ([canvas, from]) => {
-        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-        for (let i = 1; i <= 30; i++) {
-          window.scrollToPart(from + i * 0.003);
-          await new Promise(requestAnimationFrame);
-        }
-        // A small copy of the canvas: quick to read, however busy the machine.
-        const small = document.createElement("canvas");
-        const [w, h] = [(small.width = 120), (small.height = 80)];
-        const copy = small.getContext("2d", { willReadFrequently: true });
-        const shows = () => {
-          copy.clearRect(0, 0, w, h);
-          copy.drawImage(document.querySelector(canvas), 0, 0, w, h);
-          return copy.getImageData(0, 0, w, h).data.join();
-        };
-        const seen = new Set();
-        const stopped = performance.now();
-        while (performance.now() - stopped < 1000) {
-          await new Promise(requestAnimationFrame);
-          seen.add(shows());
-        }
-        await wait(2000);
-        const rest = shows();
-        await wait(500);
-        return { pictures: seen.size, rests: shows() === rest };
-      },
-      [canvas, from],
-    );
-  };
-  const film = await watch(".film", ".film-canvas", 0.3);
-  expect(film.pictures).toBeGreaterThan(3);
+  // There's no graphics chip here: only the film's own pictures are drawn.
+  // A dead stop would show just one.
+  const card = ".reel-panel:nth-child(2) canvas";
+  for (const place of [
+    [".film", ".film-canvas", 0.3],
+    ["#lab", card, 0.2],
+  ]) {
+    const { pictures, between, rests } = await scrollAndStop(page, ...place);
+    expect(pictures, place[0]).toBeGreaterThan(1);
+    expect(between, place[0]).toBe(0);
+    expect(rests, place[0]).toBe(true);
+  }
+});
+
+test("with a graphics chip, the motion between the film's pictures is drawn @webgl", async ({
+  page,
+}) => {
+  // The tests' browser stands in for the chip with a program, which the
+  // player would turn down (pictures.js): don't let it find out.
+  await page.addInitScript(() => {
+    const { getExtension } = WebGLRenderingContext.prototype;
+    WebGLRenderingContext.prototype.getExtension = function (name) {
+      return name === "WEBGL_debug_renderer_info"
+        ? null
+        : getExtension.call(this, name);
+    };
+  });
+  await page.setViewportSize({ width: 1000, height: 640 });
+  await go(page, "home");
+  await page.mouse.move(500, 300);
+  const film = await scrollAndStop(page, ".film", ".film-canvas", 0.3);
+  expect(film.between).toBeGreaterThan(0);
+  expect(film.pictures).toBeGreaterThan(1);
   expect(film.rests).toBe(true);
-  const card = await watch("#lab", ".reel-panel:nth-child(2) canvas", 0.2);
-  expect(card.pictures).toBeGreaterThan(5);
-  expect(card.rests).toBe(true);
 });
 
 test("when the film's frames can't load, the landing and the chapters still show", async ({

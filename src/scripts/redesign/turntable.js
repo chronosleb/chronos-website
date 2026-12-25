@@ -11,13 +11,21 @@ const clamp = (v) => Math.min(1, Math.max(0, v));
 export const HAND = 9;
 
 // How far a canvas is from the middle of the screen: the object being looked
-// at gets its frames first.
+// at gets its frames first. Asked often, so measured four times a second.
 const away = (canvas) => {
-  const r = canvas.getBoundingClientRect();
-  return Math.hypot(
-    r.left + (r.width - innerWidth) / 2,
-    r.top + (r.height - innerHeight) / 2,
-  );
+  let far = 0;
+  let measured = -Infinity;
+  return () => {
+    const now = performance.now();
+    if (now - measured < 250) return far;
+    measured = now;
+    const r = canvas.getBoundingClientRect();
+    far = Math.hypot(
+      r.left + (r.width - innerWidth) / 2,
+      r.top + (r.height - innerHeight) / 2,
+    );
+    return far;
+  };
 };
 
 /**
@@ -35,7 +43,7 @@ export class Turntable {
     this.time = 0;
     this.drawn = null;
     this.pictures = new Pictures(film, {
-      rank: () => away(canvas),
+      rank: away(canvas),
       changed: () => this.paint(),
     });
     new ResizeObserver(() => this.resize()).observe(canvas);
