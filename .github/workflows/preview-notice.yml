@@ -1,0 +1,45 @@
+# Keeps the preview's line at the top of a pull request's description
+# (scripts/preview-notice.mjs, written by preview.yml) when someone else
+# edits the description. CodeRabbit writes its summary into the copy of the
+# description it read when its review began, which can put an older line
+# back ("updating…" after the preview is up). The bot's comment always has
+# the latest line: this copies it back. The preview workflow's own edits
+# don't start this run: GitHub starts no workflows for them.
+#
+# Its own workflow, not a job in preview.yml: there, an edit would cancel a
+# preview being built (that workflow cancels its run in progress).
+name: preview-notice
+
+on:
+  pull_request:
+    types: [edited]
+
+permissions:
+  contents: read
+  pull-requests: write # the description
+
+concurrency:
+  group: preview-notice-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  notice:
+    # As for previews, and only when the description changed (not the title).
+    if: >-
+      vars.CLOUDFLARE_PREVIEWS == 'on' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.event.changes.body != null
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/preview-notice.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Put the preview's line back
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: node scripts/preview-notice.mjs sync

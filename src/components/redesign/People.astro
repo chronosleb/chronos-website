@@ -1,13 +1,13 @@
 ---
 // 09 People: the team as a set of prints, each numbered like a roll of
-// film. A portrait from
-// src/assets/people/ (see its README) is printed in black and white and
-// turns to colour when pointed at; until then, a placeholder print with the
-// person's initials. Under each: the name, their title (two or three words) and
-// their links, where there are any, as small round buttons with each site's
-// icon (the link's name is its label).
+// film, then the rest of the team by name. Rami, 2026-12-17: the people with
+// a portrait (src/assets/people/, see its README) come first, printed in
+// colour; the others are listed by name only, until theirs arrives. Under
+// each: the name, their title (people.js) and their links, where
+// there are any, as small round buttons with each site's icon (the link's
+// name is its label).
 import { Image } from "astro:assets";
-import { TEAM } from "../../data/redesign.js";
+import { TEAM, TEAM_LINE } from "../../data/redesign.js";
 import { portraitOf } from "./portraits.js";
 import { url } from "../../data/routes.js";
 import Slate from "./Slate.astro";
@@ -31,9 +31,8 @@ const ICONS = new Map(
   }),
 );
 
-const prints = TEAM.map((t, i) => ({
+const team = TEAM.map((t) => ({
   ...t,
-  edge: `${String(i + 1).padStart(2, "0")}${i % 2 ? "A" : ""}`,
   portrait: portraitOf(t.slug),
   links: t.links.map(([label, href, name]) => ({
     label,
@@ -42,6 +41,17 @@ const prints = TEAM.map((t, i) => ({
     icon: ICONS.get(label),
   })),
 }));
+const prints = team
+  .filter((t) => t.portrait)
+  .map((t, i) => ({
+    ...t,
+    edge: `${String(i + 1).padStart(2, "0")}${i % 2 ? "A" : ""}`,
+  }));
+const named = team.filter((t) => !t.portrait).map((t) => ({ ...t, edge: "" }));
+const lists = [
+  { kind: "prints", people: prints },
+  { kind: "names", people: named },
+].filter((list) => list.people.length > 0);
 ---
 
 <section class="band b-alt" id="people" aria-labelledby="people-h">
@@ -52,59 +62,57 @@ const prints = TEAM.map((t, i) => ({
         The people who run the <em>lab</em>.
       </h2>
       <p class="lead">
-        Nine engineers and software developers. They mentor university projects
-        and run the programs.
+        {TEAM_LINE}. They mentor university projects and run the programs.
         <a class="more people-more" href={`${url("about")}#people`}>
           Our story, and the team
         </a>
       </p>
     </div>
-    <ul class="prints">
-      {prints.map((t) => (
-        <li class="print">
-          <span class="edge" aria-hidden="true">
-            {t.edge}
-          </span>
-          {t.portrait ? (
-            <Image
-              class="photo"
-              src={t.portrait}
-              alt={`${t.name}`}
-              widths={[320, 480, 640]}
-              sizes="(max-width: 560px) 44vw, (max-width: 1100px) 30vw, 240px"
-              format="webp"
-              loading="lazy"
-            />
-          ) : (
-            <span class="photo empty" aria-hidden="true">
-              <i>{t.initials}</i>
-              <small>Portrait to come</small>
-            </span>
-          )}
-          <b class="who">{t.name}</b>
-          <span class="role">{t.title}</span>
-          {t.links.length > 0 && (
-            <span class="links">
-              {t.links.map(({ label, href, name, icon }) => (
-                <a href={href} aria-label={name}>
-                  {icon && (
-                    <svg
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                      fill={icon.fill ? "currentColor" : "none"}
-                      stroke={icon.fill ? "none" : "currentColor"}
-                      stroke-width="1.8"
-                    >
-                      <path d={icon.d} />
-                    </svg>
-                  )}
-                  {label}
-                </a>
-              ))}
-            </span>
-          )}
-        </li>
-      ))}
-    </ul>
+    {lists.map(({ kind, people }) => (
+      <ul class={kind}>
+        {people.map((t) => (
+          <li class="print">
+            {t.portrait && (
+              <>
+                <span class="edge" aria-hidden="true">
+                  {t.edge}
+                </span>
+                <Image
+                  class="photo"
+                  src={t.portrait}
+                  alt={t.name}
+                  widths={[320, 480, 640]}
+                  sizes="(max-width: 760px) 44vw, (max-width: 900px) 30vw, (max-width: 1100px) 23vw, 300px"
+                  format="webp"
+                  loading="lazy"
+                />
+              </>
+            )}
+            <b class="who">{t.name}</b>
+            <span class="role">{t.title}</span>
+            {t.links.length > 0 && (
+              <span class="links">
+                {t.links.map(({ label, href, name, icon }) => (
+                  <a href={href} aria-label={name}>
+                    {icon && (
+                      <svg
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                        fill={icon.fill ? "currentColor" : "none"}
+                        stroke={icon.fill ? "none" : "currentColor"}
+                        stroke-width="1.8"
+                      >
+                        <path d={icon.d} />
+                      </svg>
+                    )}
+                    {label}
+                  </a>
+                ))}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    ))}
   </div>
 </section>

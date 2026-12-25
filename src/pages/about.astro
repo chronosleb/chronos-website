@@ -24,18 +24,10 @@ import {
 } from "../data/identity.js";
 import { people, personalSites } from "../data/people.js";
 import { programs } from "../data/programs.js";
-import { TEAM } from "../data/redesign.js";
+import { TEAM, TEAM_LINE } from "../data/redesign.js";
 import { programPage, route, url } from "../data/routes.js";
 
 const page = route("about");
-const WORDS = new Map([
-  [8, "Eight"],
-  [9, "Nine"],
-  [10, "Ten"],
-  [11, "Eleven"],
-  [12, "Twelve"],
-]);
-const team = `${WORDS.get(people.length) ?? people.length} engineers and software developers`;
 const PARTS = [
   ["at-a-glance", "Chronos at a glance"],
   ["why", "Why Chronos?"],
@@ -44,14 +36,16 @@ const PARTS = [
   ["difference", "What makes Chronos different"],
   ["people", "Our people"],
 ];
-const persons = people.map(([name, role, bio], i) => ({
-  name,
-  role,
-  bio,
-  site: personalSites[name]?.url,
-  initials: TEAM[i].initials,
-  portrait: portraitOf(TEAM[i].slug),
-}));
+// The people with a portrait first (Rami, 2026-12-17); the others by name
+// only, until theirs arrives.
+const persons = people
+  .map(([name, title], i) => ({
+    name,
+    title,
+    site: personalSites[name]?.url,
+    portrait: portraitOf(TEAM[i].slug),
+  }))
+  .sort((a, b) => Number(!a.portrait) - Number(!b.portrait));
 ---
 
 <RedesignPage route={page}>
@@ -116,7 +110,7 @@ const persons = people.map(([name, role, bio], i) => ({
         <div>
           <dt>Team</dt>
           <dd>
-            <a href="#people">{team}</a>
+            <a href="#people">{TEAM_LINE}</a>
           </dd>
         </div>
         <div class="wide">
@@ -300,26 +294,21 @@ const persons = people.map(([name, role, bio], i) => ({
       </div>
       <ul class="team">
         {persons.map((p) => (
-          <li class="person">
-            {p.portrait ? (
+          <li class:list={["person", { named: !p.portrait }]}>
+            {p.portrait && (
               <Image
                 class="person-photo"
                 src={p.portrait}
-                alt=""
+                alt={p.name}
                 widths={[160, 240]}
                 sizes="80px"
                 format="webp"
                 loading="lazy"
               />
-            ) : (
-              <span class="person-photo empty" aria-hidden="true">
-                {p.initials}
-              </span>
             )}
             <div>
               <h3>{p.site ? <a href={p.site}>{p.name}</a> : p.name}</h3>
-              <p class="person-role">{p.role}</p>
-              <p>{p.bio}</p>
+              <p class="person-role">{p.title}</p>
             </div>
           </li>
         ))}

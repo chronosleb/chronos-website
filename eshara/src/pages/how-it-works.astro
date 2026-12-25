@@ -1,0 +1,72 @@
+---
+import Head from "../components/Head.astro";
+import Parts from "../components/Parts.astro";
+import Reading from "../components/Reading.astro";
+import Site from "../layouts/Site.astro";
+import { PAGES } from "../data/pages.js";
+import { CAPSTONE_FACTS, LANGUAGE, LAU } from "../../../src/data/eshara.js";
+---
+
+<Site page={PAGES.how}>
+  <Head letter={0}>
+    <h1>How the glove reads a sign.</h1>
+    <p>
+      E-Shara reads the hand with three kinds of sensor, matches the readings to
+      a sign in {LANGUAGE}, and shows the word on the wrist.
+    </p>
+  </Head>
+
+  <section class="mist" aria-labelledby="parts-h">
+    <div class="wrap">
+      <h2 id="parts-h">What is inside</h2>
+      <Parts />
+    </div>
+  </section>
+
+  <section class="paper" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="split lead-in">
+        <h2 id="steps-h">From a sign to a word</h2>
+        <p>
+          Press the fingers and follow the lines. This page only counts how many
+          are up. The glove matches whole signs, with touch and movement too.
+        </p>
+      </div>
+      <Reading />
+    </div>
+  </section>
+
+  <section class="paper ruled" aria-labelledby="capstone-h">
+    <div class="wrap split">
+      <h2 id="capstone-h">What the first version showed</h2>
+      <div>
+        <p>
+          The {LAU.year} capstone is the glove E-Shara grew from. As{" "}
+          <a href={LAU.url}>LAU’s record of it</a> says:
+        </p>
+        <ul class="plain">
+          {CAPSTONE_FACTS.map((fact) => (
+            <li>{fact}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="paper ruled" aria-labelledby="limits-h">
+    <div class="wrap split">
+      <h2 id="limits-h">What a glove can’t read</h2>
+      <div>
+        <p>
+          A sign language is more than hands. The face, the body and the space
+          around the signer carry meaning too, and a glove doesn’t see them. So
+          E-Shara doesn’t replace an interpreter, and the people who sign every
+          day have to help shape what it does.
+        </p>
+        <a class="quiet" href={PAGES.gloves.path}>
+          About sign language gloves
+        </a>
+      </div>
+    </div>
+  </section>
+</Site>

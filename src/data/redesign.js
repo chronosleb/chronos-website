@@ -74,13 +74,12 @@ export const PROGRAM_STAGES = ["School", "University", "Startup", "Industry"];
  * texts (programs.js) says in a few words what it gives: its goal, or the
  * first sentence of its detail.
  * @type {Record<string, { exhibit: string, topic: string, stage: number,
- *   about: "goal" | "detail", team?: string, also?: string[] }>}
+ *   about: "goal" | "detail", also?: string[] }>}
  */
 const PROGRAM_EXTRA = {
   "pre-university": {
     exhibit: "rover",
     topic: "Academic programs",
-    team: "No more than three",
     stage: 0,
     about: "goal",
   },
@@ -115,15 +114,24 @@ const capitalize = (/** @type {string} */ text) =>
  * @type {Record<string, string>}
  */
 export const EXHIBIT_LABELS = {
-  rover: "Chronos educational rover",
+  rover:
+    "Rendering of the rover students build in the Pre-University Program: a 3D-printed black chassis on four geared motors and red-rimmed off-road wheels, an ultrasonic sensor on a servo at the front, a motor driver, and a battery box carrying the ESP32 controller.",
   network:
     "A map of engineering and computing fields: computer science, cybersecurity, networks, software engineering, AI and data, electronics, mechanical design, architecture, robotics, and product development.",
   glove:
-    "Rendering of the Sign Language glove, which translates Lebanese Sign Language: five articulated fingers with flex sensors, routed wiring, and electronics at the wrist.",
+    "Rendering of E-Shara, the glove that translates Lebanese Sign Language: a black knit glove with a flex sensor along each finger, a motion sensor on the back of the hand, and a wrist unit whose display shows the translation.",
   workspace:
     "Digital engineering concept: a physical display showing independent business software development beside a working twin-rail lead-screw positioning assembly.",
-  circuit:
-    "A controller board on brass standoffs: a processor under a finned heatsink, capacitors, connectors and status lights.",
+  software:
+    "Rendering of a laptop and a phone: code on the laptop's screen turns into the orders board it makes, while the phone counts the pieces of one order as they're finished.",
+  mechanism:
+    "Rendering of a planetary gearbox coming together on its motor: a red carrier holds three brass planet gears inside a steel ring gear, between machined housings.",
+  robot:
+    "Rendering of a small robot arm placing a processor on a red Chronos controller board, whose lights then come on.",
+  print:
+    "Rendering of a 3D printer building a red herringbone gear layer by layer, its infill showing.",
+  lab: "A cutaway scale model of what the lab has: three 3D printers, seven soldering stations with their lamps, a table with a rover on it, a desk for design and programming, and a wall of tools.",
+  line: "Rendering of a small bottling line: a capping station presses the lids on bottles of olive oil as they pass.",
 };
 
 /** The programs, as the homepage's cards and posters show them. */
@@ -150,7 +158,7 @@ export const PROGRAMS = programs.map((p) => {
     facts: [
       ["Duration", p.duration],
       ["Schedule", p.schedule],
-      ...(extra.team ? [["Team", extra.team]] : []),
+      ...(p.team ? [["Team", p.team]] : []),
     ],
   };
 });
@@ -159,7 +167,7 @@ export const PROGRAMS = programs.map((p) => {
  * From idea to company (the homepage's 08 Products): the five steps by which
  * a Chronos-initiated project moves toward a company (enterpriseProcess in
  * programs.js), a word for each, and a few words on it, from the enterprise
- * stream's own list (productStreams). The Sign Language glove is at step 03
+ * stream's own list (productStreams). E-Shara, the glove, is at step 03
  * (Product Development says the same), so the path is filled up to it.
  */
 export const PATH = [
@@ -186,8 +194,8 @@ export const PATH = [
 export const PATH_AT = 2;
 
 /**
- * 06 The lab, as a reel: each service (services.js), the render that stands
- * for it ("print" is the Chronos gear being printed, drawn in CSS), the
+ * 06 The lab, as a reel: each service (services.js), the exhibit film that
+ * shows it being done (chronos-journey-blender/film/shots/exhibit_*.py), the
  * equipment it uses (equipment.js, by name) and its rail label. A count at
  * the start of an item ("7 soldering stations") becomes the panel's big
  * number.
@@ -195,17 +203,17 @@ export const PATH_AT = 2;
  */
 const SERVICE_EXTRA = {
   "Software development": {
-    exhibit: "workspace",
+    exhibit: "software",
     short: "Software",
     kit: ["Design & programming"],
   },
   "Mechanical design": {
-    exhibit: "rover",
+    exhibit: "mechanism",
     short: "Mechanical",
     kit: ["Hand tools & mechanical assembly"],
   },
   "Electronics & robotics": {
-    exhibit: "circuit",
+    exhibit: "robot",
     short: "Electronics",
     kit: [
       "7 soldering stations",
@@ -218,7 +226,7 @@ const SERVICE_EXTRA = {
     short: "3D printing",
     kit: ["3 Bambu Lab A1 Combo 3D printers"],
   },
-  "Custom engineering": { exhibit: "network", short: "Custom", kit: [] },
+  "Custom engineering": { exhibit: "line", short: "Custom", kit: [] },
   "Product development support": {
     exhibit: "glove",
     short: "Products",
@@ -258,7 +266,22 @@ export const LAB = services.map(([name, note], i) => {
  * @type {Record<string, { github?: string, linkedin?: string }>}
  */
 const PROFILES = {
+  "Razan Hmede": {
+    linkedin: "https://www.linkedin.com/in/razan-hmede-81ba202a7/",
+  },
   "Rami Kronbi": { github: "https://github.com/Kronbii" },
+  "Mohammad El Hajj Hassan": {
+    linkedin: "https://www.linkedin.com/in/mohamed-haj-hasan-908450189/",
+  },
+  "Hawraa AlHellani": {
+    linkedin: "https://www.linkedin.com/in/hawraa-hellani/",
+  },
+  "Raghad Hmede": {
+    linkedin: "https://www.linkedin.com/in/raghad-hmede-854246271/",
+  },
+  "Najib Kheireddine": {
+    linkedin: "https://www.linkedin.com/in/najib-kheireddine-05a369115/",
+  },
 };
 
 /** "Mohammad El Hajj Hassan" → "mohammad-el-hajj-hassan", a portrait's file name. */
@@ -345,9 +368,9 @@ export function slugOf(name) {
 }
 
 /**
- * The team, as the People section shows it: name, a title of two or three
- * words from their bio, the initials its placeholder print uses until their portrait arrives,
- * and their links (own site, LinkedIn, GitHub) where there are any. A link
+ * The team, as the People section shows it: name, their title (people.js),
+ * and their links (own site, LinkedIn, GitHub) where
+ * there are any. A link
  * is [label, href], or [label, href, its name] when its name isn't "<person>
  * on <label>": everyone without a GitHub of their own links to Chronos's.
  */
@@ -361,27 +384,11 @@ const onSite = (site) => (/** @type {string} */ url) => {
   return host === site || host.endsWith(`.${site}`);
 };
 
-/**
- * A person's title, from the start of their bio (Rami, 2026-12-14: one title
- * each, two or three words): its first words, up to what they're working in
- * or specializing in. "Mechanical engineer specializing in mechanical
- * design." → "Mechanical engineer".
- * @param {string} bio
- */
-function titleOf(bio) {
-  const words = bio.split(/[.,]/)[0].trim().split(/\s+/);
-  const end = words.findIndex((w, i) => i > 0 && /ing$/.test(w));
-  return words
-    .slice(0, end > 0 ? end : words.length)
-    .slice(0, 3)
-    .join(" ");
-}
-
 /** Chronos's own GitHub (identity.js), for the people without one given. */
 const ORG_GITHUB =
   CHRONOS_PROFILES.find(([site]) => site === "GitHub")?.[1] ?? "";
 
-export const TEAM = people.map(([name, role, bio]) => {
+export const TEAM = people.map(([name, title]) => {
   const site = personalSites[name];
   const given = PROFILES[name] ?? {};
   const linkedin =
@@ -395,14 +402,7 @@ export const TEAM = people.map(([name, role, bio]) => {
   return {
     name,
     slug: slugOf(name),
-    title: titleOf(bio),
-    software: /software/i.test(role),
-    initials: name
-      .split(" ")
-      .filter((w) => /^[A-Z]/.test(w))
-      .map((w) => w[0])
-      .slice(0, 2)
-      .join(""),
+    title,
     links: [
       ...(site ? [["Website", site.url]] : []),
       ...(linkedin ? [["LinkedIn", linkedin]] : []),
@@ -411,13 +411,21 @@ export const TEAM = people.map(([name, role, bio]) => {
   };
 });
 
+const COUNTS =
+  "Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve".split(
+    " ",
+  );
+
+/** "Eight engineers and software developers": the team's size, in words. */
+export const TEAM_LINE = `${COUNTS[TEAM.length] ?? TEAM.length} engineers and software developers`;
+
 /** The red ticker under the film. */
 export const TICKER = [
   "Pre-University Program for grades 11–12",
   "Applied Skills Training for students and graduates",
   "Bring your university project",
   "Engineering services for businesses",
-  "In the lab now: Sign Language Project",
+  "In the lab now: E-Shara, the sign language glove",
   "Made in Lebanon",
 ];
 

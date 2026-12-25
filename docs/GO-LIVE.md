@@ -47,7 +47,7 @@ origin/main` rebases every branch at once. Formatting (phase 1) conflicts
    From phase 11 on, it runs only on pull requests that are ready for
    review, and the same checks run on each laptop before every push.
 5. Repo settings that go with phase 0 (not in any branch): the org labels
-   (`scripts/sync-labels.sh chronos-website` in `chronos-space/.github`),
+   (`scripts/sync-labels.sh chronos-website` in `chronosleb/.github`),
    `MAIN_GUARD_MODE=report` for the first week, `MAIN_GUARD_APPROVERS`, and
    "Automatically delete head branches".
 

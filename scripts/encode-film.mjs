@@ -18,14 +18,16 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
-// The chapters, in order, and the frame each one's still comes from: the
-// frame the visitor rests on when that chapter's text is centred.
+// The chapters, in order, and where in the shot each one's still comes from:
+// the frame that tells it best on its own. Then its frames' quality: the
+// shots over the whole town are full of small windows, which cost a lot and
+// look the same a step lower.
 const SHOTS = [
-  ["departure", 0],
-  ["consumption", 0.5],
-  ["commitment", 0.5],
-  ["production", 0.5],
-  ["society", 1],
+  ["departure", 0.24, 60],
+  ["consumption", 0.5, 60],
+  ["commitment", 0.5, 48],
+  ["production", 0.5, 56],
+  ["society", 1, 48],
 ];
 const ASPECTS = ["wide", "tall"];
 const preview = process.argv.includes("--preview");
@@ -42,7 +44,7 @@ let written = 0;
 for (const aspect of ASPECTS) {
   fs.mkdirSync(path.join(out, aspect), { recursive: true });
   fs.mkdirSync(path.join(out, "stills"), { recursive: true });
-  for (const [index, [shot, rest]] of SHOTS.entries()) {
+  for (const [index, [shot, rest, quality]] of SHOTS.entries()) {
     const folder = path.join(
       masters,
       shot,
@@ -84,7 +86,7 @@ for (const aspect of ASPECTS) {
         // 4:2:0 at this quality is a third of the bytes of WebP for the same
         // look; the film's soft, dark frames compress very well.
         await sharp(source)
-          .avif({ quality: 60, effort: 6, chromaSubsampling: "4:2:0" })
+          .avif({ quality, effort: 6, chromaSubsampling: "4:2:0" })
           .toFile(target);
         written++;
       }
@@ -104,20 +106,44 @@ console.log(
   `${written} frames encoded; the film is ${(bytes / 1e6).toFixed(1)} MB in all.`,
 );
 
-// The exhibits (shots/exhibit_*.py), on Programs, Projects, Sign Language and
-// The space: one subject each, on a
-// transparent ground. Written to src/assets/exhibits/:
+// The exhibits (shots/exhibit_*.py), on Programs, Projects, E-Shara, The space
+// and Services: one subject each, on a transparent ground. Written to
+// src/assets/exhibits/:
 // - <kind>/<frame>.avif: the film, with its transparency;
 // - stills/<kind>.webp: the frame the film rests on, for the page itself;
 // - network.json: where the network's nodes are in every frame.
-const EXHIBITS = ["rover", "network", "glove", "workspace", "circuit"];
+const EXHIBITS = [
+  "network",
+  "glove",
+  "workspace",
+  // Bright ones, whose shadows are eased (SOFT): the rover, the lab, and the
+  // services.
+  "rover",
+  "lab",
+  "software",
+  "mechanism",
+  "robot",
+  "print",
+  "line",
+];
+const SOFT = new Set([
+  "rover",
+  "lab",
+  "software",
+  "mechanism",
+  "robot",
+  "print",
+  "line",
+]);
 
 /**
  * An exhibit frame made ready to sit on the page: the shadow on the floor
  * fades out towards the picture's edges, and the last trace of render noise
  * in the empty parts goes, so no faint rectangle shows around the subject.
+ * `soft` also halves the shadow (the dark, see-through part), which is right
+ * under a studio's lights but heavy on a white page.
  */
-async function onPage(file) {
+async function onPage(file, soft = false) {
   const { data, info } = await sharp(file)
     .ensureAlpha()
     .raw()
@@ -132,7 +158,10 @@ async function onPage(file) {
       const alpha = data[i];
       if (alpha >= 250) continue; // the subject itself is left alone
       const fx = Math.min(1, Math.min(x, width - 1 - x) / (width * edge));
-      data[i] = Math.max(0, ((alpha - floor) * 255) / (255 - floor)) * fx * fy;
+      const light = Math.max(data[i - 3], data[i - 2], data[i - 1]);
+      const ease = soft ? 0.5 + 0.5 * Math.min(1, light / 40) : 1;
+      data[i] =
+        Math.max(0, ((alpha - floor) * 255) / (255 - floor)) * fx * fy * ease;
     }
   }
   return sharp(data, { raw: { width, height, channels: 4 } });
@@ -183,7 +212,7 @@ for (const kind of EXHIBITS) {
         const to = path.join(target, file.replace(".png", ".avif"));
         if (!fresh(to, from))
           await (
-            await onPage(from)
+            await onPage(from, SOFT.has(kind))
           )
             .avif({ quality: 62, effort: 6, chromaSubsampling: "4:2:0" })
             .toFile(to);
@@ -194,7 +223,7 @@ for (const kind of EXHIBITS) {
   const still = path.join(exhibits, "stills", `${kind}.webp`);
   if (!fresh(still, rest))
     await (
-      await onPage(rest)
+      await onPage(rest, SOFT.has(kind))
     )
       .webp({ quality: 82, alphaQuality: 90, effort: 6 })
       .toFile(still);

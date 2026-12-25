@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  COMMENT,
   END,
   START,
+  lineOf,
   linkIn,
   noticeLine,
   withNotice,
@@ -57,4 +59,19 @@ test("the notice goes at the top of a description, and replaces itself after", (
     withNotice(moved, "new"),
     `Intro.\n\n${START}\nnew\n${END}\n\nRest.`,
   );
+});
+
+test("the bot comment's line is read back for the description, and only from that comment", () => {
+  const line = `**Preview:** ${url} (commit 5c054b3). Check it on a phone too before approving.`;
+  assert.equal(lineOf(`${COMMENT}\n${line}`), line);
+  assert.equal(lineOf(`${COMMENT}\n${line}\n`), line);
+  assert.equal(lineOf("Some review."), null);
+  assert.equal(lineOf(`${COMMENT}\n`), null);
+  assert.equal(lineOf(undefined), null);
+  // A description an editor put an older line back in gets the latest again.
+  const stale = withNotice(
+    "Text.",
+    "**Preview:** building the first preview, of commit a218c56…",
+  );
+  assert.equal(withNotice(stale, line), withNotice("Text.", line));
 });

@@ -68,7 +68,7 @@ reviews:
       instructions: >-
         Actions must be pinned to full commit SHAs (org policy). Don't edit the
         org guard workflows (main-guard, pr-approval, secret-scan, dco,
-        scorecard); they're managed by chronos-space/.github.
+        scorecard); they're managed by chronosleb/.github.
 
 knowledge_base:
   code_guidelines:

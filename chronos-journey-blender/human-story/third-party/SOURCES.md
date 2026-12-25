@@ -9,6 +9,6 @@
 - Official asset license source: https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md
 - Official license explanation: https://www.makehumancommunity.org/about/license.html
 
-Only head faces from the base body's topology are selected, transformed to the authored character's scale, and adapted into the face/head and scalp shell. No MakeHuman application code, rig, texture, or animation is incorporated. The source application's code license is separate from the CC0 asset license.
+Only head faces from the base body's topology are selected, transformed to the authored character's scale, and adapted into the face/head and scalp shell. Separately, `glove-blender/build_ishara.py` takes the right hand (and the end of the forearm) and the joint markers of the same file as the shape and rig of the Ishara glove. No MakeHuman application code, rig, texture, or animation is incorporated. The source application's code license is separate from the CC0 asset license.
 
 All clothing, body surfaces, hand geometry, prop geometry, skeletons, animation clips, airport, aircraft, and work props were authored for Chronos. The existing coastal world and production cell were authored in the neighboring Blender workflows. Three.js and its bundled loader retain their existing vendor license.

@@ -10,17 +10,34 @@ const files = import.meta.glob("../assets/exhibits/*/*.avif", {
   import: "default",
 });
 
-/** The frames of one exhibit ("rover", "network", "glove", "workspace" or "circuit"). */
-const frames = (kind) =>
-  Object.keys(files)
+const maps = import.meta.glob("../assets/motion/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+/**
+ * One exhibit's frames, by its name ("rover", "mechanism", "print", …), and
+ * the map of the motion between them (scripts/make-motion.mjs).
+ */
+const film = (kind) => ({
+  frames: Object.keys(files)
     .filter((path) => path.includes(`/exhibits/${kind}/`))
     .sort()
-    .map((path) => files[path]);
+    .map((path) => files[path]),
+  motion: maps[`../assets/motion/${kind}.webp`],
+});
 
 export const films = {
-  rover: { frames: frames("rover") },
-  network: { frames: frames("network"), labels: network },
-  glove: { frames: frames("glove") },
-  workspace: { frames: frames("workspace") },
-  circuit: { frames: frames("circuit") },
+  rover: film("rover"),
+  network: { ...film("network"), labels: network },
+  glove: film("glove"),
+  workspace: film("workspace"),
+  lab: film("lab"),
+  // The services, each being done.
+  software: film("software"),
+  mechanism: film("mechanism"),
+  robot: film("robot"),
+  print: film("print"),
+  line: film("line"),
 };

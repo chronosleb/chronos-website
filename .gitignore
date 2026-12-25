@@ -27,8 +27,11 @@ Desktop.ini
 
 # Build output
 /dist/
+dist-eshara/
 /.wrangler/
 /.astro/
 
 # Claude Code worktrees (agents working in parallel)
 /.claude/worktrees/
+/glove-blender/ishara_glove.blend
+/glove-blender/previews/

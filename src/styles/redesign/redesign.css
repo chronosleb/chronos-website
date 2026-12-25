@@ -506,6 +506,21 @@ section:focus {
   text-align: center;
 }
 
+/* The film is bright and busy in the middle: a soft shade under the words
+   keeps them easy to read, without darkening the whole picture. */
+.hero-copy::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -12% -18%;
+  background: radial-gradient(
+    closest-side,
+    rgb(11 22 29 / 42%) 40%,
+    transparent
+  );
+  pointer-events: none;
+}
+
 .boxed {
   display: inline-block;
   margin: 0;
@@ -1095,6 +1110,15 @@ section:focus {
   inset: 8%;
 }
 
+/* The services and the lab are framed close: each picture already has its
+   own air. */
+.reel-panel .reel-obj,
+.svc-grid .reel-obj,
+.svc-stage .reel-obj,
+.exhibit .reel-obj:has([data-spin="lab"]) {
+  inset: 3% 0;
+}
+
 .reel-obj img,
 .reel-obj canvas {
   position: absolute;
@@ -1148,103 +1172,6 @@ section:focus {
   font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
-}
-
-/* 3D printing: the Chronos gear, printed layer by layer. */
-.reel-print {
-  position: absolute;
-  inset: 16% 0 6%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.reel-print-box {
-  position: relative;
-  width: min(44%, 260px);
-  aspect-ratio: 200 / 206;
-}
-
-.reel-print-part {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    to top,
-    var(--red) 0 4px,
-    var(--red-2) 4px 5px
-  );
-  mask: url("../../assets/brand/chronos-mark-red.svg") center / contain
-    no-repeat;
-  animation: reel-print 9s infinite;
-}
-
-.reel-print-head {
-  position: absolute;
-  right: -14%;
-  bottom: 0;
-  left: -14%;
-  height: 2px;
-  background: var(--ink-2);
-  animation: reel-head 9s infinite;
-}
-
-.reel-print-head::after {
-  content: "";
-  position: absolute;
-  top: -15px;
-  left: 10%;
-  width: 22px;
-  height: 16px;
-  border-radius: 3px 3px 8px 8px;
-  background: var(--ink);
-  box-shadow: 0 6px 0 -3px var(--accent);
-  animation: reel-nozzle 0.7s ease-in-out infinite alternate;
-}
-
-.reel-print-bed {
-  width: min(62%, 360px);
-  height: 8px;
-  margin-top: 4px;
-  border-radius: 4px;
-  background: var(--line-2);
-}
-
-@keyframes reel-print {
-  0% {
-    clip-path: inset(100% 0 0 0);
-    opacity: 1;
-    animation-timing-function: steps(30, end);
-  }
-
-  78%,
-  94% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-
-  100% {
-    clip-path: inset(0 0 0 0);
-    opacity: 0;
-  }
-}
-
-@keyframes reel-head {
-  0% {
-    bottom: 0;
-    animation-timing-function: steps(30, end);
-  }
-
-  78%,
-  100% {
-    bottom: 100%;
-  }
-}
-
-@keyframes reel-nozzle {
-  to {
-    left: calc(90% - 22px);
-  }
 }
 
 /* The last panel: the way in. */
@@ -1376,18 +1303,6 @@ section:focus {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .reel-print-part,
-  .reel-print-head,
-  .reel-print-head::after {
-    animation: none;
-  }
-
-  .reel-print-head {
-    display: none;
-  }
-}
-
 /* An exhibit film (src/components/lab/Film.astro): its still, then a canvas */
 .lab-film {
   position: relative;
@@ -1404,7 +1319,7 @@ section:focus {
 }
 
 .lab-film-glove[data-glove-ready="true"] .lab-film-still,
-.lab-film-circuit[data-circuit-ready="true"] .lab-film-still {
+.lab-film-lab[data-lab-ready="true"] .lab-film-still {
   visibility: hidden;
 }
 
@@ -2177,8 +2092,8 @@ section:focus {
   margin-top: 10px;
 }
 
-/* The print: a white border, a soft shadow, the portrait in black and white
-   until it's pointed at. */
+/* The print: a white border, a soft shadow, the portrait in colour (the
+   team's portraits share one crop and the brand's blue behind them). */
 .print .photo {
   display: block;
   width: 100%;
@@ -2189,42 +2104,6 @@ section:focus {
   object-fit: cover;
   background: var(--card);
   box-shadow: 0 30px 40px -30px rgb(0 0 0 / 50%);
-  filter: grayscale(1) contrast(1.05);
-  transition: filter 0.45s;
-}
-
-.print:hover .photo,
-.print:focus-within .photo {
-  filter: none;
-}
-
-.print .empty {
-  position: relative;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background:
-    radial-gradient(120% 90% at 30% 20%, #34505f, transparent 60%),
-    linear-gradient(160deg, #243b49, #0b161d);
-  color: rgb(227 236 239 / 22%);
-  font-family: var(--display);
-  font-size: clamp(2.2rem, 4vw, 3.4rem);
-  font-weight: 800;
-  filter: none;
-}
-
-.print .empty i {
-  font-style: normal;
-}
-
-.print .empty small {
-  position: absolute;
-  bottom: 10px;
-  left: 12px;
-  color: rgb(227 236 239 / 70%);
-  font-family: var(--text);
-  font-size: 11px;
-  font-weight: 700;
 }
 
 .print .who {
@@ -2255,7 +2134,47 @@ section:focus {
   text-underline-offset: 4px;
 }
 
-/* 10 Beirut: the clock (Clock.astro, clock.js) */
+/* The rest of the team, by name until their portrait arrives: under the
+   prints, in the same columns, each name over a quiet rule. */
+.names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 28px 24px;
+  margin: 48px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.names .print {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+/* Above phone size: four prints to a row (three on narrow tablets), and a
+   shorter last row centred under them, as is the rest of the team by name
+   (Rami, 2026-12-17). Phones keep their row to swipe. */
+@media (min-width: 761px) {
+  .prints,
+  .names {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .prints > .print,
+  .names > .print {
+    flex: 0 0 calc((100% - 3 * 24px) / 4);
+  }
+}
+
+@media (min-width: 761px) and (max-width: 900px) {
+  .prints > .print,
+  .names > .print {
+    flex-basis: calc((100% - 2 * 24px) / 3);
+  }
+}
+
+/* 10 So far: the clock (Clock.astro, clock.js) */
 .clock-in {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2264,24 +2183,37 @@ section:focus {
 }
 
 .clock-now {
+  container-type: inline-size;
   margin: 36px 0 0;
 }
 
-.clock-now span {
+.clock-now > span,
+.clock-time small {
   display: block;
   color: var(--muted);
   font-size: 15px;
   font-weight: 700;
 }
 
+/* Sized by its own column, with room for the days to reach four digits. */
 .clock-time {
+  display: flex;
+  gap: clamp(18px, 6cqi, 40px);
+  margin-top: 14px;
+}
+
+.clock-time b {
   display: block;
   font-family: var(--display);
-  font-size: clamp(4.5rem, 11vw, 9.5rem);
+  font-size: clamp(2.75rem, 18cqi, 7rem);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 0.92;
   letter-spacing: -0.04em;
+}
+
+.clock-time small {
+  margin-top: 8px;
 }
 
 .dial {
@@ -2563,6 +2495,16 @@ section:focus {
   display: grid;
   grid-template-columns: 1.6fr 0.6fr;
   gap: 24px 32px;
+}
+
+/* What the team's Google sign-in is for, under Reach us and Follow. */
+.curtain .footer-team {
+  grid-column: 1 / -1;
+}
+
+.curtain .footer-team p {
+  max-width: 48ch;
+  margin: 0;
 }
 
 .curtain h2 {
@@ -3097,6 +3039,81 @@ section:focus {
   font-size: 15px;
 }
 
+/* A name with a hyphen, on one line (Unbroken.astro). */
+.unbroken {
+  white-space: nowrap;
+}
+
+/* E-Shara's page (projects/e-shara.astro): the glove's parts under the
+   words, its story with the years as the steps' numbers, and who should
+   write to the team, each card one link. */
+.eshara-parts {
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+.eshara-story .more {
+  display: inline-block;
+  margin-top: 14px;
+}
+
+.eshara-stands {
+  margin: clamp(40px, 5vw, 64px) 0 0;
+  text-wrap: balance;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.eshara-stands + .page-steps {
+  margin-top: 20px;
+}
+
+.eshara-more {
+  margin-top: 28px;
+}
+
+.reasons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.reasons a {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+.reasons a:hover {
+  border-color: var(--accent);
+}
+
+.reasons h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.reasons p {
+  margin: 0 0 20px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+.reason-go {
+  margin-top: auto;
+  color: var(--accent);
+  font-weight: 700;
+}
+
 /* The six services as tiles (ServiceTiles.astro, tiles.js). A pressed tile
    opens its service's details under its row, in the section every service
    shares; a notch points from the tile to it. Three across, two on a
@@ -3150,15 +3167,6 @@ section:focus {
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 19px 19px 0 0;
-}
-
-.svc-tile-vis .reel-print {
-  inset: 22% 0 6%;
-}
-
-.svc-tile-vis .reel-print-box,
-.svc-panel-vis .reel-print-box {
-  width: min(34%, 190px);
 }
 
 .svc-tile-text {
@@ -3339,10 +3347,6 @@ section:focus {
   cursor: ew-resize;
 }
 
-.svc-panel-vis .reel-print {
-  inset: 30% 0 8%;
-}
-
 .svc-panel-body h3 {
   margin: 4px 0 12px;
   font-family: var(--display);
@@ -3447,14 +3451,6 @@ section:focus {
     border-right: 1px solid var(--line);
     border-bottom: 0;
     border-radius: 19px 0 0 19px;
-  }
-
-  .svc-tile-vis .reel-print {
-    inset: 18% 0 10%;
-  }
-
-  .svc-tile-vis .reel-print-box {
-    width: 52%;
   }
 
   .svc-tile-text {
@@ -3938,7 +3934,8 @@ ol.page-toc {
   list-style: none;
 }
 
-/* The team on Our story: a card each, with the whole bio. */
+/* The team on Our story: a card each, the name and title beside the
+   portrait. */
 .team {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3952,30 +3949,23 @@ ol.page-toc {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: center;
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--card);
 }
 
+/* The portrait's 4:5, in colour. */
 .person-photo {
   width: 64px;
-  height: 64px;
-  border-radius: 50%;
+  height: 80px;
+  border-radius: 12px;
   object-fit: cover;
-  filter: grayscale(1);
 }
 
-.person-photo.empty {
-  display: grid;
-  place-items: center;
-  background: var(--tint);
-  color: var(--accent);
-  font-family: var(--display);
-  font-size: 1.2rem;
-  font-weight: 800;
-  filter: none;
+.person.named {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .person h3 {
@@ -3993,17 +3983,10 @@ ol.page-toc {
 }
 
 .person-role {
-  margin: 2px 0 8px;
+  margin: 4px 0 0;
   color: var(--accent);
   font-size: 13px;
   font-weight: 800;
-}
-
-.person p:last-child {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 14.5px;
-  line-height: 1.5;
 }
 
 /* The space's equipment: what it's for, and its count where it has one. */
@@ -4288,7 +4271,6 @@ ol.page-toc {
   .slate i,
   .tick,
   .dial-mark,
-  .print .photo,
   .stage-path::after,
   .stage-path i,
   .pd-path li::after,
@@ -4800,6 +4782,11 @@ ol.page-toc {
     font-size: 1.15rem;
   }
 
+  .eshara-story .more {
+    grid-column: 2;
+    justify-self: start;
+  }
+
   /* iOS zooms into a field whose text is under 16 px. */
   .cform input,
   .cform select,
@@ -4834,6 +4821,12 @@ ol.page-toc {
   .print {
     flex: 0 0 44%;
     scroll-snap-align: start;
+  }
+
+  .names {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 14px;
+    margin-top: 28px;
   }
 
   /* The space's equipment: compact cards, the count beside the name. */
@@ -4959,6 +4952,10 @@ ol.page-toc {
     justify-items: start;
     padding: 0;
     text-align: left;
+  }
+
+  .film.is-live .hero-copy::before {
+    display: none;
   }
 
   .film.is-live .boxed {
@@ -5341,7 +5338,7 @@ ol.page-toc {
   }
 
   /* Shorter: no ticker after the film, and Services names its work once
-     (its tiles), not twice. The Beirut clock keeps its dial (Rami,
+     (its tiles), not twice. The clock keeps its dial (Rami,
      2026-12-14). */
   .ticker,
   h3:has(+ .svc-offers),
@@ -5724,14 +5721,6 @@ ol.page-toc {
     border-radius: 19px 19px 0 0;
   }
 
-  .svc-tile-vis .reel-print {
-    inset: 20% 0 8%;
-  }
-
-  .svc-tile-vis .reel-print-box {
-    width: 42%;
-  }
-
   .svc-tile-text {
     padding: 10px 12px 13px;
   }
@@ -5807,5 +5796,553 @@ ol.page-toc {
     color: var(--muted);
     font-size: 15px;
     line-height: 1.45;
+  }
+}
+
+/* The Work page (src/pages/work.astro): the company profile as a web page.
+   A dark cover with the glove out to the page's edge, then the projects as
+   the Services tiles (.svc-*), each with one or two pictures; its details
+   open under its row (src/scripts/redesign/work.js). Titles in one typeface,
+   no italics, no small labels (Rami, 2026-12-25). */
+.page-cover {
+  padding: 0;
+}
+
+.page-cover .page-head-in {
+  max-width: none;
+  padding: 0;
+}
+
+.page-cover .page-head-in.has-visual {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  gap: 0;
+}
+
+.page-cover .page-head-text {
+  padding: 40px clamp(28px, 4vw, 64px) 48px
+    max(var(--pad), calc((100vw - 1320px) / 2 + var(--pad)));
+}
+
+.page-cover .page-title {
+  max-width: 14ch;
+  font-size: clamp(2.3rem, 4.1vw, 4.2rem);
+  line-height: 1;
+}
+
+.page-cover .page-head-visual {
+  align-self: stretch;
+  aspect-ratio: auto;
+  min-height: clamp(460px, 44vw, 700px);
+  border: 0;
+  border-radius: 0;
+}
+
+/* The studio's grey is the picture's own, so its words keep the light
+   look's colours in both looks. */
+.work-cover {
+  position: absolute;
+  inset: 0;
+  background: #c9cbcd;
+  color: #0b161d;
+  text-decoration: none;
+}
+
+.work-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 60%;
+}
+
+.work-cover-words {
+  position: absolute;
+  bottom: clamp(20px, 2.6vw, 40px);
+  left: clamp(20px, 2.6vw, 40px);
+  max-width: 26ch;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.work-cover-words b {
+  display: block;
+  color: #9c3231;
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.work-cover:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.work-band {
+  padding: clamp(56px, 6.4vw, 92px) 0;
+}
+
+.work-band .display {
+  max-width: none;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+}
+
+.work-band .lead {
+  max-width: 58ch;
+}
+
+.work-whole {
+  white-space: nowrap;
+}
+
+/* What we bring: each area leads to the work that shows it. */
+.work-bring {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(28px, 6vw, 96px);
+  align-items: start;
+}
+
+.work-areas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(24px, 3.4vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-areas li {
+  border-top: 1px solid var(--line-2);
+}
+
+.work-areas a {
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 16px 34px 22px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.work-areas b {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.24rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.work-areas span {
+  display: block;
+  margin-top: 6px;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.work-areas svg {
+  position: absolute;
+  top: 19px;
+  right: 4px;
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    transform 0.3s var(--ease);
+}
+
+.work-areas a:hover b,
+.work-areas a:hover svg {
+  color: var(--accent);
+}
+
+.work-areas a:hover svg {
+  transform: translateX(3px);
+}
+
+/* The tiles: the highlights two by two with large pictures, the other groups
+   in one row. */
+#highlights .work-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (min-width: 1101px) {
+  .work-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  #members-software .work-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.work-vis {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 19px 19px 0 0;
+  background: var(--card);
+}
+
+#highlights .work-tile .work-vis {
+  aspect-ratio: 2 / 1;
+}
+
+.work-vis img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.work-vis .low {
+  object-position: 50% 92%;
+}
+
+.work-vis .high {
+  object-position: 50% 0;
+}
+
+.work-vis .right {
+  object-position: 60% 50%;
+}
+
+.work-vis.pair {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.work-vis.pair.uneven {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+/* A cut-out model on the studio's light ground, whole. */
+.work-vis.ground {
+  background: linear-gradient(#e3ecef, #c6d2d8);
+}
+
+.work-vis .whole {
+  padding: 7%;
+  object-fit: contain;
+}
+
+.work-tile .svc-tile-text {
+  gap: 5px;
+  padding: 16px 56px 18px 18px;
+}
+
+.work-tile .svc-tile-name {
+  font-size: clamp(1.08rem, 1.35vw, 1.24rem);
+  text-wrap: balance;
+}
+
+#highlights .work-tile .svc-tile-name {
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
+}
+
+.work-tile .svc-tile-note {
+  font-size: 14.5px;
+  text-wrap: pretty;
+}
+
+#highlights .work-tile .svc-tile-note {
+  font-size: 16px;
+}
+
+.work-tile .svc-tile-plus {
+  right: 14px;
+  bottom: 16px;
+  width: 28px;
+  height: 28px;
+}
+
+/* A project without a picture: one line across the grid. */
+.work-tile.bare {
+  grid-column: 1 / -1;
+}
+
+/* The details. */
+.work-panel-vis {
+  border-radius: 14px;
+}
+
+/* Two wide pictures: across the panel, the title and the words under them. */
+.work-panel-vis.across {
+  gap: 12px;
+  aspect-ratio: 3.2 / 1;
+}
+
+#e-shara .work-panel-vis {
+  aspect-ratio: 2 / 1;
+}
+
+.work-caption {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.svc-panel-in.bare,
+.svc-panel-in.across {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1101px) {
+  .svc-panel-in.across .svc-panel-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: clamp(24px, 4vw, 56px);
+  }
+}
+
+.work-panel .svc-panel-body h3 {
+  max-width: 24ch;
+  margin: 0 48px 14px 0;
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.work-panel .svc-panel-body p {
+  max-width: 62ch;
+  text-wrap: pretty;
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.work-panel .svc-panel-body .work-proof {
+  font-weight: 700;
+}
+
+.work-panel .svc-panel-body .work-part {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+.work-part b {
+  margin-right: 5px;
+  color: var(--ink);
+}
+
+.work-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.work-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Our members' record: three large numbers, then the short list. */
+.work-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.5;
+}
+
+.work-figures strong {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.work-record {
+  margin: 40px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line-2);
+  list-style: none;
+  line-height: 1.5;
+}
+
+.work-record li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.work-record span:first-child {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1100px) {
+  /* Two columns: the first of three takes the whole row. */
+  #members-software .work-tile:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .page-cover .page-head-in.has-visual,
+  .work-bring {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-cover .page-head-text {
+    padding: 32px var(--pad) 36px;
+  }
+
+  .page-cover .page-head-visual {
+    min-height: 0;
+  }
+
+  .work-cover {
+    position: static;
+    display: block;
+    background: none;
+    color: var(--ink);
+  }
+
+  .work-cover img {
+    height: auto;
+    aspect-ratio: 10 / 7;
+  }
+
+  .work-cover-words {
+    position: static;
+    display: block;
+    max-width: none;
+    padding: 14px var(--pad) 26px;
+  }
+
+  .work-cover-words b {
+    color: var(--accent);
+    font-size: 1.35rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .work-band {
+    padding: 44px 0;
+  }
+
+  /* The areas by name only: each leads to the work that shows it. */
+  .work-areas {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 1px solid var(--line-2);
+  }
+
+  .work-areas a {
+    padding: 13px 34px 13px 0;
+  }
+
+  .work-areas b {
+    font-size: 1.1rem;
+  }
+
+  .work-areas span {
+    display: none;
+  }
+
+  .work-areas svg {
+    top: 14px;
+  }
+
+  /* As the Services tiles on a phone: two columns, the picture on top, the
+     name under it; the line and the plus are in the details. One picture,
+     unless the two are a before and an after. */
+  #highlights .work-grid {
+    gap: 10px;
+  }
+
+  .work-tile .work-vis,
+  #highlights .work-tile .work-vis {
+    aspect-ratio: 16 / 10;
+  }
+
+  #members-software .work-tile:first-child .work-vis {
+    aspect-ratio: 16 / 9;
+  }
+
+  .work-tile .work-vis.pair:not(.compare) {
+    display: block;
+  }
+
+  .work-tile .work-vis.pair:not(.compare) img + img {
+    display: none;
+  }
+
+  .work-tile .work-vis.pair {
+    gap: 3px;
+  }
+
+  /* The part of a wide or a tall picture that says what it is. */
+  [data-tile="e-shara"] img {
+    object-position: 0 50%;
+  }
+
+  [data-tile="pid-light-tracker"] img {
+    object-position: 50% 88%;
+  }
+
+  .work-tile .svc-tile-text {
+    padding: 10px 12px 13px;
+  }
+
+  .work-tile .svc-tile-name,
+  #highlights .work-tile .svc-tile-name {
+    font-size: 1rem;
+  }
+
+  .work-panel .svc-panel-body p {
+    font-size: 16px;
+  }
+
+  .work-panel-vis.across {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    aspect-ratio: auto;
+  }
+
+  .work-panel-vis.across img {
+    aspect-ratio: 16 / 10;
+  }
+
+  .work-figures {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 28px;
+  }
+
+  .work-figures strong {
+    margin-bottom: 4px;
+    font-size: 2.6rem;
+  }
+
+  .work-record {
+    margin-top: 28px;
+  }
+
+  .work-record li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
   }
 }

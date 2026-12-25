@@ -10,7 +10,7 @@ how it looks. See [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
 ## Setup
 
 Once per laptop (Ubuntu, macOS, or Git Bash on Windows 11), after the org's
-[one-time setup](https://github.com/chronos-space/.github#for-everyone-one-time-setup):
+[one-time setup](https://github.com/chronosleb/.github#for-everyone-one-time-setup):
 
 ```sh
 nvm install                      # Node 24.23.0 from .nvmrc, with npm 11
@@ -81,7 +81,8 @@ apply at once. A hook of your own that is already there is left alone, and
 (as husky does): it switches off the org's guardrails.
 
 Running the checks in two checkouts at once? Give one of them other ports:
-`SITE_PORT`, `BASELINE_PORT` and `LHCI_PORT` (4173, 4174 and 4175 by default).
+`SITE_PORT`, `BASELINE_PORT`, `LHCI_PORT` and `ESHARA_PORT` (4173, 4174, 4175 and
+4176 by default).
 
 ## Commands
 
@@ -102,6 +103,25 @@ Running the checks in two checkouts at once? Give one of them other ports:
 | `npm run check:fast`   | `check:quick`, then the browser tests                                                       |
 | `npm run check`        | Everything except the visual test: `check:fast`, then Lighthouse                            |
 | `npm run check:ci`     | What CI runs on pull requests: the same as `npm run check`                                  |
+
+### E-Shara's site
+
+`eshara/` is a second Astro site, https://eshara.chronosleb.com, for E-Shara,
+the sign language glove. It has its own Worker, which also sends
+ishara.chronosleb.com and e-shara.chronosleb.com to it. Its facts are in
+`src/data/eshara.js`, which the project's page on this site reads too; its
+Arabic is in `eshara/src/data/arabic.js`.
+
+| Command                                                                      | What it does                                                                                  |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `npm run eshara:dev`                                                         | The site with live reload at http://localhost:4338/                                           |
+| `npm run eshara:build`                                                       | Build it into `dist-eshara/`                                                                  |
+| `npm run eshara:serve`                                                       | Serve the built site at http://127.0.0.1:4174/                                                |
+| `npm run eshara:card`                                                        | Make its link-preview card again                                                              |
+| `npm run eshara:build && npx wrangler deploy --config eshara/wrangler.jsonc` | Put it online (by hand: `deploy.yml` deploys only the Chronos site)                           |
+| `npm run eshara:indexnow -- --dry-run`                                       | The notice to Bing and the others that its pages changed; after a deploy, without `--dry-run` |
+
+`npm run check` builds and tests both sites.
 
 ### Visual tests (deprecated for now)
 
@@ -164,8 +184,9 @@ scripts/            test server, link check, budgets, model compression, test ru
                     and the git hooks (git-hooks/, installed by npm ci)
 rover-blender/      the editable Blender rover, its generator and the raw GLB export
 *-blender/          the other Blender projects: the journey (chronos-journey-blender/,
-                    whose film/ renders the homepage film and the Programs
-                    exhibits), the glove, and the earlier Core and workcell heroes
+                    whose film/ renders the homepage film and the exhibits of
+                    Services, Programs and The space), the glove, and the earlier
+                    Core and workcell heroes
 docs/               architecture, the refactor plan, going live, decisions (docs/adr/)
 ```
 
@@ -206,11 +227,13 @@ Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.m
 
 Each page gets its title and description from its own visible copy
 (`src/data/seo.js`), a canonical URL, Open Graph and Twitter tags with a
-1200×630 preview card per page (`public/og/<page>.jpg`, made from each page's
-own headline and description by `npm run og:cards` after a build; run it again
-when a page's title, headline or description changes), and structured data
-(JSON-LD) built only
-from facts the site shows. Its logo for search engines is the brand kit's
+1200×630 preview card per page (`public/og/<page>.jpg`, in the brand kit's
+link-preview layout with the page's own label and headline, made by
+`npm run og:cards` after a build; run it again when a page's title or headline
+changes). Each card's address carries a hash of the image
+(`src/data/og-cards.json`), so apps that keep a card by its address fetch a
+changed one. Structured data (JSON-LD) is built only from facts the site
+shows. Its logo for search engines is the brand kit's
 square gear (`public/icon-512.png`). Pages allow large image previews and full
 snippets (`max-image-preview:large`). Astro writes `sitemap-index.xml`, with
 each page's `lastmod`: the last commit that changed the page's own file or the
@@ -227,13 +250,15 @@ or block all); it allows all until the owners decide.
 - **Previews:** each pull request gets its own Cloudflare preview, linked at
   the top of its description and in a comment
   (`.github/workflows/preview.yml`, `scripts/preview-notice.mjs`). Each new
-  commit on its branch builds it again, a merge into that branch included
-  (the release PR's preview follows `development`): the link says
-  "updating" until the new version is up. Search engines are told to skip
-  previews. Open the preview, on a phone too, before approving. Pull
-  requests from forks, and those that only change docs (`*.md`, `docs/`,
-  `rover-blender/`), get no preview: check those out and run
-  `npm run build && npm run serve`.
+  commit on its branch builds it again, a merge into that branch included (the
+  release PR's preview follows `development`): the link says "updating" until
+  the new version is up. When someone else's edit to the description puts an
+  older line back (CodeRabbit's summary can),
+  `.github/workflows/preview-notice.yml` copies the comment's line back.
+  Search engines are told to skip previews. Open the preview, on a phone too,
+  before approving. Pull requests from forks and from Dependabot, and those
+  that only change docs (`*.md`, `docs/`, `rover-blender/`), get no preview:
+  check those out and run `npm run build && npm run serve`.
 - **Production:** `.github/workflows/deploy.yml` deploys `main` to
   https://chronosleb.com (Cloudflare) after every merge, once `main-guard`
   has checked that the push came from a pull request. How it was set up:
@@ -243,7 +268,7 @@ or block all); it allows all until the owners decide.
 
 Work goes into `development`. A **release** brings `development` into `main`,
 which deploys it. Each release gets a version tag and release notes on
-GitHub's [Releases](https://github.com/chronos-space/chronos-website/releases)
+GitHub's [Releases](https://github.com/chronosleb/chronos-website/releases)
 page, so anyone can see what's live and what changed.
 
 **Versions** follow `vMAJOR.MINOR.PATCH`:
@@ -300,7 +325,7 @@ cinematic 3D, still the old site), v2.0.0 (the new foundation) and v2.1.0
   major update. three.js and Playwright are upgraded by hand (`AGENTS.md`).
 - Fill in the pull request template. An admin of this repo approves.
 - AI agents follow [`AGENTS.md`](AGENTS.md).
-- The org's guide: https://github.com/chronos-space/.github/blob/main/CONTRIBUTING.md
+- The org's guide: https://github.com/chronosleb/.github/blob/main/CONTRIBUTING.md
 
 ## Content and its limits
 
@@ -325,6 +350,15 @@ referrers, countries, devices and loading speed to the Cloudflare dashboard
 visitors across sites, so it needs no consent banner. Ad blockers block it,
 so it undercounts. It isn't in the code: Cloudflare injects it, and
 `public/_headers` allows it. Local builds and previews don't load it.
+
+The privacy policy (https://chronosleb.com/privacy/,
+`src/pages/privacy.astro`) describes this, what the site keeps in the
+browser, the contact form, and the Google sign-in of the team's tools
+(chronosleb/office). Google requires it for that sign-in (the Branding page of
+Google Cloud project `chronos-tools`), and its brand verification asks the
+homepage to link the policy and say what the "Chronos" sign-in is for: the
+footer does both, on every page. When any of these changes, update the page
+and its date.
 
 ## Third-party code
 

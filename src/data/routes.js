@@ -28,14 +28,21 @@ export const ROUTES = [
   // Product Development's university stream, by the name students search.
   page("final-year-projects", "/final-year-projects/", { nav: "programs" }),
   page("projects", "/projects/"),
-  page("sign-language", "/projects/sign-language/", {
-    hash: "projects/sign-language",
+  page("e-shara", "/projects/e-shara/", {
+    hash: "projects/e-shara",
     nav: "projects",
   }),
+  // Our work, made for Rami's INJAZ application (2026-12-16) with the projects
+  // he kept (2026-12-17). Out of search until he says it can be indexed.
+  page("work", "/work/", { nav: "projects", noindex: true }),
   page("space", "/space/"),
   page("services", "/services/"),
   page("about", "/about/"),
   page("contact", "/contact/"),
+  // What the site and the team's tools collect (2026-12-19). Google asks for
+  // it, on chronosleb.com, before the team's "Continue with Google" sign-in
+  // can leave testing. It belongs to no navigation item; the footer links it.
+  page("privacy", "/privacy/", { nav: "" }),
   // What isn't ready yet. It belongs to no navigation item, and it stays out
   // of search (noindex, not in the sitemap): a list of what Chronos doesn't
   // have yet isn't what search engines and AI assistants should lead with.
@@ -47,10 +54,12 @@ export const ROUTES = [
  * programs were renumbered from five to four (docs/content/
  * program-route-migration.md): the old 05 is now 04, and the old 04's
  * program is part of 03. `#programs/04` itself opens the new 04, which says
- * where the old one went.
+ * where the old one went. The Sign Language Project became E-Shara
+ * (2026-12-24); its old address redirects too (public/_redirects).
  */
 export const OLD_HASHES = {
   "programs/05": "program-04",
+  "projects/sign-language": "e-shara",
   "programs/product-development": "program-03",
   "programs/product-development-and-enterprise-support": "program-03",
 };

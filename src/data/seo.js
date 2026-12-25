@@ -3,8 +3,9 @@
 // Everything here comes from copy that is visible on the page, or from
 // the modules in src/data/. Structured data must match what people can read:
 // the address, email and phone (shown on Contact and in the footer), the
-// founding date (Our story), but no opening hours, program dates or prices
-// until the site shows them.
+// founding date (Our story) and the Pre-University Program's dates (its
+// page), but no opening hours, or other dates or prices, until the site
+// shows them.
 import {
   ALTERNATE_NAME,
   CITY,
@@ -61,10 +62,15 @@ const PAGES = {
     description:
       "Products and startups in development at Chronos: university projects and Chronos’s own, from idea to production.",
   },
-  "sign-language": {
-    title: "Sign Language Project",
+  "e-shara": {
+    title: "E-Shara, the Lebanese Sign Language glove",
     description:
-      "A glove that translates Lebanese Sign Language, started by the Chronos team in mid-2026 and now a working prototype.",
+      "E-Shara (إشارة) is a glove that translates Lebanese Sign Language: how it works, who builds it, its start at LAU in 2024–25, and how to reach the team in Beirut.",
+  },
+  work: {
+    title: "Our work",
+    description:
+      "Highlights from the Chronos lab, then our work in robotics, vision, AI and products, and software by our members: what we did on each and who it was for.",
   },
   space: {
     title: "The space",
@@ -90,6 +96,11 @@ const PAGES = {
     title: "Contact",
     description:
       "A program, a project, a technical question, or a collaboration. Tell the team what you have in mind.",
+  },
+  privacy: {
+    title: "Privacy policy",
+    description:
+      "What the Chronos website and the team’s internal tools collect, including Google sign-in, what is kept, and how to ask about it.",
   },
   "coming-soon": {
     title: "Coming soon",
@@ -301,7 +312,7 @@ export function structuredData({ route, site, logo }) {
     ...(SERVICE_PAGES[route.name] && {
       mainEntity: { "@id": `${pageUrl}#service` },
     }),
-    ...(project && { mainEntity: { "@id": `${pageUrl}#project` } }),
+    ...(project && { mainEntity: { "@id": project.id } }),
     // The Projects page lists the projects that have their own page.
     ...(route.name === "projects" && {
       mainEntity: {
@@ -336,11 +347,14 @@ export function structuredData({ route, site, logo }) {
             audience: { "@type": "Audience", audienceType: program.aud },
             educationalLevel: program.aud,
             teaches: program.subjects,
-            ...(program.timeRequired && { timeRequired: program.timeRequired }),
             hasCourseInstance: {
               "@type": "CourseInstance",
               courseMode: "Onsite",
               courseWorkload: program.schedule,
+              ...(program.starts && {
+                startDate: program.starts,
+                endDate: program.ends,
+              }),
               location: {
                 "@type": "Place",
                 name: `${ORGANIZATION.name}, ${CITY}`,
@@ -362,17 +376,17 @@ export function structuredData({ route, site, logo }) {
     });
   }
 
-  // The team, as Our story shows it: name and role, and the person's own
+  // The team, as Our story shows it: name and title, and the person's own
   // site where the page links it (with that site's ID for them). Nobody is
   // a founder until the owners decide (docs/ENTITY-FACTS.md).
   if (route.name === "about")
-    for (const [name, role] of people) {
+    for (const [name, title] of people) {
       const site = personalSites[name];
       graph.push({
         "@type": "Person",
         ...(site && { "@id": site.id, url: site.url, sameAs: site.profiles }),
         name,
-        jobTitle: role,
+        jobTitle: title,
         memberOf: { "@id": orgId },
       });
     }
@@ -394,11 +408,31 @@ export function structuredData({ route, site, logo }) {
   if (project)
     graph.push({
       "@type": "CreativeWork",
-      "@id": `${pageUrl}#project`,
+      // The same address as on the project's own site, so search engines
+      // read the two pages as one thing.
+      "@id": project.id,
       name: project.name,
+      alternateName: project.otherNames,
       description: project.summary,
-      url: pageUrl,
+      url: project.site,
+      mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
       creator: { "@id": orgId },
+      // The university project it continues, with its authors, as the page
+      // credits them.
+      isBasedOn: {
+        "@type": "CreativeWork",
+        name: project.basedOn.title,
+        url: project.basedOn.url,
+        author: project.basedOn.authors.map((name) => ({
+          "@type": "Person",
+          name,
+        })),
+        sourceOrganization: {
+          "@type": "CollegeOrUniversity",
+          name: project.basedOn.school,
+          url: project.basedOn.schoolUrl,
+        },
+      },
       dateCreated: project.started,
       creativeWorkStatus: project.status,
       about: { "@type": "Language", name: project.about },
@@ -462,12 +496,8 @@ export function breadcrumbs(route) {
       ["Final-year projects", route.path],
     ];
   }
-  if (route.name === "sign-language")
-    return [
-      home,
-      ["Projects", "/projects/"],
-      ["Sign Language Project", route.path],
-    ];
+  if (route.name === "e-shara")
+    return [home, ["Projects", "/projects/"], ["E-Shara", route.path]];
   if (route.name === "services") return [home, ["Services", route.path]];
   return [home, [PAGES[route.name].title, route.path]];
 }

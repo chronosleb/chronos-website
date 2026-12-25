@@ -1,0 +1,269 @@
+---
+// Our work: the company profile Chronos sends to partners, as a web page
+// (src/data/work.js, written from the profile's own sources). The cover with
+// the E-Shara glove, what Chronos brings, then every project by group, as
+// tiles that each open the project's details under their row
+// (src/scripts/redesign/work.js), at the project's address
+// (/work/#<project>). Then our members' record. In the redesign's look
+// (RedesignPage): its way back leads to the homepage's Products, like
+// Projects. Titles are in one typeface, with no italics (Rami, 2026-12-25).
+import { Image } from "astro:assets";
+import PageCta from "../components/redesign/PageCta.astro";
+import PageHead from "../components/redesign/PageHead.astro";
+import { isWidePair, picture } from "../components/redesign/work-pictures.js";
+import WorkPictures from "../components/redesign/WorkPictures.astro";
+import WorkText from "../components/redesign/WorkText.astro";
+import RedesignPage from "../layouts/RedesignPage.astro";
+import {
+  AREAS,
+  AREAS_LEAD,
+  FIGURES,
+  RECORD,
+  RECORD_LEAD,
+  WORK,
+  WORK_GROUPS,
+} from "../data/work.js";
+import { route } from "../data/routes.js";
+
+const page = route("work");
+// On a phone the lead is its first half, as on the other pages (short.js).
+const [lead, leadRest] = AREAS_LEAD.split(/(?=, with a social purpose)/);
+const groups = WORK_GROUPS.map((g) => ({
+  ...g,
+  projects: WORK.filter((p) => p.group === g.id),
+}));
+---
+
+<RedesignPage route={page}>
+  <PageHead route={page} cover>
+    <Fragment slot="title">
+      A Lebanese engineering lab that builds, teaches and incubates.
+    </Fragment>
+    <span>
+      A team that can write the course, build the kit and the app behind it, and
+      stand in front of the students.
+    </span>
+    <div slot="extra" class="acts page-head-acts">
+      <a class="pill red" href="/#contact">
+        Bring us a project
+      </a>
+      <a class="more" href="#record">
+        Our members’ record
+      </a>
+    </div>
+    <a slot="visual" class="work-cover" href="#e-shara">
+      <Image
+        src={picture("cover.jpg")}
+        alt="The E-Shara glove seen from the back, with the word Hello in Arabic and English on its wrist unit"
+        widths={[480, 800, 1200, 1600, 2000]}
+        sizes="(max-width: 900px) 100vw, 56vw"
+        format="webp"
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <span class="work-cover-words">
+        <b>E-Shara</b>
+        Our glove that translates Lebanese Sign Language, as a 3D model.
+      </span>
+    </a>
+  </PageHead>
+
+  <section class="band b-light work-band" aria-labelledby="bring-h">
+    <div class="wrap work-bring">
+      <div>
+        <h2 class="display" id="bring-h">
+          What we bring
+        </h2>
+        <p class="lead">
+          {lead}
+          <span class="phone-stop">.</span>
+          <span class="phone-rest">{leadRest}</span>
+        </p>
+      </div>
+      <ul class="work-areas">
+        {AREAS.map((a) => (
+          <li>
+            <a href={a.href}>
+              <b>{a.title}</b>
+              <span>{a.text}</span>
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {groups.map((g, gi) => (
+    <section
+      class:list={["band", "work-band", gi % 2 ? "b-light" : "b-alt"]}
+      id={g.id}
+      aria-labelledby={`${g.id}-h`}
+    >
+      <div class="wrap">
+        <h2 class="display" id={`${g.id}-h`}>
+          {g.title}
+        </h2>
+        {g.note && <p class="lead">{g.note}</p>}
+        <div class="svc-grid work-grid" data-work>
+          {g.projects.map((p) => (
+            <a
+              class:list={["svc-tile", "work-tile", !p.pictures && "bare"]}
+              href={`#${p.id}`}
+              data-tile={p.id}
+              aria-controls={p.id}
+              aria-expanded="false"
+            >
+              {p.pictures && <WorkPictures id={p.id} />}
+              <span class="svc-tile-text">
+                <span class="svc-tile-name">
+                  <WorkText text={p.title} whole />
+                </span>
+                <span class="svc-tile-note">{p.card}</span>
+              </span>
+              <span class="svc-tile-plus" aria-hidden="true" />
+            </a>
+          ))}
+          <div class="svc-stage" data-stage>
+            {g.projects.map((p) => (
+              <article
+                class="svc-panel work-panel"
+                id={p.id}
+                aria-labelledby={`work-h-${p.id}`}
+                tabindex="-1"
+              >
+                <button
+                  class="svc-close"
+                  type="button"
+                  aria-label={`Close ${p.title}`}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+                <div
+                  class:list={[
+                    "svc-panel-in",
+                    !p.pictures && "bare",
+                    isWidePair(p) && "across",
+                  ]}
+                >
+                  {p.pictures && (
+                    <div>
+                      <WorkPictures id={p.id} large />
+                      {p.caption && <p class="work-caption">{p.caption}</p>}
+                    </div>
+                  )}
+                  <div class="svc-panel-body">
+                    <h3 id={`work-h-${p.id}`}>
+                      <WorkText text={p.title} whole />
+                    </h3>
+                    <div>
+                      <p>
+                        <WorkText text={p.summary} />
+                      </p>
+                      {p.proof && (
+                        <p class="work-proof">
+                          <WorkText text={p.proof} />
+                        </p>
+                      )}
+                      <p class="work-part">
+                        {p.part && (
+                          <>
+                            <b>Our part</b> {p.part}
+                          </>
+                        )}{" "}
+                        {p.for}
+                      </p>
+                      {p.link && (
+                        <a
+                          class="work-link"
+                          href={p.link.href}
+                          {...(p.link.href.startsWith("https://chronosleb.com")
+                            ? {}
+                            : { target: "_blank", rel: "noopener" })}
+                        >
+                          {p.link.text}
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            aria-hidden="true"
+                          >
+                            <path d="M7 17L17 7M9 7h8v8" />
+                          </svg>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="band b-alt work-band" id="record" aria-labelledby="record-h">
+    <div class="wrap">
+      <h2 class="display" id="record-h">
+        Our members’ record
+      </h2>
+      <p class="lead">{RECORD_LEAD}</p>
+      <ul class="work-figures">
+        {FIGURES.map((f) => (
+          <li>
+            <strong>{f.n}</strong>
+            <b>{f.lead}</b> <WorkText text={f.text} />
+          </li>
+        ))}
+      </ul>
+      <ul class="work-record">
+        {RECORD.map((r) => (
+          <li>
+            <span>{r.when}</span>
+            <span>
+              <b>{r.where}</b> {r.what}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <PageCta>
+    Let’s build what stays.
+    <Fragment slot="copy">
+      A course, a product, a prototype or a program. Tell us what you have in
+      mind.
+    </Fragment>
+  </PageCta>
+</RedesignPage>
+
+<script>
+  import { startWork } from "../scripts/redesign/work.js";
+  startWork();
+</script>

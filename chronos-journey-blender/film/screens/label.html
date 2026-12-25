@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- The olive-oil bottles' label in the Custom engineering exhibit
+     (shots/exhibit_line.py), photographed by make_screens.mjs. An invented
+     product, in the site's own type. -->
+<meta charset="utf-8" />
+<style>
+  * {
+    margin: 0;
+    box-sizing: border-box;
+  }
+  body {
+    width: 1200px;
+    height: 1000px;
+    background: #f3ecdc;
+    color: #243b49;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  body::before,
+  body::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 26px;
+    background: #243b49;
+  }
+  body::before {
+    top: 46px;
+  }
+  body::after {
+    bottom: 46px;
+  }
+  b {
+    font: 700 250px/1.15 "Noto Naskh Arabic";
+    direction: rtl;
+    display: block;
+  }
+  span {
+    font: 800 104px/1 "Bricolage Grotesque";
+    display: block;
+    margin-top: 26px;
+  }
+  small {
+    font: 600 56px/1 Figtree;
+    display: block;
+    margin-top: 40px;
+    color: #56646d;
+  }
+</style>
+<b>زيت زيتون</b><span>Olive oil</span><small>500 ml</small>

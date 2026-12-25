@@ -7,6 +7,7 @@ import dmMono from "../assets/fonts/dm-mono-400-latin.woff2?url";
 import { OLD_HASHES, ROUTES, route as pageNamed } from "../data/routes.js";
 import { ORGANIZATION, pageMeta, structuredData } from "../data/seo.js";
 import { X_HANDLE } from "../data/identity.js";
+import OG_CARDS from "../data/og-cards.json";
 
 // Props: route, the page from src/data/routes.js (none for the 404 page).
 // The redesigned homepage (feature/redesign) also passes: theme, the look a
@@ -24,8 +25,15 @@ const fontFiles = [...fonts].map(String);
 const site = Astro.site ?? new URL(Astro.url.origin);
 const canonical = route ? new URL(route.path, site).href : undefined;
 // Each page's own preview card (scripts/make-og-cards.mjs); the 404 page
-// uses the home page's.
-const ogImage = new URL(`/og/${route?.name ?? "home"}.jpg`, site).href;
+// uses the home page's. Its address carries a hash of the image
+// (og-cards.json), so WhatsApp, LinkedIn or X, which keep a card by its
+// address, fetch a changed one.
+const card = route?.name ?? "home";
+const cardHash = new Map(Object.entries(OG_CARDS)).get(card);
+const ogImage = new URL(
+  `/og/${card}.jpg${cardHash ? `?v=${cardHash}` : ""}`,
+  site,
+).href;
 // The organisation's logo for search engines: the brand kit's square gear
 // (public/icon-512.png). Google wants at least 112 × 112; the wordmark is
 // too short.

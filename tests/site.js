@@ -12,7 +12,7 @@ export const SITE_DIR = "dist";
 
 /**
  * Markup that only a page with 3D has. scripts/check-budgets.mjs uses it too.
- * The homepage journey and the exhibits (Programs, Projects, Sign Language,
+ * The homepage journey and the exhibits (Programs, Projects, E-Shara,
  * The space) aren't in it: they are pre-rendered films, drawn as pictures,
  * with no WebGL.
  */

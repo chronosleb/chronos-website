@@ -1,9 +1,11 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
+import { readdirSync } from "node:fs";
 import { equipment } from "../../src/data/equipment.js";
 import { services } from "../../src/data/services.js";
 import {
   FOUNDED,
   KIND,
+  LAUNCHED_AT,
   MAP,
   PROFILES,
   PURPOSE,
@@ -25,6 +27,16 @@ import {
 } from "./helpers.js";
 
 const pages = ROUTES.filter((r) => !r.rover).map((r) => r.name);
+
+// The people with a portrait: a file in src/assets/people/ named by their slug.
+const PORTRAITS = new Set(
+  readdirSync(new URL("../../src/assets/people/", import.meta.url))
+    .filter((file) => /\.(jpe?g|png|webp|avif)$/.test(file))
+    .map((file) => file.slice(0, file.lastIndexOf("."))),
+);
+// Rami, 2026-12-17: the people with a portrait first, then the rest by name.
+const PICTURED = TEAM.filter(({ slug }) => PORTRAITS.has(slug));
+const NAMED = TEAM.filter(({ slug }) => !PORTRAITS.has(slug));
 
 for (const [width, height] of [
   [1440, 1000],
@@ -108,7 +120,7 @@ test("the programs have posters, not the lab's objects, each marking its stage",
 test("the moved pages' objects load their frames and turn", async ({
   page,
 }) => {
-  for (const name of ["projects", "sign-language", "space"]) {
+  for (const name of ["projects", "e-shara", "space"]) {
     await go(page, name);
     const exhibit = page.locator("[data-exhibit]");
     await expect(exhibit, name).toHaveAttribute("aria-label", /\w/);
@@ -164,11 +176,25 @@ test("each service's tile opens its details under its row, at the service's addr
 test("the team", async ({ page }) => {
   await go(page, "about");
   await expect(page.locator(".team .person")).toHaveCount(people.length);
-  // Each with their role; only names with a personal site are links, to it.
-  for (const [name, role] of people)
+  // Each with their one title and nothing more (Rami, 2026-12-17: no role
+  // or bio); only names with a personal site are links, to it.
+  for (const [name, title] of people)
     await expect(
       page.locator(".person", { has: page.locator("h3", { hasText: name }) }),
-    ).toContainText(role);
+    ).toContainText(title);
+  await expect(page.locator(".team .person p")).toHaveCount(people.length);
+  // The people with a portrait first, each named for the person; the rest
+  // with no picture and no placeholder.
+  const cards = page.locator(".team .person");
+  for (const [i, { name }] of [...PICTURED, ...NAMED].entries())
+    await expect(cards.nth(i).locator("h3")).toHaveText(name);
+  for (const [i, { name }] of PICTURED.entries())
+    await expect(cards.nth(i).locator("img.person-photo")).toHaveAttribute(
+      "alt",
+      name,
+    );
+  await expect(page.locator(".team .person.named")).toHaveCount(NAMED.length);
+  await expect(page.locator(".team .person.named img")).toHaveCount(0);
   const linked = Object.entries(personalSites);
   await expect(page.locator(".team a")).toHaveCount(linked.length);
   for (const [name, site] of linked)
@@ -188,7 +214,7 @@ test("Our story gives Chronos at a glance", async ({ page }) => {
   await expect(fact("Founded").locator("dd")).toHaveText(FOUNDED);
   await expect(fact("Based in").locator("dd")).toHaveText("Beirut, Lebanon");
   await expect(fact("Team").locator("dd")).toHaveText(
-    "Nine engineers and software developers",
+    "Eight engineers and software developers",
   );
   await expect(fact("Team").locator("a")).toHaveAttribute("href", "#people");
   await expect(fact("Purpose").locator("dd")).toHaveText(`${PURPOSE}.`);
@@ -227,8 +253,8 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   );
   // And Chronos's GitHub.
   await expect(
-    reach.locator('a[href="https://github.com/chronos-space"] b'),
-  ).toHaveText("github.com/chronos-space");
+    reach.locator('a[href="https://github.com/chronosleb"] b'),
+  ).toHaveText("github.com/chronosleb");
   await page.fill("#name", "Browser QA");
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
@@ -352,6 +378,139 @@ test("the homepage film plays, ends in the name in dots, and can be skipped", as
     .toBeGreaterThan(100);
 });
 
+/**
+ * Scroll steadily through a stretch of a section and stop dead: how many
+ * different pictures its canvas shows from then until it rests, how many of
+ * the drawings were in-between pictures, and whether it does rest.
+ *
+ * It notes what's drawn and never reads the canvas: here, reading it waits
+ * for every drawing before it, seconds on a slow machine, and the film would
+ * have come to rest by the second look.
+ */
+async function scrollAndStop(page, section, canvas, from) {
+  await page.evaluate(
+    ([section, canvas, from]) => {
+      const el = document.querySelector(section);
+      const top = el.getBoundingClientRect().top + scrollY;
+      const span = el.offsetHeight - innerHeight;
+      window.scrollToPart = (p) =>
+        scrollTo({ top: top + span * p, behavior: "instant" });
+      window.scrollToPart(from);
+      window.watched = canvas;
+      window.drawings = [];
+      if (window.watching) return;
+      window.watching = true;
+      const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function (image, ...at) {
+        if (this.canvas === document.querySelector(window.watched))
+          window.drawings.push({ image, when: performance.now() });
+        return drawImage.call(this, image, ...at);
+      };
+    },
+    [section, canvas, from],
+  );
+  // Its pictures are here once no more of them arrive.
+  const arrived = () =>
+    page.evaluate(
+      () =>
+        performance
+          .getEntriesByType("resource")
+          .filter((r) => r.name.includes(".avif")).length,
+    );
+  let before;
+  do {
+    before = await arrived();
+    await page.waitForTimeout(1200);
+  } while ((await arrived()) !== before);
+  return page.evaluate(async (from) => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const started = performance.now();
+    const past = () => (performance.now() - started) / 1000;
+    while (past() < 0.6) {
+      window.scrollToPart(from + past() * 0.2);
+      await frame();
+    }
+    // The last bit of the scroll is drawn a frame later.
+    await frame();
+    await frame();
+    // From the picture it shows now, until it draws no more.
+    const { drawings } = window;
+    const first = Math.max(0, drawings.length - 1);
+    const stopped = performance.now();
+    const quiet = () =>
+      performance.now() - Math.max(stopped, drawings.at(-1)?.when ?? 0);
+    while (quiet() < 800 && performance.now() - stopped < 20000) await frame();
+    // An in-between picture comes from the player's own canvas (pictures.js),
+    // a new one each time; the film's own pictures are bitmaps.
+    const after = drawings.slice(first).map((d) => d.image);
+    const between = after.filter((i) => i instanceof HTMLCanvasElement).length;
+    const own = new Set(after.filter((i) => i instanceof ImageBitmap)).size;
+    return { pictures: between + own, between, rests: quiet() >= 800 };
+  }, from);
+}
+
+test("the film and the lab's objects play on a moment when the scrolling stops, then rest", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 640 });
+  await go(page, "home");
+  await page.mouse.move(500, 300);
+  // There's no graphics chip here: only the film's own pictures are drawn.
+  // A dead stop shows one, or two when a sharper match arrives late.
+  const card = ".reel-panel:nth-child(2) canvas";
+  for (const place of [
+    [".film", ".film-canvas", 0.3],
+    ["#lab", card, 0.2],
+  ]) {
+    const { pictures, between, rests } = await scrollAndStop(page, ...place);
+    expect(pictures, place[0]).toBeGreaterThan(2);
+    expect(between, place[0]).toBe(0);
+    expect(rests, place[0]).toBe(true);
+  }
+});
+
+test("with a graphics chip, the motion between the film's pictures is drawn @webgl", async ({
+  page,
+}) => {
+  // The tests' browser stands in for the chip with a program, which the
+  // player would turn down (pictures.js): don't let it find out. Nor how slow
+  // that is: every screen frame seems to take a sixtieth of a second, on a
+  // processor with eight cores.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
+    window.refused = 0; // pictures the browser wouldn't unpack
+    const unpack = window.createImageBitmap.bind(window);
+    window.createImageBitmap = (...picture) => {
+      const bitmap = unpack(...picture);
+      bitmap.catch(() => window.refused++);
+      return bitmap;
+    };
+    const ask = window.requestAnimationFrame.bind(window);
+    let frames = 0;
+    let latest = 0;
+    window.requestAnimationFrame = (draw) =>
+      ask((time) => {
+        if (time !== latest) frames++;
+        latest = time;
+        draw((frames * 1000) / 60);
+      });
+    const { getExtension } = WebGLRenderingContext.prototype;
+    WebGLRenderingContext.prototype.getExtension = function (name) {
+      return name === "WEBGL_debug_renderer_info"
+        ? null
+        : getExtension.call(this, name);
+    };
+  });
+  await page.setViewportSize({ width: 1000, height: 640 });
+  await go(page, "home");
+  await page.mouse.move(500, 300);
+  const film = await scrollAndStop(page, ".film", ".film-canvas", 0.3);
+  expect(await page.evaluate(() => window.refused)).toBe(0);
+  expect(film.between).toBeGreaterThan(0);
+  expect(film.pictures).toBeGreaterThan(1);
+  expect(film.rests).toBe(true);
+});
+
 test("when the film's frames can't load, the landing and the chapters still show", async ({
   page,
   errors,
@@ -441,7 +600,7 @@ test("the redesigned pages have the homepage's navbar and a way back to their se
     ["program-04", "programs"],
     ["final-year-projects", "programs"],
     ["projects", "products"],
-    ["sign-language", "products"],
+    ["e-shara", "products"],
     ["about", "people"],
     ["space", "lab"],
     ["contact", "contact"],
@@ -464,10 +623,22 @@ test("the homepage's People section is a print for each person, with their links
   await go(page, "home");
   const prints = page.locator("#people .print");
   await expect(prints).toHaveCount(people.length);
-  for (const [i, [name]] of people.entries())
+  await expect(page.locator("#people .lead")).toContainText(
+    "Eight engineers and software developers.",
+  );
+  // The people with a portrait first, as prints, each named for the person;
+  // then the rest by name, with no picture and no placeholder.
+  for (const [i, { name }] of [...PICTURED, ...NAMED].entries())
     await expect(prints.nth(i).locator(".who")).toHaveText(name);
-  // A placeholder until a portrait is in src/assets/people/.
-  await expect(prints.first().locator(".photo")).toBeAttached();
+  const pictured = page.locator("#people .prints .print");
+  await expect(pictured).toHaveCount(PICTURED.length);
+  for (const [i, { name }] of PICTURED.entries())
+    await expect(pictured.nth(i).locator("img.photo")).toHaveAttribute(
+      "alt",
+      name,
+    );
+  await expect(page.locator("#people .names .print")).toHaveCount(NAMED.length);
+  await expect(page.locator("#people .names img")).toHaveCount(0);
   // Links only where they exist: personalSites (people.js) for now.
   for (const [name, site] of Object.entries(personalSites)) {
     const print = prints.filter({ hasText: name });
@@ -479,9 +650,11 @@ test("the homepage's People section is a print for each person, with their links
         print.getByRole("link", { name: `${name} on LinkedIn` }),
       ).toHaveAttribute("href", profile);
   }
-  // Each with one title of two or three words.
-  for (const role of await prints.locator(".role").allInnerTexts())
-    expect(role.trim().split(/\s+/).length).toBeLessThanOrEqual(3);
+  // Each with their one title, as Rami gave it (people.js).
+  for (const { name, title } of TEAM)
+    await expect(prints.filter({ hasText: name }).locator(".role")).toHaveText(
+      title,
+    );
   // Every link the team has (their own site, LinkedIn, GitHub), each once,
   // as a round button with its site's icon. Everyone has a GitHub: their
   // own, or Chronos's, named as such.
@@ -497,7 +670,47 @@ test("the homepage's People section is a print for each person, with their links
   }
   await expect(
     prints.first().getByRole("link", { name: "Chronos on GitHub" }),
-  ).toHaveAttribute("href", "https://github.com/chronos-space");
+  ).toHaveAttribute("href", "https://github.com/chronosleb");
+});
+
+// Rami, 2026-12-17: on a wide screen, four prints to a row, the shorter last
+// row centred, and the rest of the team by name centred under them.
+test("on a wide screen, the People prints are four to a row, the last row centred", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await go(page, "home");
+  /** @param {string} selector */
+  const rowsOf = async (selector) => {
+    const boxes = await page.locator(selector).evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { top: Math.round(r.top), left: r.left, right: r.right };
+      }),
+    );
+    /** @type {Map<number, typeof boxes>} */
+    const rows = new Map();
+    for (const box of boxes)
+      rows.set(box.top, [...(rows.get(box.top) ?? []), box]);
+    return [...rows.values()];
+  };
+  /** Space left of a row, less space right of it, inside the list. */
+  const offCentre = async (/** @type {string} */ list, row) => {
+    const box = await page.locator(list).boundingBox();
+    const left = Math.min(...row.map((b) => b.left)) - (box?.x ?? 0);
+    const right =
+      (box?.x ?? 0) + (box?.width ?? 0) - Math.max(...row.map((b) => b.right));
+    return Math.abs(left - right);
+  };
+  const rows = await rowsOf("#people .prints .print");
+  expect(rows.slice(0, -1).map((row) => row.length)).toEqual(
+    rows.slice(0, -1).map(() => 4),
+  );
+  expect(rows.at(-1)?.length).toBeLessThanOrEqual(4);
+  expect(await offCentre("#people .prints", rows.at(-1) ?? [])).toBeLessThan(2);
+  if (NAMED.length > 0)
+    for (const row of await rowsOf("#people .names .print"))
+      expect(await offCentre("#people .names", row)).toBeLessThan(2);
 });
 
 test("on a phone, the pages behind the cards say one thing: one button up top, facts in a card, no tags", async ({
@@ -697,20 +910,35 @@ test("the homepage's footer is a curtain: the page lifts away at the end to reve
   ).toBeVisible();
 });
 
-test("the Beirut section's clock shows the time at the lab, and fills as it scrolls by", async ({
+test("the clock counts the days, hours and minutes since launch, and fills as it scrolls by", async ({
   page,
 }) => {
+  const later = (d, h, m, s) =>
+    new Date(
+      Date.parse(LAUNCHED_AT) + (((d * 24 + h) * 60 + m) * 60 + s) * 1e3,
+    );
+  await page.clock.setFixedTime(later(19, 14, 1, 30));
   await go(page, "home");
   const section = page.locator("#time");
-  const shown = await section.locator(".clock-time").textContent();
-  const beirut = (offset) =>
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Beirut",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    }).format(new Date(Date.now() + offset));
-  expect([beirut(-60_000), beirut(0)]).toContain(shown);
+  const count = section.locator(".clock-time");
+  await expect(count).toHaveText(
+    /^\s*19\s+days\s+14\s+hours\s+01\s+minute\s*$/,
+  );
+  await expect(count).toHaveAttribute("datetime", "P19DT14H1M");
+  // The hands started at twelve, and agree with the count.
+  await expect(section.locator(".hand.h")).toHaveAttribute(
+    "transform",
+    "rotate(60.5)",
+  );
+  await expect(section.locator(".hand.s")).toHaveAttribute(
+    "transform",
+    "rotate(180)",
+  );
+  // It keeps counting while the page is open.
+  await page.clock.setFixedTime(later(120, 0, 0, 0));
+  await expect(count).toHaveText(
+    /^\s*120\s+days\s+00\s+hours\s+00\s+minutes\s*$/,
+  );
   await expect(section.locator(".tick.lit")).toHaveCount(0);
   await section.scrollIntoViewIfNeeded();
   await expect
@@ -718,7 +946,7 @@ test("the Beirut section's clock shows the time at the lab, and fills as it scro
     .toBeGreaterThan(30);
 });
 
-test("on a phone, the Beirut clock keeps its dial", async ({ page }) => {
+test("on a phone, the clock keeps its dial", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await go(page, "home");
   const dial = page.locator("#time .dial");

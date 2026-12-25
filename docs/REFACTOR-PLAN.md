@@ -240,7 +240,7 @@ Previews catch the rest: real headers and CSP, redirects and 404s on Cloudflare,
 
 ## 12. Org guardrails
 
-**How this repo gets them:** an org owner runs `scripts/add-guardrails.sh chronos-website` from `chronos-space/.github`. It opens a PR that adds three short workflows (`main-guard`, `pr-approval`, `secret-scan`) calling the org's shared ones, plus `.gitleaks.toml` and `.gitattributes`. Kronbii or RaghadHmede approves it before it merges. Later changes to the guards reach this repo automatically.
+**How this repo gets them:** an org owner runs `scripts/add-guardrails.sh chronos-website` from `chronosleb/.github`. It opens a PR that adds three short workflows (`main-guard`, `pr-approval`, `secret-scan`) calling the org's shared ones, plus `.gitleaks.toml` and `.gitattributes`. Kronbii or RaghadHmede approves it before it merges. Later changes to the guards reach this repo automatically.
 
 Caveats:
 

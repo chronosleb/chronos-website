@@ -1,0 +1,40 @@
+---
+// Questions with short answers, one under the other: the questions page and
+// both guides. A guide's answer names its source.
+//
+// Props: items ({ q, a, source?, link?, more? }), arabic, label (the
+// section's name for screen readers).
+import { answers } from "../scripts/text.js";
+
+const { arabic = false, label } = Astro.props;
+const items = answers(Astro.props.items);
+---
+
+<section class="paper" aria-label={label}>
+  <div class="wrap answers">
+    {items.map((item) => {
+      const more = item.link ?? item.more;
+      return (
+        <article>
+          <h2>{item.q}</h2>
+          <div>
+            <p>{item.a}</p>
+            {item.source && (
+              <p class="source">
+                {arabic ? "المصدر:" : "Source:"}{" "}
+                <a href={item.source.href} lang="en" dir="ltr">
+                  {item.source.text}
+                </a>
+              </p>
+            )}
+            {more && (
+              <a class="quiet" href={more.href}>
+                {more.text}
+              </a>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>

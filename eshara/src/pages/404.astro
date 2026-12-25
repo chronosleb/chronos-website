@@ -1,0 +1,21 @@
+---
+import Head from "../components/Head.astro";
+import Site from "../layouts/Site.astro";
+import { PAGES } from "../data/pages.js";
+
+const page = {
+  path: "/404/",
+  title: "Page not found, E-Shara",
+  description: "This page doesn’t exist, or it has moved.",
+};
+---
+
+<Site page={page}>
+  <Head bend={0.85}>
+    <h1>This page isn’t here.</h1>
+    <p>
+      Go to <a href={PAGES.home.path}>the start</a>, or read{" "}
+      <a href={PAGES.how.path}>how the glove works</a>.
+    </p>
+  </Head>
+</Site>

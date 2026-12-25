@@ -41,6 +41,40 @@ test("old # links to the renumbered programs still lead somewhere", async ({
   }
 });
 
+test("the glove's old address leads to its new one", async ({ page }) => {
+  for (const path of [
+    "/projects/sign-language/",
+    "/projects/sign-language/index.html",
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/projects\/e-shara\/$/);
+    await expect(page.locator("h1")).toContainText("E-Shara");
+  }
+  await page.goto("/work/#ishara");
+  await expect(page.locator("#e-shara")).toHaveClass(/\bon\b/);
+});
+
+test("a project's details open under its own row", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/work/");
+  // Three tiles in a row, then one across: the details go between them.
+  await page.locator('[data-tile="ministry-case-management"]').click();
+  const details = page.locator("#ministry-case-management");
+  await expect(details).toBeVisible();
+  // Read together: the page is still scrolling to the details.
+  const [last, y, next] = await page.evaluate(() =>
+    [
+      '[data-tile="cabbis"]',
+      "#ministry-case-management",
+      '[data-tile="drum-lessons-platform"]',
+    ].map((s) => document.querySelector(s).getBoundingClientRect().top),
+  );
+  expect(y).toBeGreaterThan(last);
+  expect(y).toBeLessThan(next);
+  await page.keyboard.press("Escape");
+  await expect(details).toBeHidden();
+});
+
 test("a # name that isn't a page stays on the home page", async ({ page }) => {
   await page.goto("/#constructor");
   await expect(page).toHaveURL(/\/#constructor$/);
@@ -76,7 +110,7 @@ test("every page is readable without JavaScript", async ({ browser }) => {
       "\u00a0",
       " ",
     );
-    // The shortest page, Sign Language, has about 280 characters.
+    // Every page says something, even the shortest.
     expect(text.length, route.path).toBeGreaterThan(200);
     await expect(page.locator("h1").first(), route.path).toBeVisible();
     const program = programs.find((p) => p.n === route.program);

@@ -7,7 +7,8 @@
 #   - repo secrets CLOUDFLARE_API_TOKEN ("Edit Cloudflare Workers" only) and
 #     CLOUDFLARE_ACCOUNT_ID;
 #   - repo variable CLOUDFLARE_PREVIEWS = on.
-# Pull requests from forks never get previews: they can't see the secrets.
+# Pull requests from forks and from Dependabot never get previews: they can't
+# see the Cloudflare secrets (Dependabot runs get only Dependabot's own).
 # Previews are built with SITE_ENV=preview, so search engines skip them.
 name: preview
 
@@ -26,7 +27,10 @@ concurrency:
 
 jobs:
   preview:
-    if: vars.CLOUDFLARE_PREVIEWS == 'on' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      vars.CLOUDFLARE_PREVIEWS == 'on' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

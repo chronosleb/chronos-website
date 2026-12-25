@@ -14,18 +14,28 @@ export const programs = [
     slug: "pre-university",
     title: "Pre-University Program",
     aud: "Grades 11–12",
-    duration: "2 months",
-    // The duration for structured data (ISO 8601), where it's one figure.
-    timeRequired: "P2M",
-    schedule: "Saturdays and Sundays, 3 hours each day",
-    status: "Starts in late December 2026. Sign up with the online form.",
+    // The first group's dates, time, team size, price and place are the
+    // program's posters' (Rami, 2026-12-25). They give no end time, so the
+    // site doesn't either. The price is per student (Rami, the same day).
+    // `place` is the lab, as the posters write it; the site's own address
+    // stays the Google Business Profile's (STREET in identity.js).
+    duration: "10 sessions",
+    schedule: "27 December 2026 to 17 January 2027, from 12 pm",
+    starts: "2026-12-27",
+    ends: "2027-01-17",
+    sessionDays:
+      "Sun 27, Mon 28 and Wed 30 December 2026; Sat 2, Mon 4, Tue 5, Sat 9, Sun 10, Sat 16 and Sun 17 January 2027",
+    team: "2 or 3 students",
+    price: "$200 per student for the 10 sessions",
+    place: "Omran Center, Almakdisi Street, Hamra, Beirut",
+    status: "Starts on Sunday 27 December 2026. Sign up with the online form.",
     // The sign-up form (the owners, 2026-12-09).
     signup: "https://forms.gle/1hCwYbcWiopLQEg56",
     theme: "Explore your future.",
     summary:
       "Connect different technical skills in one project you design, build, and test.",
     detail:
-      "Students work in teams of no more than three on a hands-on project combining programming, engineering design, 3D design and printing, electronics, electrical systems and integration, AI applications, and robotic systems.",
+      "Students work in teams of two or three on a hands-on project combining programming, engineering design, 3D design and printing, electronics, electrical systems and integration, AI applications, and robotic systems.",
     goal: "Experience several fields before university, understand your interests and abilities, and choose your major based on real experience.",
     subjects: [
       "Programming",
@@ -41,7 +51,7 @@ export const programs = [
       verb: "EXPLORE",
       headline: ["EXPLORE YOUR", "FUTURE."],
       text: "Discover engineering through a hands-on project combining programming, design, electronics, and robotics.",
-      meta: "Grades 11–12 / Two months",
+      meta: "Grades 11–12 / 10 sessions",
     },
   },
   {
@@ -82,7 +92,7 @@ export const programs = [
     duration: "Project development",
     schedule: "Agreed per project with the team",
     status:
-      "Takes university projects now, such as final-year projects. Chronos’s own first project, the Sign Language glove, is a working prototype.",
+      "Takes university projects now, such as final-year projects. The first, the E-Shara glove, began as a university capstone and is now a working prototype.",
     theme: "From ideas to production.",
     summary:
       "We develop products and incubate startups: university projects we turn into viable products, and our own ideas that become new startups in Lebanon, for local and export markets.",

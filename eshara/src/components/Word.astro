@@ -1,0 +1,96 @@
+---
+// The site's opening: the word إشارة, "a sign", written in full, and the glove
+// as a picture of its own beside it. A word of five letters and a hand of five
+// fingers: press a finger and it folds, its letter lowers, and the wrist says
+// how many are up (glove.js, hand.js).
+//
+// Two pictures for the hero's grid to place (site.css): the wrapper has no box
+// of its own. Without JavaScript the word stands and the hand is open.
+import { FINGERS, SAID } from "../data/fingers.js";
+import hand from "../data/hand.json";
+import { reach } from "../scripts/shapes.js";
+import { LETTERS, outline } from "../scripts/word.js";
+import open from "../assets/hand/open.webp";
+import rest from "../assets/hand/rest.webp";
+import thumb from "../assets/hand/thumb.webp";
+import index from "../assets/hand/index.webp";
+import middle from "../assets/hand/middle.webp";
+import ring from "../assets/hand/ring.webp";
+import little from "../assets/hand/little.webp";
+import Screen from "./Screen.astro";
+
+const { arabic = false } = Astro.props;
+const [w, h] = hand.size;
+const words = arabic
+  ? {
+      glove:
+        "قفّاز E-Shara الأسود، صورة ثلاثية الأبعاد: حسّاس انثناء على كلّ إصبع، وحسّاس حركة على ظهر اليد، وشاشة على المعصم.",
+      play: "اضغطوا إصبعاً لثنيه",
+    }
+  : {
+      glove:
+        "The black E-Shara glove, a rendering: a bend sensor along each finger, a motion sensor on the back of the hand and a display on the wrist.",
+      play: "Press a finger to bend it",
+    };
+---
+
+<div
+  class="word"
+  data-word
+  data-rest={rest.src}
+  data-thumb={thumb.src}
+  data-index={index.src}
+  data-middle={middle.src}
+  data-ring={ring.src}
+  data-little={little.src}
+>
+  <svg
+    class="word-letters"
+    viewBox="-2726 -885 2655 1180"
+    preserveAspectRatio={arabic ? "xMaxYMax" : "xMinYMax"}
+    aria-hidden="true"
+  >
+    {LETTERS.map((_, i) => (
+      <path data-letter d={outline(i)} />
+    ))}
+  </svg>
+  <div class="word-glove" dir="ltr">
+    <img
+      src={open.src}
+      width={open.width}
+      height={open.height}
+      alt={words.glove}
+      fetchpriority="high"
+      decoding="async"
+    />
+    <canvas width={w} height={h} aria-hidden="true"></canvas>
+    <svg viewBox={`0 0 ${w} ${h}`} role="group" aria-label={words.play}>
+      <Screen matrix={hand.display} />
+      {FINGERS.map((f) => (
+        <line
+          class="finger"
+          data-finger
+          role="button"
+          tabindex="0"
+          aria-pressed="false"
+          aria-label={arabic ? f.ar : f.name}
+          {...reach(hand.fingers[f.id])}
+        />
+      ))}
+    </svg>
+    <p class="word-play" lang={arabic ? "ar" : undefined}>
+      {arabic ? "اضغطوا على إصبع" : "Press a finger"}
+    </p>
+  </div>
+  <p
+    class="visually-hidden"
+    aria-live="polite"
+    data-said={arabic ? SAID.ar : SAID.en}
+  ></p>
+</div>
+
+<script>
+  import { startScreens, startWord } from "../scripts/glove.js";
+  for (const word of document.querySelectorAll("[data-word]")) startWord(word);
+  startScreens();
+</script>

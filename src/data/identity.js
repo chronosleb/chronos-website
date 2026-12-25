@@ -50,6 +50,12 @@ export const FOUNDED = "December 2026";
 export const FOUNDING_DATE = "2026-12";
 
 /**
+ * When chronosleb.com first answered, to the second: 02:03:10 in Beirut on
+ * 5 December 2026. The homepage's clock counts from here.
+ */
+export const LAUNCHED_AT = "2026-12-05T00:03:10Z";
+
+/**
  * Public contact details (the owners, 2026-12-07). They show on the Contact
  * page and in the footer, so structured data may state them too.
  *
@@ -105,8 +111,9 @@ export const LANGUAGES = [
  */
 export const PROFILES = [
   ["LinkedIn", "https://www.linkedin.com/company/chronosleb/"],
+  ["Instagram", "https://www.instagram.com/chronosleb/"],
   ["X", "https://x.com/chronosleb"],
-  ["GitHub", "https://github.com/chronos-space"],
+  ["GitHub", "https://github.com/chronosleb"],
 ];
 export const X_HANDLE = "@chronosleb";
 

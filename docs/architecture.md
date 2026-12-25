@@ -77,7 +77,7 @@ per page that uses the component, so a page only loads what it shows.
 - `lab-controls.js`: the contact form, which opens the visitor's email app
   (to the address in `src/data/identity.js`) or WhatsApp with the inquiry,
   ready to send. The site itself sends nothing.
-- `films.js` (from `Film`): the exhibit films on Projects, Sign Language and
+- `films.js` (from `Film`): the exhibit films on Projects, E-Shara and
   The space (`exhibit-film.js` plays them): the still in the page, then, on
   a large screen with motion allowed, the film, played as it scrolls past.
 - `journey.js` (from `Journey`): starts the homepage film
@@ -141,9 +141,11 @@ JavaScript all four panels show. People is a set of prints, numbered like a
 roll of film: a portrait dropped into `src/assets/people/` (named after the
 person, see its README) replaces that person's placeholder, shown in black and
 white until pointed at; their links come from `personalSites` in
-`src/data/people.js` and `PROFILES` in `src/data/redesign.js`. Section 10, Beirut, is a clock
-with the Chronos mark as its hub showing the time at the lab, its sixty
-ticks filling as the section scrolls by (`src/scripts/redesign/clock.js`).
+`src/data/people.js` and `PROFILES` in `src/data/redesign.js`. Section 10, So far,
+is a clock with the Chronos mark as its hub, running since
+chronosleb.com went live (`LAUNCHED_AT` in `src/data/identity.js`), with the
+days, hours and minutes so far beside it; its sixty ticks fill as the section
+scrolls by (`src/scripts/redesign/clock.js`).
 The footer is a curtain (`src/scripts/redesign/curtain.js`): pinned under
 `#app`, which lifts away at the end to reveal it in the brand red, the
 wordmark rising across its full width. On a screen too short for it, the
@@ -160,12 +162,27 @@ as `services.js`' third field) links to it from its panel. The glove in
 Products is an exhibit film
 (`src/components/lab/Film.astro`).
 
-Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the
-`lenis` package): the wheel and trackpad glide, touch and the keyboard stay
-native, in-page # links glide and keep their address, and reduced motion
-turns it off. The film's playhead eases after the scroll, blends the two
-nearest frames while it moves, and asks for the frames just ahead to be
-decoded before it reaches them. The film takes its playing layout before
+Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the `lenis`
+package): the wheel and trackpad glide, touch and the keyboard stay native,
+in-page # links glide and keep their address, and reduced motion turns it off.
+It loads once the page runs; the browser scrolls until then. The film, the
+lab's objects (`turntable.js`) and the exhibit films don't stop dead with the
+scroll: they play on for about a second, slower and slower, and rest on a whole
+frame (`src/scripts/redesign/glide.js` sets how long).
+
+Their pictures are drawn by `src/scripts/redesign/pictures.js`. It fetches
+them nearest first, keeps them packed, and unpacks only the few about to be
+shown. A film has too few pictures to move smoothly on its own, so a graphics
+chip (WebGL) draws the ones in between: each part of the picture slides along
+its own way to the next, from a small map of the motion in
+`src/assets/motion/`. A slow device gets the light way: a smaller canvas, no
+in-between pictures, a still landing, and only every second picture of the
+film while it plays fast. That's any device without a graphics chip or with
+very little memory, and any on which the film is seen to struggle. A device
+with a chip but under strain draws the in-between pictures only while a film
+moves slowly. After changing a film's pictures, make its map again:
+`node scripts/make-motion.mjs` (a unit test checks they match).
+The film takes its playing layout before
 the first paint (an inline script in `Film.astro`), so nothing shifts as
 it starts; until the visitor first scrolls, touches, moves the mouse or
 presses a key, the landing is a still frame and only its frames and the
@@ -220,7 +237,7 @@ its contrast. The rover story maps its own tokens onto the same palette
 (`redesign/rover.css`). Use these values, or one of them with some
 transparency, for anything new.
 
-The brand kit ([chronos-space/brand](https://github.com/chronos-space/brand))
+The brand kit ([chronosleb/brand](https://github.com/chronosleb/brand))
 holds the same palette in full (`colours/colours.json`, with the accent,
 message colours and Steel the site doesn't use yet), the fonts and the logos.
 Change both together: the kit's `scripts/check_website.py` fails when this
@@ -294,8 +311,8 @@ this page.
 - 02 the network: an illustrative map of fields of expertise. Its text labels
   are real elements, placed from `src/assets/exhibits/network.json` (where
   each node is in every frame).
-- 03 the glove: the conceptual sign-language glove (`glove-blender/`), its
-  fingers closing with the model's own rig.
+- 03 the glove: E-Shara, the sign language glove, as a finished product
+  (`glove-blender/`), its fingers closing with the model's own rig.
 - 04 the workspace: a monitor showing an application under development beside
   a lead-screw stage whose carriage travels. The screen is
   `chronos-journey-blender/film/screens/workspace.html`.
@@ -303,6 +320,37 @@ this page.
 The earlier homepage heroes (the Chronos Core and the productive-system
 workcell) aren't on the site any more; their Blender projects stay in
 `chronos-core-blender/` and `productive-system-blender/`.
+
+## E-Shara's site
+
+`eshara/` is a second static Astro site in this repo, for the sign language
+glove: https://eshara.chronosleb.com. It is built into `dist-eshara/` and has
+its own Worker (`eshara/worker.js`, `eshara/wrangler.jsonc`), which sends the
+name's other spellings (ishara., e-shara.) to it with a 301.
+
+- **Facts** come from `src/data/eshara.js`, which the project's page here
+  (`/projects/e-shara/`), Projects, `seo.js` and `llms.txt` read too. Both
+  sites' structured data gives the project one address (`ENTITY_ID`), so
+  search engines count them as one thing. Every page has an Arabic
+  twin under `/ar/`, with its words in `eshara/src/data/arabic.js`; the two
+  guides, in both languages, are in `guide.js` and `gloves.js`, with a source
+  for every outside claim. Unit tests keep the languages in step.
+- **The opening** (`Word.astro`): the word إشارة in full, and the glove as a
+  picture of its own. Pressing a finger folds it and lowers the letter at its
+  place; the wrist says how many are up. `hand.js` holds the hand everything
+  on the page shares; `word.js` bends the letters; `glove.js` draws the glove
+  on a canvas from the hand without its fingers and a strip of 14 bends per
+  finger (`glove-blender/render_fingers.py`; `scripts/encode-hand.mjs` fails if
+  a pose comes out far from Blender's own picture of it).
+- **Colours**: the lilac ground and the ink are in `eshara/src/data/theme.js`
+  and `site.css`; a unit test compares them. The share card, the icon and the
+  press pictures read them, so make those again after a change
+  (`npm run eshara:card`, `node scripts/encode-hand.mjs`).
+- **For search and AI tools**: a page per question people ask (how it works,
+  its story, questions, the press, Lebanese Sign Language), `llms.txt`,
+  `llms-full.txt`, a sitemap with the press pictures, and its own IndexNow key.
+- **Never "the first"**: other sign language gloves came earlier, in Lebanon
+  too. A unit test holds the text to it.
 
 ## Delivery
 

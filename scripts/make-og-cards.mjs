@@ -1,13 +1,18 @@
 #!/usr/bin/env node
-// Make a link-preview card (Open Graph, 1200×630) for every page. A card
-// shows the page's own headline (red where the page sets it red), its label
-// and its description, in the site's fonts and colours, so a link shared on
-// WhatsApp, LinkedIn or X says which page it leads to. The 404 page uses the
-// home page's card. Run after
-// `npm run build`, and again whenever a page's title, headline or
-// description changes:
+// Make a link-preview card (Open Graph, 1200×630) for every page, in the
+// brand kit's link-preview layout (chronosleb/brand,
+// templates/link-preview-1200x630.svg): the white wordmark, the page's label
+// by a red square, its headline white on red bands (one a line), the red mark on the
+// right, and the address and purpose under a rule. A link shared on
+// WhatsApp, LinkedIn or X then says which page it leads to; the page's
+// description shows under the card there, so the card doesn't repeat it.
+// The 404 page uses the home page's card. Run after `npm run build`, and
+// again whenever a page's title or headline changes:
 //   npm run og:cards
-// Writes public/og/<page>.jpg. Commit them; they aren't shown on the site.
+// Writes public/og/<page>.jpg, and src/data/og-cards.json with a short hash
+// of each: Head.astro adds it to the card's address, so apps that keep a
+// card by its address fetch a changed one. Commit them all.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -16,7 +21,7 @@ import { chromium } from "@playwright/test";
 import { programs } from "../src/data/programs.js";
 import { ROUTES } from "../src/data/routes.js";
 import { SITE_NAME, pageMeta } from "../src/data/seo.js";
-import { KIND } from "../src/data/identity.js";
+import { KIND, PURPOSE } from "../src/data/identity.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const file = (p) => pathToFileURL(path.join(ROOT, p)).href;
@@ -35,13 +40,6 @@ function headline(route) {
     return [
       [
         [program.theme.replace(/\.$/, ""), false],
-        [".", true],
-      ],
-    ];
-  if (route.name === "programs")
-    return [
-      [
-        ["PROGRAMS", false],
         [".", true],
       ],
     ];
@@ -79,46 +77,67 @@ function headline(route) {
 /** The small label above the headline. */
 function label(route) {
   const program = programs.find((p) => p.n === route.program);
-  if (program) return `PROGRAM / ${program.n} · ${program.title}`;
+  if (program) return `Program ${program.n} · ${program.title}`;
+  if (route.name === "home") return KIND;
   return pageMeta(route)
     .title.replace(` — ${SITE_NAME}`, "")
     .replace(`${SITE_NAME} — `, "");
 }
 
 function card(route) {
+  // On the red band, an accent the page sets in red is set in the serif
+  // italic instead (as the site does); a red full stop is just a full stop.
+  // A second sentence starts a line ("Expertise. / Put to work."), and a
+  // hyphenated word ("final-year") never breaks at its hyphen.
+  const words = (text) =>
+    escape(text).replace(/\S+-\S+/g, (w) => `<span class="nb">${w}</span>`);
   const lines = headline(route)
-    .map(
-      (line) =>
-        `<span>${line.map(([text, red]) => (red ? `<em>${escape(text)}</em>` : escape(text))).join("")}</span>`,
+    .map((line) =>
+      line
+        .map(([text, red]) =>
+          red && /\w/.test(text) ? `<em>${words(text)}</em>` : words(text),
+        )
+        .join("")
+        .trim()
+        .replace(/([.!?]) +(?=\S)/g, "$1<br>"),
     )
-    .join("");
+    .join("<br>");
   return `<!doctype html><meta charset="utf-8"><style>
-@font-face { font-family: Space Grotesk; src: url(${file("src/assets/fonts/space-grotesk-latin.woff2")}); font-weight: 300 700; }
-@font-face { font-family: DM Mono; src: url(${file("src/assets/fonts/dm-mono-400-latin.woff2")}); }
+@font-face { font-family: Bricolage; src: url(${file("src/assets/fonts/bricolage-grotesque-latin.woff2")}); font-weight: 200 800; }
+@font-face { font-family: Figtree; src: url(${file("src/assets/fonts/figtree-latin.woff2")}); font-weight: 300 900; }
+@font-face { font-family: Newsreader; src: url(${file("src/assets/fonts/newsreader-italic-latin.woff2")}); font-style: italic; font-weight: 200 800; }
 * { margin: 0; box-sizing: border-box; }
-body { width: 1200px; height: 630px; background: #08151e; color: #e3ecef; font-family: Space Grotesk;
-  padding: 64px 72px 56px; display: flex; flex-direction: column; overflow: hidden; }
-body > * { flex-shrink: 0; }
-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
-header img { height: 40px; }
-.label { font: 18px/1.4 DM Mono; letter-spacing: 0.08em; color: #8fb0c2; text-transform: uppercase; }
-h1 { margin-top: auto; font-weight: 500; letter-spacing: -0.035em; line-height: 0.98; text-transform: uppercase;
-  font-size: var(--size); }
-h1 span { display: block; }
-h1 em { font-style: normal; color: #b6544e; }
-p { margin-top: 26px; font-size: 26px; line-height: 1.4; color: #b3c6d0; max-width: 1000px;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-footer { margin-top: 40px; padding-top: 22px; border-top: 1px solid #83a9bc33; display: flex;
-  justify-content: space-between; font: 18px/1.4 DM Mono; letter-spacing: 0.04em; color: #98b0bd; }
-footer b { font-weight: 400; color: #e3ecef; }
+body { width: 1200px; height: 630px; position: relative; overflow: hidden;
+  background: #0b161d; font-family: Figtree; }
+.word { position: absolute; left: 72px; top: 64px; width: 220px; }
+.mark { position: absolute; left: 864px; top: 100px; width: 291px; opacity: 0.9; }
+main { position: absolute; left: 72px; top: 164px; width: 760px; height: 350px;
+  display: flex; flex-direction: column; justify-content: center; }
+.label { display: flex; gap: 12px; align-items: baseline; margin-bottom: var(--gap);
+  font-weight: 800; font-size: 18px; line-height: 1.3; letter-spacing: 0.12em;
+  text-transform: uppercase; color: #9db0ba; }
+.label i { flex: none; width: 11px; height: 11px; background: #b12129; }
+h1 { font-family: Bricolage; font-weight: 800; font-size: var(--size);
+  line-height: 1.46; letter-spacing: -0.035em; color: #fff; text-wrap: balance; }
+h1 .band { padding: 0.03em 0.3em 0.11em; background: #9c3231;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+h1 .nb { white-space: nowrap; }
+h1 em { font-family: Newsreader; font-style: italic; font-weight: 600;
+  letter-spacing: -0.01em; }
+footer { position: absolute; left: 72px; right: 72px; top: 530px; padding-top: 22px;
+  border-top: 2px solid #34505f; display: flex; justify-content: space-between;
+  font-size: 20px; line-height: 1.3; }
+footer b { font-weight: 700; color: #e3ecef; }
+footer span { font-weight: 500; color: #9db0ba; }
 </style>
-<header><img src="${file("src/assets/chronos-logo.webp")}" alt=""><span class="label">${escape(label(route))}</span></header>
-<h1>${lines}</h1>
-<p>${escape(pageMeta(route).description)}</p>
-<footer><b>chronosleb.com</b><span>${escape(KIND)}</span></footer>`;
+<img class="word" src="${file("src/assets/brand/chronos-wordmark-white.svg")}" alt="">
+<img class="mark" src="${file("src/assets/brand/chronos-mark-red.svg")}" alt="">
+<main><p class="label"><i></i>${escape(label(route))}</p><h1><span class="band">${lines}</span></h1></main>
+<footer><b>chronosleb.com</b><span>${escape(PURPOSE)}.</span></footer>`;
 }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "og-cards-"));
+const versions = {};
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({
@@ -130,24 +149,38 @@ try {
     fs.writeFileSync(html, card(route));
     await page.goto(pathToFileURL(html).href);
     await page.evaluate(() => document.fonts.ready);
-    // The largest headline that fits: at most 3 lines, no word wider than
-    // the card, and the whole card (label, headline, description, footer)
-    // within 630 pixels.
+    // The largest headline that fits beside the mark: at most 3 lines, each
+    // on its own band with a gap between them, no line wider than the
+    // column, label and headline within the space between the wordmark and
+    // the rule.
     await page.evaluate(() => {
+      const main = document.querySelector("main");
       const h1 = document.querySelector("h1");
-      for (let size = 112; size >= 48; size -= 4) {
+      const band = h1.querySelector(".band");
+      for (let size = 118; size >= 52; size -= 2) {
         h1.style.setProperty("--size", `${size}px`);
+        main.style.setProperty("--gap", `${Math.round(size * 0.36)}px`);
+        const rects = [...band.getClientRects()];
         const fits =
-          h1.scrollWidth <= h1.clientWidth &&
-          h1.offsetHeight <= size * 0.98 * 3 + 4 &&
-          document.documentElement.scrollHeight <= 630;
+          rects.length <= 3 &&
+          rects.every((r) => r.right <= main.getBoundingClientRect().right) &&
+          main.scrollHeight <= main.clientHeight;
         if (fits) break;
       }
     });
     const out = path.join(ROOT, "public/og", `${route.name}.jpg`);
-    await page.screenshot({ path: out, type: "jpeg", quality: 85 });
+    await page.screenshot({ path: out, type: "jpeg", quality: 88 });
+    versions[route.name] = crypto
+      .createHash("sha256")
+      .update(fs.readFileSync(out))
+      .digest("hex")
+      .slice(0, 8);
     console.log(`public/og/${route.name}.jpg: ${fs.statSync(out).size} bytes`);
   }
+  fs.writeFileSync(
+    path.join(ROOT, "src/data/og-cards.json"),
+    `${JSON.stringify(versions, null, 2)}\n`,
+  );
 } finally {
   await browser.close();
   fs.rmSync(tmp, { recursive: true });

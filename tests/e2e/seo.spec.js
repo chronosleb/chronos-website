@@ -49,9 +49,10 @@ test("every page has its own title, description, canonical URL and preview", asy
     expect(new URL(h.canonical).pathname, route.path).toBe(route.path);
     expect(h.ogUrl).toBe(h.canonical);
     expect(h.ogTitle).toBe(h.title);
-    // Each page's own preview card; it exists and is 1200 × 630.
+    // Each page's own preview card; it exists and is 1200 × 630. Its
+    // address carries a hash of the image, so apps fetch a changed card.
     expect(h.ogImage, route.path).toMatch(
-      new RegExp(`^https?://[^/]+/og/${route.name}\\.jpg$`),
+      new RegExp(`^https?://[^/]+/og/${route.name}\\.jpg\\?v=[0-9a-f]{8}$`),
     );
     expect(h.twitterCard).toBe("summary_large_image");
     expect(h.twitterSite).toBe("@chronosleb");
@@ -181,7 +182,8 @@ test("structured data describes the organisation, the site, each page, its progr
         expect(instance.location.address.streetAddress).toBe(STREET);
         expect(instance.location.address.addressLocality).toBe("Beirut");
         expect(item.educationalLevel).toBe(program.aud);
-        expect(item.timeRequired).toBe(program.timeRequired);
+        expect(instance.startDate).toBe(program.starts);
+        expect(instance.endDate).toBe(program.ends);
       }
       const crumbs = byId.get(webpage.breadcrumb["@id"]);
       expect(crumbs.itemListElement.map((c) => c.name)).toEqual([

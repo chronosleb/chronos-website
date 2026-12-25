@@ -2,8 +2,8 @@
 // given to search engines as FAQPage structured data (seo.js) and to AI tools
 // in llms.txt, word for word. AI assistants quote short answers like these as
 // they are, so every answer states only what the owners have confirmed
-// (2026-12-09, SEO-GEO roadmap item 9). No prices: the owners keep them off
-// the site.
+// (2026-12-09, SEO-GEO roadmap item 9). No prices but the Pre-University
+// Program's (Rami, 2026-12-25): the owners keep the others off the site.
 //
 // Keep the lab and the incubation first. The training programs are one of
 // Chronos's activities, not its identity (the owners).
@@ -20,6 +20,7 @@ import {
   PHONE,
   STREET,
 } from "./identity.js";
+import { PROJECT_QUESTIONS } from "./eshara.js";
 import { people } from "./people.js";
 import { programs } from "./programs.js";
 
@@ -33,7 +34,6 @@ const list = (items) =>
     ? items.join("")
     : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 const program = (n) => programs.find((p) => p.n === n);
-const district = STREET.split(", ").at(-1);
 
 /**
  * @typedef {{ text: string, to?: string, href?: string }} QuestionLink
@@ -51,7 +51,7 @@ export const GENERAL = [
   },
   {
     q: "Who runs Chronos?",
-    a: `A team of ${number(people.length)} engineers and software developers, named with their roles on Our story.`,
+    a: `A team of ${number(people.length)} engineers and software developers, named with their titles on Our story.`,
     link: { text: "Meet the team", to: "about" },
   },
   {
@@ -84,15 +84,19 @@ export const BY_PROGRAM = {
     },
     {
       q: "When does it start, and how long is it?",
-      a: "The first group starts in late December 2026. It runs for eight weeks, three hours every Saturday and three hours every Sunday.",
+      a: `The first group starts on Sunday 27 December 2026. There are ten sessions, each starting at 12 pm: ${program("01").sessionDays}. The last one is the showcase and competition.`,
+    },
+    {
+      q: "How much does the Pre-University Program cost?",
+      a: `${program("01").price}.`,
     },
     {
       q: "What do students do?",
-      a: "In teams of no more than three, students choose one of three rover projects, then design, build and test it, combining programming, engineering design, 3D design and printing, electronics, electrical integration, AI applications and robotics. The program ends with a competition between the teams.",
+      a: "In teams of two or three, students choose one of three rover projects, then design, build and test it, combining programming, engineering design, 3D design and printing, electronics, electrical integration, AI applications and robotics. The program ends with a competition between the teams.",
     },
     {
       q: "Where does it take place?",
-      a: `At the lab in ${district}, ${CITY}.`,
+      a: `At the lab in ${program("01").place}.`,
     },
     {
       q: "How do I sign up?",
@@ -133,7 +137,7 @@ export const BY_PROGRAM = {
     },
     {
       q: "Does Chronos develop its own products?",
-      a: "Yes. Chronos looks for problems in Lebanese society, develops its own solutions and incubates them toward new companies, and accepts collaborators. The first, the Sign Language Project, is a glove that translates Lebanese Sign Language; it is a working prototype.",
+      a: "Yes. Chronos looks for problems in Lebanese society, develops its own solutions and incubates them toward new companies, and accepts collaborators. The first product in development is E-Shara, a glove that translates Lebanese Sign Language. It began as a university capstone and is now a working prototype.",
     },
   ],
   "04": [
@@ -262,6 +266,7 @@ const ON_PAGE = {
   "program-02": BY_PROGRAM["02"],
   "program-03": BY_PROGRAM["03"],
   "program-04": BY_PROGRAM["04"],
+  "e-shara": PROJECT_QUESTIONS,
   "final-year-projects": FINAL_YEAR,
   // One Services page (the owners, 2026-12-09): its questions, then 3D
   // printing's.

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"${XDG_CONFIG_HOME:-$HOME/.config}/git/chronos-guardrails/agent/session-start.sh\"; if [ -f \"$f\" ]; then bash \"$f\"; else echo 'Chronos guardrails are NOT installed on this computer. Before committing anything, ask the user to run the one-line setup: https://github.com/chronos-space/.github#for-everyone-one-time-setup'; fi"
+            "command": "f=\"${XDG_CONFIG_HOME:-$HOME/.config}/git/chronos-guardrails/agent/session-start.sh\"; if [ -f \"$f\" ]; then bash \"$f\"; else echo 'Chronos guardrails are NOT installed on this computer. Before committing anything, ask the user to run the one-line setup: https://github.com/chronosleb/.github#for-everyone-one-time-setup'; fi"
           }
         ]
       }

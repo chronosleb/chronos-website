@@ -5,29 +5,42 @@ with Cycles (path tracing) and played back by scrolling. A visitor's device
 only draws pictures, so the film looks the same on any phone or laptop and
 needs no 3D engine. This folder builds it.
 
-| Chapter        | Scene (`shots/`) | What it shows                                                      |
-| -------------- | ---------------- | ------------------------------------------------------------------ |
-| 01 Departure   | `departure.py`   | An airport gate at dusk: the graduate, a red suitcase, an airliner |
-| 02 Consumption | `consumption.py` | A container port at night, after rain                              |
-| 03 Commitment  | `commitment.py`  | A small workshop, late: two people and the rover prototype         |
-| 04 Production  | `production.py`  | A factory floor in morning sun: a line of rovers                   |
-| 05 Society     | `society.py`     | A rooftop at sunset over a town of workshops                       |
+The film is one thing, seen five times: an architect's scale model of the
+Lebanese coast, 2.6 m wide at 1:300, on a workbench in the lab. The mountain
+is plywood cut layer by layer, the sea is tinted resin, the buildings are card
+and basswood, the people are printed figures 6 mm tall. In every shot
+something in the model moves, not only the camera. One figure is red, all the
+way through.
 
-The same folder renders the exhibits: one subject each, alone in a dark
-studio, on a transparent ground so it sits on the page.
+| Chapter        | Scene (`shots/`) | What happens                                                            |
+| -------------- | ---------------- | ----------------------------------------------------------------------- |
+| 01 Departure   | `departure.py`   | Dusk: a plane takes off past the red figure, and the town's windows dim |
+| 02 Consumption | `consumption.py` | Night at the port: containers come down until their wall hides the town |
+| 03 Commitment  | `commitment.py`  | An empty plot: the workshop goes up around the red figure, lights on    |
+| 04 Production  | `production.py`  | Morning inside it: robots, a line of red gears, printers. It loops      |
+| 05 Society     | `society.py`     | Evening: the town lights up, red containers leave, and it's a model     |
 
-| Where                                 | Scene (`shots/`)       | What it shows                                                     |
-| ------------------------------------- | ---------------------- | ----------------------------------------------------------------- |
-| Programs, 01                          | `exhibit_rover.py`     | The lab's rover (`rover-blender/`), rolling as the camera circles |
-| Programs, 02                          | `exhibit_network.py`   | Fields of expertise as lit glass nodes joined by rods             |
-| Programs, 03; Projects; Sign Language | `exhibit_glove.py`     | The sensor glove concept (`glove-blender/`), fingers closing      |
-| Programs, 04                          | `exhibit_workspace.py` | A monitor and a lead-screw stage whose carriage travels           |
-| The space                             | `exhibit_circuit.py`   | A controller board on standoffs, the camera circling it           |
+The same folder renders the exhibits: one subject each, alone, on a
+transparent ground so it sits on the page.
+
+| Where                              | Scene (`shots/`)       | What it shows                                                        |
+| ---------------------------------- | ---------------------- | -------------------------------------------------------------------- |
+| Services, software development     | `exhibit_software.py`  | Code wiping into the orders app it makes, on a laptop and a phone    |
+| Services, mechanical design        | `exhibit_mechanism.py` | A planetary gearbox coming together, with gears that really mesh     |
+| Services, electronics and robotics | `exhibit_robot.py`     | A small robot arm placing the processor on a routed board            |
+| Services, 3D printing              | `exhibit_print.py`     | A printer building a herringbone gear, infill and all                |
+| Services, custom engineering       | `exhibit_line.py`      | A bottling line whose press caps the bottles                         |
+| Services, products; E-Shara        | `exhibit_glove.py`     | E-Shara, the sign language glove (`glove-blender/`), fingers closing |
+| The space                          | `exhibit_lab.py`       | What the lab has, as a cutaway model                                 |
+| Pre-University                     | `exhibit_rover.py`     | The rover students build (`rover-blender/chassis/`), rolling         |
 
 Each scene is a Python file that builds everything from code: there is no
 `.blend` to keep in sync. `kit/` holds what they share: meshes, materials,
-lights and the camera (`core.py`), people (`humans.py`) and props such as the
-airliner, the containers and the machines (`props.py`).
+lights and the camera (`core.py`), the scale model's materials, buildings,
+trees and figures (`model.py`), its workshop (`hall.py`), its runway, port and
+roads and the bench it stands on (`places.py`), the bright studio and machined
+parts of the service exhibits (`bench.py`), and props such as the airliner and
+the containers (`props.py`).
 
 ## How it reaches the site
 
@@ -51,36 +64,38 @@ upright.
 
 ## Rebuild
 
-You need Blender 5.1 or newer with a GPU that Cycles supports, and about
-700 MB of disk for the downloaded assets.
+You need Blender 5.1 or newer with a GPU that Cycles supports. The film needs
+nothing from outside this repository; the bright exhibits use one CC0 studio
+light (see [SOURCES.md](SOURCES.md)), and the rover needs the lab's chassis
+print file (see [its README](../../rover-blender/chassis/README.md)).
 
-1. Fetch the assets (CC0, see [SOURCES.md](SOURCES.md)) into `.cache/film/`:
+1. Cut the model's layers and make the exhibits' pictures (a minute in all),
+   into `.cache/film/made/`:
+
+   ```bash
+   python3 chronos-journey-blender/film/make_terrain.py
+   python3 chronos-journey-blender/film/make_board.py
+   python3 chronos-journey-blender/film/make_print.py
+   node chronos-journey-blender/film/make_screens.mjs
+   ```
+
+2. Fetch the studio light into `.cache/film/`:
 
    ```bash
    python3 chronos-journey-blender/film/fetch_assets.py
    ```
 
-2. Install the MPFB add-on (people) into the film's own Blender profile, so
-   your own Blender setup is left alone:
-
-   ```bash
-   BLENDER_USER_RESOURCES=$PWD/.cache/film/blender-user blender --online-mode --command extension install mpfb --enable
-   ```
-
-   Then run step 1 again: it unpacks the clothes, hair and skins into that
-   profile.
-
 3. Compose. A preview frame takes a few seconds:
 
    ```bash
-   BLENDER_USER_RESOURCES=$PWD/.cache/film/blender-user blender -b --python chronos-journey-blender/film/render.py -- --shot departure --preview --frames 0,23
+   blender -b --factory-startup --python chronos-journey-blender/film/render.py -- --shot departure --preview --frames 0,14,29
    ```
 
    Add `--aspect tall` for the phone cut, `--aspect exhibit` for an exhibit
    scene, and `--blend` to save the built scene as a `.blend` you can open and
    look around in.
 
-4. Render everything, film and exhibits (about an hour and a half on an
+4. Render everything, film and exhibits (about an hour on an
    RTX 5050; it resumes where it stopped). Keep the computer awake: a laptop
    that sleeps pauses the render.
 
@@ -92,30 +107,30 @@ You need Blender 5.1 or newer with a GPU that Cycles supports, and about
 
    ```bash
    node scripts/encode-film.mjs
+   node scripts/make-motion.mjs   # the motion between the pictures (needs python3 with OpenCV)
    ```
 
 ## Changing a scene
 
-- The monitor in exhibit 04 shows `screens/workspace.png`, a screenshot of
-  `screens/workspace.html` at 1920×1200. Edit the HTML, take the screenshot
-  again with any browser, and render.
-
-- A scene's `build()` makes it once; `frame(state, t, aspect)` places the
-  camera for a moment `t` from 0 to 1. Nothing is keyframed, so a frame is
-  the same every time it is rendered.
+- A scene's `build()` makes it once; `frame(state, t, aspect)` places
+  everything that moves for a moment `t` from 0 to 1, so a frame is the same
+  every time it is rendered. A film shot also lists what moves
+  (`state["motion"]`), and `render.py` samples it into keyframes so the
+  shutter blurs it.
+- `production.py` must end where it starts: the landing plays it on a loop.
+- The screens in the software exhibit and the bottles' label are pages in
+  `screens/`; edit them and run `make_screens.mjs`.
 - `FRAMES` is how many frames the scene has. The first and last chapters have
   half a chapter of scrolling each, so they have fewer.
-- The text sits on the left of a wide frame and at the bottom of a tall one.
-  Keep those areas quiet and dark, and the subject on the right (wide) or in
-  the upper half (tall). `FOCUS` in `journey-film.js` and `object-position` in
+- On a wide screen the text sits at the bottom left of the picture: keep that
+  area quiet and dark, and the subject to its right. On a phone the words are
+  under the picture, so a tall frame can be filled. `FOCUS` in `journey-film.js` and `object-position` in
   `journey.css` crop around the same points.
-- People are framed from behind, in silhouette or out of focus. MakeHuman
-  bodies, clothes and posture read as real; faces close up do not.
 - After rendering, run the encoder and commit `src/assets/journey/`.
 
 ## Limits
 
-The scenes are built from code and CC0 scans, not photographed. The town in
-chapter 5 is simple blocks that rely on evening light, and the aircraft and
-machines are generic, not real models. The story and its enterprises are a
-vision; the page says so.
+The model is a model: the coast is made up, with a headland, a port and a
+runway on the water where Beirut has them, not a survey. The aircraft, the
+machines and the lab's cutaway are generic. The story and its enterprises are
+a vision; the page says so.

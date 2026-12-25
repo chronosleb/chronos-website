@@ -1,9 +1,11 @@
 ---
-// 10 Beirut: Chronos is time. A big clock with the Chronos mark as its hub
-// shows the time at the lab in Beirut (handy for anyone writing from
-// abroad), and its sixty ticks fill with red as the section scrolls by:
-// time and effort, accumulated (src/scripts/redesign/clock.js). Without
-// JavaScript there's no time to show, so the clock and its caption wait.
+// 10 So far: Chronos is time. A big clock with the Chronos mark as its
+// hub has been running since chronosleb.com went live (LAUNCHED_AT), with the
+// days, hours and minutes so far beside it, and its sixty ticks fill with red
+// as the section scrolls by: time and effort, accumulated
+// (src/scripts/redesign/clock.js). Without JavaScript there's nothing to
+// count with, so the clock stands still and the count stays hidden.
+import { LAUNCHED_AT } from "../../data/identity.js";
 import mark from "../../assets/brand/chronos-mark-red.svg?url";
 import Slate from "./Slate.astro";
 
@@ -12,24 +14,41 @@ const ticks = Array.from({ length: 60 }, (_, i) => ({
   hour: i % 5 === 0,
   turn: `rotate(${i * 6})`,
 }));
+const launchDay = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "long",
+  timeZone: "Asia/Beirut",
+}).format(new Date(LAUNCHED_AT));
 ---
 
-<section class="band b-light clock" id="time" aria-labelledby="time-h">
+<section
+  class="band b-light clock"
+  id="time"
+  aria-labelledby="time-h"
+  data-since={Date.parse(LAUNCHED_AT)}
+>
   <div class="wrap clock-in">
     <div class="clock-text">
-      <Slate n="10" label="Beirut" />
+      <Slate n="10" label="So far" />
       <h2 class="display" id="time-h">
         Time and effort, <em>accumulated</em>.
       </h2>
       <p class="clock-now" hidden>
-        <span>At the lab in Beirut it's</span>
-        <b class="clock-time">--:--</b>
+        <span>Since we launched, on {launchDay}</span>
+        <time class="clock-time">
+          {["day", "hour", "minute"].map((unit) => (
+            <>
+              <span data-unit={unit}>
+                <b>0</b> <small>{unit}s</small>
+              </span>{" "}
+            </>
+          ))}
+        </time>
       </p>
     </div>
     <div
       class="dial"
       role="img"
-      aria-label="A clock with the Chronos mark at its centre, showing the time in Beirut"
+      aria-label="A clock with the Chronos mark at its centre, running since Chronos launched"
     >
       <img class="dial-mark" src={mark} alt="" width="200" height="206" />
       <svg viewBox="-200 -200 400 400" aria-hidden="true">

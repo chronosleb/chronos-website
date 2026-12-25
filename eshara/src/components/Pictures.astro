@@ -1,0 +1,30 @@
+---
+// The press pictures to download. Props: arabic.
+import { Image } from "astro:assets";
+import back from "../../public/press/e-shara-back.jpg";
+import palm from "../../public/press/e-shara-palm.jpg";
+import wrist from "../../public/press/e-shara-wrist.jpg";
+import { PICTURE_LABELS_AR, PICTURES } from "../data/pages.js";
+
+const { arabic = false } = Astro.props;
+const files = { back, palm, wrist };
+---
+
+<ul class="pictures">
+  {PICTURES.map(({ path, name, label, alt }) => {
+    const words = arabic ? PICTURE_LABELS_AR[name] : label;
+    return (
+      <li>
+        <a href={path} download>
+          <Image
+            src={files[name]}
+            alt={arabic ? `${words}، رسم ثلاثي الأبعاد لقفّاز E-Shara` : alt}
+            widths={[320, 640]}
+            sizes="(max-width: 700px) 90vw, 30vw"
+          />
+          <span>{arabic ? `${words}، JPG` : `${words}, JPG`}</span>
+        </a>
+      </li>
+    );
+  })}
+</ul>

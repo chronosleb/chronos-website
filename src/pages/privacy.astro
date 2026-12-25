@@ -1,0 +1,164 @@
+---
+// Privacy policy: what this website and the team's internal tools
+// (accounts.chronosleb.com and the other office subdomains) collect, in plain
+// words. Google asks for it, on this domain and linked from the homepage
+// (the footer's legal line), before the tools' "Continue with Google" can
+// leave testing. It states only what the code does: the website in this
+// repo, and the sign-in in chronosleb/office (apps/accounts, and its
+// docs/GOOGLE-SIGN-IN.md). Change it when either changes, and update the date.
+import PageHead from "../components/redesign/PageHead.astro";
+import Slate from "../components/redesign/Slate.astro";
+import RedesignPage from "../layouts/RedesignPage.astro";
+import { CITY, EMAIL } from "../data/identity.js";
+import { route } from "../data/routes.js";
+
+const page = route("privacy");
+const UPDATED = "19 December 2026";
+---
+
+<RedesignPage route={page}>
+  <PageHead route={page}>
+    <Fragment slot="title">
+      Privacy, in <em>plain</em> words.
+    </Fragment>
+    What this website and the Chronos team’s tools collect, what they keep, and
+    who to ask. Last updated {UPDATED}.
+  </PageHead>
+
+  <section class="band b-alt" id="website" aria-labelledby="website-h">
+    <div class="wrap page-cols">
+      <div>
+        <Slate label="chronosleb.com" />
+        <h2 class="display" id="website-h">
+          This <em>website</em>.
+        </h2>
+      </div>
+      <div class="page-prose">
+        <p class="lead">
+          You can read the whole site without telling us who you are. It has no
+          accounts, sets no cookies of its own and shows no ads.
+        </p>
+        <h3>Visitor counts</h3>
+        <p>
+          Cloudflare, which hosts the site, adds Cloudflare Web Analytics to
+          each page. It reports which pages are viewed, the site that sent you,
+          your country, the kind of device and browser, and how fast the page
+          loaded. It uses no cookies and doesn’t follow you across other sites.
+          We see only totals, in Cloudflare’s dashboard.
+        </p>
+        <h3>Hosting</h3>
+        <p>
+          As with any website, your browser sends your IP address and basic
+          details about itself with each request. Cloudflare uses them to
+          deliver the pages and protect the site.
+        </p>
+        <h3>On your device</h3>
+        <p>
+          If you switch between light and dark, your browser remembers the
+          choice, and the homepage remembers where you were on it during a
+          visit. Both stay in your browser’s storage and are never sent to us.
+        </p>
+        <h3>The contact form</h3>
+        <p>
+          The form sends nothing itself: it opens your email app or WhatsApp
+          with your message ready, and you decide whether to send it. When you
+          write to us, we use what you send to reply to you.
+        </p>
+        <h3>Other services</h3>
+        <p>
+          The Pre-University Program’s sign-up form is a Google Form: what you
+          enter there goes to the Chronos team through Google Forms, under
+          Google’s privacy policy. Links to WhatsApp, Google Maps, LinkedIn,
+          Instagram, X and GitHub take you to those services, and their own
+          policies apply there.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band b-light" id="google-sign-in" aria-labelledby="tools-h">
+    <div class="wrap page-cols">
+      <div>
+        <Slate label="The team’s tools" />
+        <h2 class="display" id="tools-h">
+          Sign-in with <em>Google</em>.
+        </h2>
+      </div>
+      <div class="page-prose">
+        <p class="lead">
+          “Continue with Google”, shown as Chronos on Google’s screen, is how
+          the Chronos team signs in to its internal tools, at
+          accounts.chronosleb.com and other chronosleb.com subdomains. It only
+          confirms that you are on the team list.
+        </p>
+        <h3>How we access Google data</h3>
+        <p>
+          You approve only the basic sign-in permissions: openid, email and
+          profile. From what Google sends back, we read only your email address,
+          whether Google has verified it, and your name. We get no access to
+          your Gmail, Drive, contacts, calendar or anything else in your Google
+          account.
+        </p>
+        <h3>How we use it</h3>
+        <p>
+          Only to decide whether you may sign in. If Google has verified your
+          email address and it is on the team list, you are signed in; if not,
+          you are turned away. Your name is used only when one of the tools’
+          owners signs in for the first time, to add them to the team list.
+        </p>
+        <h3>How we store it</h3>
+        <p>
+          Nothing from Google is kept except your email address and, from an
+          owner’s first sign-in, their name. We don’t keep Google’s tokens, your
+          profile picture or anything else from your Google account. Cloudflare,
+          which runs the tools, stores this data for us.
+        </p>
+        <h3>Who we share it with</h3>
+        <p>
+          No one. We don’t sell Google user data or share it, and we don’t use
+          it for advertising or for anything other than signing you in.
+          Cloudflare holds it only as the tools’ host.
+        </p>
+        <h3>Staying signed in</h3>
+        <p>
+          The tools set one cookie for chronosleb.com and its subdomains to keep
+          you signed in, for up to 30 days or until you sign out, and a
+          short-lived one during the Google sign-in itself. Each sign-in is
+          recorded with its time, its method, your IP address and your browser,
+          so you can see where you are signed in and the team can keep the tools
+          secure. A refused sign-in is recorded with the email address and IP
+          address it came from. These records are used only for that, and stored
+          and shared in the same way.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band b-alt" id="questions" aria-labelledby="questions-h">
+    <div class="wrap page-cols">
+      <div>
+        <Slate label="Your choices" />
+        <h2 class="display" id="questions-h">
+          Ask us <em>anything</em>.
+        </h2>
+      </div>
+      <div class="page-prose">
+        <p class="lead">
+          Chronos, in {CITY}, Lebanon, runs this website and the tools. Write to{" "}
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a> to ask what we hold about you,
+          to correct it, or to ask us to delete it.
+        </p>
+        <p>
+          Team members can see where they are signed in, and sign out of any of
+          those places, in Accounts. At{" "}
+          <a href="https://myaccount.google.com/connections">
+            myaccount.google.com/connections
+          </a>{" "}
+          you can also remove Chronos from the apps connected to your Google
+          account.
+        </p>
+        <p>When this page changes, the date at the top changes with it.</p>
+      </div>
+    </div>
+  </section>
+</RedesignPage>

@@ -1,91 +1,100 @@
-# Chronos sensing glove — original review concept
+# E-Shara, the sign language glove
 
-An original, editable, sensor-equipped right-hand glove concept for University Project Incubation. It represents a possible wearable hand-motion sensing research prototype. It does **not** reproduce Chronos's unavailable original device, demonstrate sign-language recognition, or represent a validated electrical design.
+The model of E-Shara (called Ishara until 2026-12-24; the code's names keep
+it) that both sites show: the exhibit on Programs 03, Projects and E-Shara
+(`chronos-journey-blender/film/shots/exhibit_glove.py`), and the hand whose
+fingers fold on E-Shara's own site (`render_fingers.py`).
 
-No external hand model, CAD asset, stock texture, or downloaded artwork was used. Geometry, rig, woven normal texture and test actions are generated locally by `build_glove.py`. The website, rover and constellation are untouched.
+It follows the working prototype in Rami's photos, part for part, drawn
+as a finished product (Rami, 2026-12-17: "neat, not cheap like a prototype,
+no ugly wires … like a real product"):
 
-## Open the Blender project
+| On the prototype                                 | On the model                                                                                                          |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| A black knitted glove                            | A seamless black technical knit, with a rib-knit cuff and fine creases over the finger joints                         |
+| A flex sensor taped along each finger            | A sensor channel sealed along the back of each finger: satin black TPU over the copper ladder                         |
+| Force-sensitive resistors on the fingertips      | A thin silicone pad on each fingertip                                                                                 |
+| The motion sensor (IMU) on the back of the hand  | A small aluminium pod, the Chronos mark printed on it                                                                 |
+| ESP32, MCP3008, MEMS microphone and OLED display | One wrist unit: dark anodised aluminium, a display under cover glass, two microphone holes, a USB-C port and a button |
+| Jumper wires                                     | None: the leads run inside the fabric                                                                                 |
+| —                                                | A soft-touch wrist band, and a pull loop of red webbing (#b12129) at the cuff                                         |
 
-Open `chronos_sign_glove.blend` with Blender 5.2.4 LTS. The installed executable is:
+The display shows a sign just translated: مرحبا, "Hello".
 
-```powershell
-& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' '.\glove-blender\chronos_sign_glove.blend'
+## Files
+
+- `build_ishara.py` builds the glove in Blender: the shell, the rig, the
+  sensors and the wrist unit, all from code. Import it and call `build()`,
+  then `pose(rig, closure)` (0 an open hand, 1 a loose grip, or a number for
+  each finger); the exhibit film does. Run on its own with `-- --blend` it saves `ishara_glove.blend` (not
+  committed) to open and look round.
+- `make_display.py` draws `textures/ishara-display.png` (the display) and
+  `textures/chronos-mark.png` (the printed mark, from
+  `src/assets/brand/chronos-mark-white.svg`). Run it with `python3 -I`; it
+  needs Pillow with libraqm and the Noto Sans Arabic font.
+- `render_fingers.py` renders the hand for E-Shara's site, in layers: the hand
+  without its fingers, and each finger on its own through its fold. Laid over
+  each other they give the hand in any pose. Whole hands (a fist among them)
+  are rendered too, to check that. Into `.cache/film/frames/fingers/`, with
+  the palm and the wrist unit.
+- `render_previews.py` renders the stills in `previews/`, in the exhibit
+  film's studio: a three-quarter view, the wrist unit close, and two 16:10
+  pictures of the whole glove, its back (`card.png`) and its palm with the
+  fingertip pads (`palm.png`), for a project's page. A JSON file next to
+  each says where the parts are in the picture, for labels. They aren't
+  committed.
+
+## How it is made
+
+- **The hand** is the right hand of the MakeHuman base mesh (CC0,
+  `chronos-journey-blender/human-story/third-party/`), cut 7 cm up the
+  forearm. Its fine detail (nails, skin creases) is smoothed away as a glove
+  does, and it is made 1.3 mm larger all round, then subdivided.
+- **The rig** comes from the mesh's own joint markers (`joint-r-finger-*`):
+  forearm, hand and three bones a finger, weighted with Blender's automatic
+  (bone heat) weights. The rest pose raises the hand a little at the wrist and
+  draws the fingers together.
+- **The parts are laid on the glove** by ray casting from the bones out to the
+  surface: each sensor channel follows the back of its finger, each pad the
+  curve of its fingertip. They take the glove's weights, so they bend with the
+  fingers. The wrist band is the glove's own surface between two cuts,
+  thickened; the pods are rounded superellipses wrapped round the wrist or
+  the hand.
+- **Materials** are procedural (Cycles): the knit's grain, ribs and creases,
+  the sensor's ladder and the pads' rings come from shader nodes, the display
+  and the mark from the two textures.
+
+Units are metres. In the model's frame the wrist joint is at the origin, +Y
+runs from the elbow to the fingers, +Z out of the back of the hand, and the
+thumb is on −X (a right hand).
+
+## Render
+
+Blender 5.1 or newer, with a GPU that Cycles supports.
+
+```bash
+blender -b --factory-startup --python glove-blender/render_previews.py
+blender -b --factory-startup --python chronos-journey-blender/film/render.py -- --shot exhibit_glove --aspect exhibit
+node scripts/encode-film.mjs
+node scripts/make-motion.mjs   # the motion between the pictures (needs python3 with OpenCV)
 ```
 
-Run that command from the repository root, or use Blender's **File > Open**. Press **Numpad 0** for the saved hero camera. The file includes a `START HERE - GLOVE CONCEPT` text block and an embedded copy of the generator.
+For E-Shara's site (`eshara/`): the hand's 81 frames (about 80 seconds), then its pictures, the
+press pictures and where the parts are (`eshara/src/data/hand.json`):
 
-The Outliner separates `Glove_Base`, `Hand_Rig`, `Finger_Sensors`, `Electronics`, `Controller_Module`, `Battery`, `Wiring`, `Fasteners`, and `Presentation`. All electronics and sensor parts remain separately selectable; nothing has been flattened into one asset mesh.
-
-## Inspect articulation
-
-1. Select `Glove_Hand_Rig` in `Hand_Rig`.
-2. Change the bottom editor to **Dope Sheet**, then select **Action Editor** in its mode dropdown.
-3. Select `PartialClosure` from the action dropdown and set the current frame to **30**. Use `Relaxed` the same way. `OpenHand` restores the authored neutral posture.
-4. `IndividualFlex` tests Index, Middle, Ring, Little, then Thumb at frames **16, 46, 76, 106, 136**. Other fingers remain at rest.
-5. For direct editing, select the armature and choose **Pose Mode**. Each finger has `_01`, `_02`, `_03` joints. Rotate about local X gently toward the palm. Select all pose bones and use **Alt+R** to clear manual rotations.
-
-These are generic articulation demonstrations, **not signs or linguistic gestures**. The wrist and hand bones plus five three-joint chains give 17 bones in total. The rest pose includes natural splay, taper and a small intrinsic finger curve; zero rotations do not mean anatomically straight cylinders.
-
-## Geometry and construction
-
-- The main glove is one connected, closed/manifold surface, including a shallow hollow wrist opening. A shaped palm loft, thenar/ulnar contours, and tapered anatomical finger lofts are fused, relaxed and density-reduced. Temporary construction primitives are not retained as disconnected fingers.
-- The thumb has an oblique CMC/metacarpal segment followed by MCP/IP articulation. The other fingers have independent MCP/PIP/DIP chains.
-- Skin weights blend through the knuckles and joints. Metacarpal/web weights are smoothed on the actual exported mesh, with at most four influences per vertex; no Blender-only corrective modifier is needed for the demonstration poses.
-- Five thin laminated sensor strips have conductive traces, contacts and textile retainers. They use the same finger chains as the glove. Sensor and body geometry remain separate.
-- Paired flexible leads follow the dorsal cloth into five wrist input connectors. MCP routing is skinned; cable undersides are kept outside the cloth. The IMU has a separate routed lead.
-- The approximately 34 × 29 × 13 mm wrist module has a tray, side rails, rear service lid, generic PCB, contacts, small components, charging-port representation and foil-cell compartment beneath the board. The controller/battery bind to `Wrist`; the IMU binds to `Hand`.
-- The textile uses matte PBR materials and an original packed 512 × 512 tangent normal map. Metallic contacts, polymer housings and the small Chronos-red lid use separate materials. There are no emissive/neon effects or transparency layers.
-
-The asset uses metres. Blender coordinates are +Y toward fingertips and +Z toward the back of the hand. GLB export converts to Y-up.
-
-## Deliverables and previews
-
-- `chronos_sign_glove.blend`: editable source, rig and four test actions.
-- `chronos_sign_glove.glb`: actual binary glTF asset, with skin, hierarchy, PBR materials, embedded normal texture and all four clips.
-- `build_glove.py`: reproducible generator.
-- `verify_glove.py`: saved-file, topology, skin, attachment and GLB validation.
-- `preview.html`: isolated Three.js asset viewer, not website integration.
-- `verify_browser.cjs`: browser animation/export test.
-- `textures/fabric_weave_normal.png`: original textile normal texture, also packed into Blender and GLB.
-- `previews/hero.png`, `back.png`, `palm.png`, `side.png`, `electronics.png`, `partially_flexed.png`: Blender review renders.
-- `previews/threejs_*.png`: screenshots of the actual GLB rendered by Three.js.
-- `build_report.json`, `verification_report.json`, `browser_report.json`: measured statistics and test results.
-
-The generated model currently contains **128 mesh objects**, **94,518 triangles**, **17 bones**, four animation clips and one 512 × 512 embedded image. The GLB is approximately **4.5 MB**; exact bytes are recorded in `build_report.json`. Many repeated details share materials; tubes use restrained radial/longitudinal resolution. No camera, light or studio ground is exported.
-
-## Standalone browser review
-
-From the repository root:
-
-```powershell
-python -m http.server 8002
+```bash
+blender -b --factory-startup --python glove-blender/render_fingers.py
+blender -b --factory-startup --python glove-blender/render_fingers.py -- --only open,wrist --lit
+node scripts/encode-hand.mjs
 ```
 
-Open **http://localhost:8002/glove-blender/preview.html**. Choose a clip, scrub its time slider or press Play. Drag to orbit and use the wheel to zoom. This viewer loads the local exported GLB with the project's vendored Three.js and GLTFLoader; it does not alter or embed itself in the Chronos website. Stop the temporary server with **Ctrl+C** when done.
+In the first block, the second command renders the exhibit's 32 frames into `.cache/film/frames/`; the
+encoder turns them into the site's AVIF frames and its still
+(`src/assets/exhibits/glove/`, `src/assets/exhibits/stills/glove.webp`),
+skipping any exhibit that wasn't rendered.
 
-## Regenerate and verify
+## Earlier model
 
-Regeneration overwrites generated glove outputs. Save any manual design edits under a separate filename first.
-
-```powershell
-& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' --background --factory-startup --python-exit-code 1 --python '.\glove-blender\build_glove.py'
-& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' --background '.\glove-blender\chronos_sign_glove.blend' --python-exit-code 1 --python '.\glove-blender\verify_glove.py'
-```
-
-Append `-- --skip-render` to generate without the six Blender renders, or `-- --resolution 1600` for larger previews. Generation saves the open/rest source scene, then exports it; subsequent review renders do not overwrite the saved project.
-
-With the server above running and temporary Playwright tooling already installed in `.qa`:
-
-```powershell
-node glove-blender/verify_browser.cjs
-```
-
-The Blender verifier actually evaluates open, relaxed, partial closure and all five individual flexion poses, measures sensor-to-glove distances, and checks connected/manifold topology, outward normals, weights and exported joint/clip data. The browser verifier actually loads the GLB, checks CPU-skinned vertex movement and independent bone movement, plays the clips, captures screenshots and checks console errors. Test reports distinguish these checks from exhaustive collision testing.
-
-## What still needs design review
-
-This is a first authored concept, not a finished wearable or production hand rig. The fused/decimated anatomical surface is not a hand-retopologized quad mesh. Gentle test poses are verified; extreme fist closure, large thumb opposition, crossed fingers, cloth compression and a complete sign-language movement set are not certified. Some knuckle folds and web deformation would benefit from manual sculpting/retopology and pose-specific correctives. A licensed production hand foundation could be evaluated if those extreme poses become a requirement.
-
-Sensor strips and leads deform with the rig; they are not a physical cable/cloth simulation. Final tailoring patterns, exact sensor neutral axes, service loops, connector pinouts, circuit functionality, cell protection/charging, skin contact and recognition algorithms require engineering validation. The generic PCB is a visual concept, not a copied manufacturer board or tested schematic. No claim of linguistic recognition or translation accuracy is made.
-
-Review the silhouette, finger lengths, thumb orientation, cuff/module size, sensor placement, cable routing, materials, and partial-flex close-up before approving any website integration.
+Until December 2026 the site showed an earlier concept glove
+(`build_glove.py`, `chronos_sign_glove.blend` and `.glb`, a three.js viewer
+and its checks). It is in the repository's history.
