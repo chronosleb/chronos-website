@@ -4,7 +4,7 @@ Source: the official Chronos English content supplied by the user in this conver
 
 ## Program 1: Pre-University Program
 
-> The duration, the schedule and the team size below were replaced on 25 December 2026 by the program's posters: ten sessions from 27 December 2026 to 17 January 2027, from 12 pm, in teams of 2 or 3, $200 for the 10 sessions. The site's facts are in `src/data/programs.js`.
+> The duration, the schedule and the team size below were replaced on 25 December 2026 by the program's posters: ten sessions from 27 December 2026 to 17 January 2027, from 12 pm, in teams of 2 or 3, $200 per student for the 10 sessions. The site's facts are in `src/data/programs.js`.
 
 **Who it's for:** secondary-school students, before university (Grades 11 and 12)
 

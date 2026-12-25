@@ -15,8 +15,8 @@ export const programs = [
     title: "Pre-University Program",
     aud: "Grades 11–12",
     // The first group's dates, time, team size and price are the program's
-    // posters' (Rami, 2026-12-25). They give no end time, and don't say
-    // whether the price is per student or per team: neither does the site.
+    // posters' (Rami, 2026-12-25). They give no end time, so the site
+    // doesn't either. The price is per student (Rami, the same day).
     duration: "10 sessions",
     schedule: "27 December 2026 to 17 January 2027, from 12 pm",
     starts: "2026-12-27",
@@ -24,7 +24,7 @@ export const programs = [
     sessionDays:
       "Sun 27, Mon 28 and Wed 30 December 2026; Sat 2, Mon 4, Tue 5, Sat 9, Sun 10, Sat 16 and Sun 17 January 2027",
     team: "2 or 3 students",
-    price: "$200 for the 10 sessions",
+    price: "$200 per student for the 10 sessions",
     status: "Starts on Sunday 27 December 2026. Sign up with the online form.",
     // The sign-up form (the owners, 2026-12-09).
     signup: "https://forms.gle/1hCwYbcWiopLQEg56",
