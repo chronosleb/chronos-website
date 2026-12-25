@@ -4,18 +4,19 @@
 // ordered dither) and the dots flow into a giant CHRONOS wordmark. The name
 // keeps flowing while it's on screen, and the pointer stirs the dots near it.
 //
-// Smoothness, as in the live site's journey (journey-film.js): the film
-// doesn't jump to where the scroll is; a playhead eases towards it on every
-// screen frame, so a mouse wheel's steps become one continuous motion. While
-// it moves, each picture is a blend of the two nearest frames. Frames are
-// decoded before they're drawn, nearest first, and the canvas is no sharper
-// than the frames themselves.
+// Smoothness: the film doesn't jump to where the scroll is; a playhead eases
+// towards it on every screen frame, so a mouse wheel's steps become one
+// continuous motion, and when the scrolling stops the film plays on a moment,
+// slower and slower (glide.js). The pictures, and the motion drawn between
+// them, are pictures.js; a slow device gets its light way: a smaller canvas,
+// every second picture while it plays fast, and a still landing.
 //
 // With reduced motion or a metered connection the film doesn't play: the
 // page shows the landing, the chapters with their stills and the name in
 // still dots (CSS).
 
-import { scrollToY, smoothScrolling } from "./scroll.js";
+import { GLIDE, GLIDE_LIGHT, SETTLE, glide, onFrame } from "./glide.js";
+import { scrollToY } from "./scroll.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const smooth = (a, b, x) => {
@@ -27,10 +28,11 @@ const HOLD = 0.06; // the share of the scroll that keeps the landing
 const OUT = 0.17; // the share that turns the last shot into the name
 const END = 1 - OUT;
 const HERO_SHOT = 3; // the landing plays the production scene on a loop
-// How quickly the playhead catches up with the scroll. With smooth page
-// scrolling the scroll itself already glides, so the film follows it closer.
-const EASE = 7.5;
-const EASE_SMOOTH = 11;
+// The playhead glides after the scroll (GLIDE), faster the further behind it
+// is, so a jump of several chapters doesn't drag; and at the film's two ends,
+// where the page moves on, faster still.
+const HURRY = 6;
+const AT_ENDS = 9;
 // The landing's loop, blended between frames. The production shot ends where
 // it starts (chronos-journey-blender/film/shots/production.py), so it runs
 // on, always forwards.
@@ -68,8 +70,8 @@ function play(film) {
 
   film.classList.add("is-live");
 
-  // ---- The frames: wide or tall to suit the screen, decoded before use,
-  // nearest first, a few at a time.
+  // ---- The frames: wide or tall to suit the screen, the chapter on screen
+  // and its neighbours first; the landing's comes first of all.
   const shape = () => (innerWidth / innerHeight < 0.9 ? "tall" : "wide");
   const sources = {
     wide: () => import("../journey-frames-wide.js"),
@@ -81,132 +83,69 @@ function play(film) {
   // and the first chapter need are fetched: the page loads light and quiet,
   // and the loop and the rest of the film start the moment they're wanted.
   let engaged = false;
-  let film_ = null; // [[{ url, image, state }] × shots]
-  let queue = [];
-  let loading = 0;
+  let player = null; // pictures.js, once it's here
+  let films = []; // each shot's Pictures
   let drawn = false;
-  const load = (which) =>
-    sources[which]().then(({ default: f }) => {
-      if (which !== aspect) return;
-      film_ = f.frames.map((urls) => urls.map((url) => ({ url })));
-      plan();
-      pump();
-    });
-  // Load order: the shot on screen and its neighbours first, each coarse to
-  // fine (every 8th frame, then every 4th, …), so there's always a frame to
-  // show; the landing's shot comes first of all.
-  const plan = () => {
-    if (!film_) return;
-    const here = Math.min(
-      shots - 1,
-      Math.max(0, Math.floor((current - HOLD) / seg)),
+  let shown = ""; // what's on the canvas
+  let lite = false;
+  const rank = (shot) => {
+    if (!engaged) return shot === HERO_SHOT ? 0 : shot === 0 ? 1 : Infinity;
+    if (shot === HERO_SHOT && current < HOLD) return -1;
+    const here = Math.floor((current - HOLD) / seg);
+    return Math.abs(shot - Math.min(shots - 1, Math.max(0, here)));
+  };
+  let loads = 0;
+  const load = (which) => {
+    const latest = ++loads; // the screen may turn again before this one's here
+    return Promise.all([sources[which](), import("./pictures.js")]).then(
+      ([{ default: f }, module]) => {
+        if (latest !== loads) return;
+        player = module;
+        films = f.frames.map(
+          (frames, shot) =>
+            new player.Pictures(
+              { frames, motion: f.motion[shot] },
+              { rank: () => rank(shot), changed: renew, skip: 2 },
+            ),
+        );
+        renew();
+      },
     );
-    const byDistance = [...film_.keys()].sort(
-      (a, b) => Math.abs(a - here) - Math.abs(b - here),
-    );
-    const order = !engaged
-      ? [HERO_SHOT, 0]
-      : current < HOLD
-        ? [HERO_SHOT, ...byDistance]
-        : byDistance;
-    const next = [];
-    for (const s of new Set(order))
-      for (const stride of [8, 4, 2, 1])
-        for (let i = 0; i < film_[s].length; i += stride)
-          if (!film_[s][i].state) next.push(film_[s][i]);
-    queue = [...new Set(next)];
   };
-  const pump = () => {
-    const limit = aspect === "tall" ? 4 : 6;
-    while (loading < limit && queue.length) {
-      const frame = queue.shift();
-      if (frame.state) continue;
-      frame.state = "loading";
-      loading++;
-      const image = new Image();
-      image.decoding = "async";
-      image.src = frame.url;
-      image
-        .decode()
-        .then(
-          () => {
-            frame.image = image;
-            frame.state = "ready";
-          },
-          () => (frame.state = "failed"),
-        )
-        .then(() => {
-          loading--;
-          painted = -1; // a better frame may be here now
-          pump();
-          wake();
-        });
+  // Something new to draw: a picture is ready, or the light way began.
+  const renew = () => {
+    if (player && lite !== player.light()) {
+      lite = player.light();
+      measure();
     }
+    painted = -1;
+    wake();
   };
-  const list = (shot) => film_?.[shot] ?? null;
-  // Ask again for the frames just ahead of the playhead to be decoded. The
-  // browser can't hold all the film's frames decoded at once and lets some
-  // go; asking ahead, off the main thread, means a frame is ready by the
-  // time it's drawn instead of being decoded in the middle of a scroll.
-  const AHEAD = 12;
-  const warm = (shot, at, dir) => {
-    const l = list(shot);
-    if (!l) return;
-    const c = Math.round(at * (l.length - 1));
-    const now = performance.now();
-    for (let k = -2; k <= AHEAD; k++) {
-      const f = l[c + k * (dir < 0 ? -1 : 1)];
-      if (f?.state !== "ready" || f.warming || now - (f.warm ?? 0) < 1500)
-        continue;
-      f.warming = true;
-      f.image
-        .decode()
-        .catch(() => {})
-        .finally(() => {
-          f.warming = false;
-          f.warm = performance.now();
-        });
-    }
+  const last = (shot) => films[shot]?.last ?? 0;
+  // The pictures on the canvas, bottom first: [pick, alpha]. A point in a
+  // shot, `at`, and where it's going, are 0 to 1.
+  let layers = [];
+  const layer = (shot, at, { to = at, alpha = 1 } = {}) => {
+    const n = last(shot);
+    const pick = films[shot]?.pick(at * n, to * n);
+    if (pick) layers.push([pick, alpha, `${shot} ${pick.key} ${alpha}`]);
+    return Boolean(pick);
   };
-  const count = (shot) => list(shot)?.length ?? 1;
-  // The nearest decoded frame to `index`, or nothing yet.
-  const nearest = (shot, index) => {
-    const l = list(shot);
-    if (!l) return null;
-    index = Math.max(0, Math.min(l.length - 1, index));
-    for (let d = 0; d < l.length; d++) {
-      if (l[index - d]?.state === "ready") return l[index - d];
-      if (l[index + d]?.state === "ready") return l[index + d];
-    }
-    return null;
+  const paint = () => {
+    const key = layers.map((l) => l[2]).join();
+    if (!key || key === shown) return;
+    shown = key;
+    for (const [pick, alpha] of layers)
+      player.draw(ctx, pick, { cover: true, alpha });
   };
-  const cover = (img, alpha = 1) => {
-    if (!img) return false;
-    const w = canvas.width;
-    const h = canvas.height;
-    const iw = img.naturalWidth;
-    const ih = img.naturalHeight;
+  // Until there's a picture, the landing's still.
+  const paintPoster = () => {
+    if (shown || !poster.complete || !poster.naturalWidth) return;
+    const { naturalWidth: iw, naturalHeight: ih } = poster;
+    const { width: w, height: h } = canvas;
     const s = Math.max(w / iw, h / ih);
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(img, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s);
-    ctx.globalAlpha = 1;
-    return true;
-  };
-  // A point in a shot (0–1): at rest, the one nearest frame, crisp; moving,
-  // a blend of the two frames either side, smooth.
-  const paint = (shot, at, alpha, moving) => {
-    const l = list(shot);
-    if (!l) return false;
-    const pos = at * (l.length - 1);
-    const index = moving ? Math.floor(pos) : Math.round(pos);
-    const first = nearest(shot, index);
-    if (!first) return false;
-    cover(first.image, alpha);
-    const part = pos - index;
-    const next = l[index + 1];
-    if (moving && part > 0.02 && next?.state === "ready" && first === l[index])
-      cover(next.image, alpha * part);
-    return true;
+    ctx.drawImage(poster, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s);
+    shown = "poster";
   };
 
   // ---- Where the film is. Measured on resize, not on every frame.
@@ -222,16 +161,28 @@ function play(film) {
     const ratio = Math.min(
       devicePixelRatio || 1,
       2,
-      (aspect === "tall" ? 760 : 1700) / Math.max(1, canvas.clientWidth),
+      ((aspect === "tall" ? 760 : 1700) * (lite ? 0.55 : 1)) /
+        Math.max(1, canvas.clientWidth),
     );
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
+    const w = Math.round(canvas.clientWidth * ratio);
+    const h = Math.round(canvas.clientHeight * ratio);
+    if (canvas.width === w && canvas.height === h) return;
+    canvas.width = w;
+    canvas.height = h;
+    shown = "";
   };
   const scrollProgress = () =>
     Math.min(1, Math.max(0, (scrollY - filmTop + stickTop) / span));
   const onScreen = () => {
     const top = filmTop - scrollY;
     return top < innerHeight && top + film.offsetHeight > 0;
+  };
+  // Where the film comes to rest near `p`: in a chapter, on a whole frame.
+  const settled = (p) => {
+    const q = (p - HOLD) / seg;
+    const i = Math.floor(q);
+    if (i < 0 || i >= shots) return p;
+    return HOLD + (i + onFrame(q - i, last(i))) * seg;
   };
   const goTo = (p) => scrollToY(filmTop - stickTop + p * span);
 
@@ -276,21 +227,16 @@ function play(film) {
   // The last shot as light and dark, once it's decoded.
   const lightOf = (g) => {
     if (g.light) return g.light;
-    const last = nearest(shots - 1, count(shots - 1) - 1);
-    if (!last) return null;
+    const shot = films[shots - 1];
+    const img = shot?.pick(shot.last)?.a;
+    if (!img) return null;
     const c = document.createElement("canvas");
     c.width = g.w;
     c.height = g.h;
     const cc = c.getContext("2d", { willReadFrequently: true });
-    const img = last.image;
-    const s = Math.max(g.w / img.naturalWidth, g.h / img.naturalHeight);
-    cc.drawImage(
-      img,
-      (g.w - img.naturalWidth * s) / 2,
-      (g.h - img.naturalHeight * s) / 2,
-      img.naturalWidth * s,
-      img.naturalHeight * s,
-    );
+    const s = Math.max(g.w / img.width, g.h / img.height);
+    const [iw, ih] = [img.width * s, img.height * s];
+    cc.drawImage(img, (g.w - iw) / 2, (g.h - ih) / 2, iw, ih);
     const d = cc.getImageData(0, 0, g.w, g.h).data;
     g.light = new Float32Array(g.w * g.h);
     for (let i = 0; i < g.light.length; i++)
@@ -351,6 +297,7 @@ function play(film) {
   // moves, and scrolling, resizing or a new frame wakes it.
   let current = 0;
   let target = 0;
+  let moved = 0; // when the scroll last moved the film
   let heroPos = 24; // the poster's frame, so the loop starts from it
   let lastTime = 0;
   let lastFlow = 0;
@@ -364,21 +311,26 @@ function play(film) {
 
   function tick(time) {
     frame = 0;
-    const dt = lastTime ? Math.min(0.065, (time - lastTime) / 1000) : 0.016;
+    const took = lastTime ? (time - lastTime) / 1000 : 0;
+    if (took) player?.pace(took);
+    const dt = took ? Math.min(0.065, took) : 0.016;
     lastTime = time;
-    target = scrollProgress();
+    const scrolled = scrollProgress();
+    if (scrolled !== target) moved = time;
+    target = scrolled;
+    const resting = time - moved > SETTLE;
+    const goal = resting ? settled(target) : target;
     const visible = onScreen() && !document.hidden;
+    const ends = target === 0 || target === 1;
+    const rate =
+      (lite ? GLIDE_LIGHT : GLIDE) * (1 + HURRY * Math.abs(goal - current));
     // Off screen, there's nothing to ease: be where the scroll is.
-    if (!visible) current = target;
-    else
-      current +=
-        (target - current) *
-        (1 - Math.exp(-dt * (smoothScrolling() ? EASE_SMOOTH : EASE)));
-    if (Math.abs(current - target) < 0.00025) current = target;
-    const moving = current !== target;
-    const landing = engaged && visible && current < HOLD * 0.25;
+    current = visible ? glide(current, goal, dt, ends ? AT_ENDS : rate) : goal;
+    if (Math.abs(current - goal) < 0.0001) current = goal;
+    const moving = current !== goal || (visible && !resting);
+    const landing = engaged && visible && !lite && current < HOLD * 0.25;
     if (landing) {
-      const n = count(HERO_SHOT) - 1;
+      const n = last(HERO_SHOT);
       if (n) heroPos = (heroPos + HERO_FPS * dt) % n;
     }
     const flowing = visible && current > END + OUT * 0.7;
@@ -392,35 +344,28 @@ function play(film) {
     const heroTick = landing && time - lastHero > HERO_MS;
     if (heroTick) lastHero = time;
     if (visible && (moving || heroTick || flowTick || painted !== current))
-      render(current, moving || landing, flowTick);
-    if (film_ && moving) {
-      plan();
-      pump();
-      const q = Math.min((current - HOLD) / seg, shots - 1e-6);
-      const shot = Math.max(0, Math.floor(q));
-      const dir = target - current;
-      warm(shot, current < HOLD ? 0 : q - shot, dir);
-      if (q - shot > 0.75 && shot + 1 < shots) warm(shot + 1, 0, 1);
-      if (q - shot < 0.25 && shot > 0) warm(shot - 1, 1, -1);
-    }
-    if (landing) {
-      const n = count(HERO_SHOT) - 1;
-      warm(HERO_SHOT, n ? heroPos / n : 0, 1);
+      render(current, goal, moving, flowTick);
+    // The next shot over is ready before the film gets to it.
+    if (visible && moving && engaged) {
+      const q = (current - HOLD) / seg;
+      const shot = Math.floor(q);
+      if (q - shot > 0.7 && shot + 1 < shots) films[shot + 1]?.pick(0);
+      if (q - shot < 0.3 && shot > 0) films[shot - 1]?.pick(last(shot - 1));
     }
     if (visible && (moving || landing || flowing)) wake();
     else lastTime = 0;
   }
 
-  function render(p, moving, flowTick) {
+  function render(p, goal, moving, flowTick) {
     painted = p;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    let ok;
+    layers = [];
     if (p < HOLD) {
-      const n = count(HERO_SHOT) - 1;
-      ok = paint(HERO_SHOT, n ? heroPos / n : 0, 1, true);
-      if (!ok) ok = cover(poster.complete && poster.naturalWidth && poster);
-      const k = smooth(HOLD * 0.3, HOLD, p);
-      if (k > 0) paint(0, 0, k, false);
+      const n = last(HERO_SHOT);
+      const at = n ? heroPos / n : 0;
+      layer(HERO_SHOT, at, { to: n ? Math.min(1, at + 3 / n) : 0 });
+      const alpha = smooth(HOLD * 0.3, HOLD, p).toFixed(2);
+      if (alpha > 0 && layers.length) layer(0, 0, { alpha });
+      if (!layers.length) paintPoster();
       hero.style.opacity = String(1 - smooth(0, HOLD * 0.7, p));
       hero.style.transform = `translateY(${(-p / HOLD) * 60}px)`;
       hero.style.visibility = "";
@@ -430,11 +375,13 @@ function play(film) {
       const q = Math.min((p - HOLD) / seg, shots - 1e-6);
       const i = Math.floor(q);
       const local = q - i;
-      ok = paint(i, local, 1, moving);
-      if (i < shots - 1 && local > 0.88)
-        paint(i + 1, 0, (local - 0.88) / 0.12, false);
+      const to = Math.min(1, Math.max(0, (goal - HOLD) / seg - i));
+      const ok = layer(i, local, { to });
+      if (ok && i < shots - 1 && local > 0.88)
+        layer(i + 1, 0, { alpha: ((local - 0.88) / 0.12).toFixed(2) });
     }
-    if (ok && !drawn) {
+    paint();
+    if (shown && !drawn) {
       drawn = true;
       film.dataset.filmReady = "true";
     }
@@ -442,13 +389,13 @@ function play(film) {
     const o = Math.max(0, (p - END) / OUT); // 0 → 1 through the ending
     chapters.forEach((c, i) => {
       const local = (p - HOLD - i * seg) / seg;
-      const last = i === shots - 1;
       let a = local < 0 ? 0 : smooth(0, 0.14, local);
-      a = last
-        ? Math.min(a, 1 - smooth(0, 0.1, o))
-        : local > 1.001
-          ? 0
-          : Math.min(a, 1 - smooth(0.82, 0.97, local));
+      a =
+        i === shots - 1
+          ? Math.min(a, 1 - smooth(0, 0.1, o))
+          : local > 1.001
+            ? 0
+            : Math.min(a, 1 - smooth(0.82, 0.97, local));
       c.style.opacity = a.toFixed(3);
       c.style.transform = `translateY(${((1 - a) * 24).toFixed(1)}px)`;
       c.style.visibility = a > 0 ? "visible" : "hidden";
@@ -499,8 +446,6 @@ function play(film) {
     ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"].forEach(
       (type) => removeEventListener(type, engage),
     );
-    plan();
-    pump();
     wake();
   };
   ["pointermove", "pointerdown", "touchstart", "wheel", "keydown"].forEach(
@@ -517,8 +462,8 @@ function play(film) {
   addEventListener("resize", () => {
     if (shape() !== aspect) {
       aspect = shape();
-      film_ = null;
-      queue = [];
+      films.forEach((f) => f.dispose());
+      films = [];
       load(aspect);
     }
     measure();

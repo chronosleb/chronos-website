@@ -12,4 +12,9 @@ export default film(
     query: "?url",
     import: "default",
   }),
+  import.meta.glob("../assets/motion/tall-*.webp", {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }),
 );

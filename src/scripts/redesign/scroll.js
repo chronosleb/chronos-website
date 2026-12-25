@@ -13,9 +13,6 @@ let lenis = null;
 
 const barHeight = () => document.querySelector(".bar")?.offsetHeight ?? 0;
 
-/** Whether the page is scrolling smoothly (Lenis is on). */
-export const smoothScrolling = () => lenis !== null;
-
 /** Scroll to a position on the page, gliding when that's on. */
 export function scrollToY(y) {
   if (lenis) lenis.scrollTo(y);

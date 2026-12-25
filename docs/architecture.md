@@ -165,9 +165,24 @@ Products is an exhibit film
 Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the
 `lenis` package): the wheel and trackpad glide, touch and the keyboard stay
 native, in-page # links glide and keep their address, and reduced motion
-turns it off. The film's playhead eases after the scroll, blends the two
-nearest frames while it moves, and asks for the frames just ahead to be
-decoded before it reaches them. The film takes its playing layout before
+turns it off. The film, the lab's objects (`turntable.js`) and the exhibit
+films don't stop dead with the scroll: they play on for about a second,
+slower and slower, and rest on a whole frame (`src/scripts/redesign/glide.js`
+sets how long).
+
+Their pictures are drawn by `src/scripts/redesign/pictures.js`. It fetches
+them nearest first, keeps them packed, and unpacks only the few about to be
+shown. A film has too few pictures to move smoothly on its own, so a graphics
+chip (WebGL) draws the ones in between: each part of the picture slides along
+its own way to the next, from a small map of the motion in
+`src/assets/motion/`. A slow device gets the light way: a smaller canvas, no
+in-between pictures, a still landing, and only every second picture of the
+film while it plays fast. That's any device without a graphics chip or with
+very little memory, and any on which the film is seen to struggle. A device
+with a chip but under strain draws the in-between pictures only while a film
+moves slowly. After changing a film's pictures, make its map again:
+`node scripts/make-motion.mjs` (a unit test checks they match).
+The film takes its playing layout before
 the first paint (an inline script in `Film.astro`), so nothing shifts as
 it starts; until the visitor first scrolls, touches, moves the mouse or
 presses a key, the landing is a still frame and only its frames and the
