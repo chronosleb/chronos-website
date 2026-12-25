@@ -1,313 +1,449 @@
-// The Work page's projects (src/pages/work.astro): our highlights, then the
-// rest by field, with what we did and who it was for. Chosen and worded with
-// Rami for his INJAZ application (2026-12-17); the source of each fact and
-// the notes for Rami are in his application folder
-// (~/repos/chronos/applications/injaz-2026-12/projects.json), from which
-// to_site.py copies this file. A project's picture is src/assets/work/<id>.*.
+// The Work page (src/pages/work.astro): the company profile that Chronos
+// sends to partners, as a web page. The projects, their order, words and
+// pictures are the profile's own. This file and src/assets/work/ are written
+// by to_site.py in Rami's application folder
+// (~/chronos/applications/injaz-2026-12/), from the profile's sources: change
+// them there. A picture's `look` says how its frame holds it (.work-vis in
+// redesign.css).
 
-/** The fields, in the page's order: a title and the word set in italics. */
+/** What Chronos brings, each leading to the work that shows it. */
+export const AREAS_LEAD =
+  "Chronos is a Lebanese engineering lab and startup incubator in Beirut, with a social purpose: accumulating time and effort into a productive society.";
+export const AREAS = [
+  {
+    title: "STEM, AI and digital skills",
+    text: "Hands-on robotics, electronics and AI content, from school to university.",
+    href: "#pre-university",
+  },
+  {
+    title: "Training and facilitation",
+    text: "Workshops, bootcamps, lab sessions and mentoring for students.",
+    href: "#record",
+  },
+  {
+    title: "Programs and curriculum",
+    text: "Hands-on programs built around one real project, like our Pre-University Program.",
+    href: "/programs/pre-university/",
+  },
+  {
+    title: "Web and app development",
+    text: "Web apps, dashboards and interactive tools, like our live sensor bench, our website and the systems our members have built.",
+    href: "#members-software",
+  },
+  {
+    title: "Entrepreneurship, through making",
+    text: "Taking teams from an idea to a working prototype, as our incubator does.",
+    href: "#e-shara",
+  },
+  {
+    title: "Interactive and visual learning",
+    text: "3D models, simulations and renders, like the exhibits on our website.",
+    href: "#chronos-website",
+  },
+];
+
+/** The groups, in the page's order. */
 export const WORK_GROUPS = [
   {
     id: "highlights",
     title: "Highlights",
-    em: "Highlights",
-  },
-  {
-    id: "products",
-    title: "Products and ventures",
-    em: "ventures",
   },
   {
     id: "robotics",
     title: "Robotics and autonomy",
-    em: "autonomy",
   },
   {
     id: "vision",
-    title: "Vision and AI",
-    em: "AI",
+    title: "Vision, AI and products",
+  },
+  {
+    id: "members-software",
+    title: "Software by our members",
+    note: "Our team members’ own work, from before and alongside Chronos: the software experience they bring to our work.",
   },
 ];
 
-/** The projects. `order` sorts a field's projects, strongest first. */
+/** The projects, in the page's order. */
 export const WORK = [
   {
     id: "pre-university",
     group: "highlights",
-    label: "STEM program · Grades 11–12",
     title: "Pre-University Program",
-    card: "Ten sessions building one robotics project in small teams.",
+    card: "Ten sessions building one rover in small teams.",
     summary:
-      "A ten-session program in which students, in teams of two or three, design, build and test one project combining programming, engineering design, 3D design and printing, electronics, AI and robotics.",
-    part: "The program, its project and its sessions, taught in our lab.",
-    for: "Grade 11 and 12 students choosing a university major.",
-    proofLabel: "Status",
-    proof: "Starts on 27 December 2026; sign-ups are open.",
-    imageFit: "cover",
-    imageBg: "night",
+      "A program of ten sessions in which students, in teams of two or three, design, build and program their own rover, combining programming, engineering design, 3D design and printing, electronics, AI and robotics.",
+    proof:
+      "First group: ten sessions, from 27\u00a0December 2026 to 17\u00a0January 2027.",
+    part: "The program, its sessions and its rover, with parts we design and 3D print in our lab.",
+    for: "For Grade 11 and 12 students choosing a university major.",
     link: {
       href: "https://chronosleb.com/programs/pre-university/",
       text: "The program",
     },
-    order: 2,
+    pictures: [
+      {
+        file: "pre-university-1.jpg",
+        tile: "pre-university-1-tile.jpg",
+      },
+      {
+        file: "pre-university-2.jpg",
+        tile: "pre-university-2-tile.jpg",
+        look: "low",
+      },
+    ],
+    caption: "The rover, as a 3D model.",
+    alt: "A 3D model of the four-wheel rover that the program's teams build",
   },
   {
-    // Named Ishara until 2026-12-24, in the INJAZ application too.
     id: "e-shara",
     group: "highlights",
-    label: "Product development · Inclusion",
     title: "E-Shara, a glove that translates Lebanese Sign Language",
     card: "A wearable glove that translates Lebanese Sign Language.",
     summary:
       "A wearable glove that reads the hand’s movements and translates Lebanese Sign Language. It began as a university capstone and is now developed in our lab.",
+    proof:
+      "Working prototype. We are looking for Deaf signers, schools and partners to develop it with.",
     part: "The product’s development, for Lebanese Sign Language.",
-    for: "Deaf and hard-of-hearing people in Lebanon, and those around them who don’t sign.",
-    proofLabel: "Status",
-    proof: "Working prototype.",
-    imageFit: "cover",
-    imageBg: "night",
+    for: "For Deaf and hard-of-hearing people in Lebanon, and those around them who don’t sign.",
     link: {
       href: "https://chronosleb.com/projects/e-shara/",
       text: "The project",
     },
-    order: 1,
+    pictures: [
+      {
+        file: "e-shara-1.jpg",
+      },
+    ],
+    alt: "The E-Shara glove from the palm and the back, with a close-up of its wrist unit showing the word Hello in Arabic and English",
   },
   {
     id: "landmine-robot",
     group: "highlights",
-    label: "Robotics · Public safety",
     title: "Autonomous landmine detection and extraction robot",
     card: "A demining rover that maps, drives itself and finds mines.",
     summary:
       "A tracked rover with a six-axis arm that maps its surroundings, drives itself and detects landmines.",
+    proof: "Field-tested with dummy mines.",
     part: "All the software: mapping, autonomous navigation, mine detection and control of the arm.",
     for: "Internal project: a Chronos prototype.",
-    proofLabel: "Proof",
-    proof: "Field-tested with dummy mines.",
-    imageFit: "cover",
-    imageBg: "night",
-    order: 3,
-  },
-  {
-    id: "pid-light-tracker",
-    group: "robotics",
-    label: "Robotics · Control",
-    title: "Self-aiming two-axis light tracker",
-    card: "A robot that turns to follow a light source on two axes.",
-    summary:
-      "A two-axis robot that senses where light is coming from and turns to face it, with each axis tuned separately for steady tracking.",
-    part: "Software and system design.",
-    for: "A private client; details confidential.",
-    proofLabel: "Proof",
-    proof: "Built and working, with CAD and a circuit simulation.",
-    imageFit: "cover",
-    imageBg: "night",
-    order: 4,
-  },
-  {
-    id: "rotor-fault-recovery",
-    group: "robotics",
-    label: "Drones · Safety",
-    title: "Fail-safe flight software for drones that lose a rotor",
-    card: "Detects a failing drone rotor in milliseconds and keeps flying.",
-    summary:
-      "Software that tracks how well each of a drone’s rotors still works, detects a failing one within tens of milliseconds and keeps the drone flying, even after it loses a rotor completely.",
-    part: "The detection and recovery algorithms, a simulator, the tests and a technical paper.",
-    for: "Internal project: a Chronos prototype.",
-    proofLabel: "Proof",
-    proof:
-      "In simulation: 200 of 200 faults detected (median 30 ms) and 56 of 56 complete rotor losses recovered.",
-    imageFit: "cover",
-    imageBg: "night",
-    order: 1,
-  },
-  {
-    id: "fpv-drone",
-    group: "highlights",
-    label: "Drones · Hardware",
-    title: "Custom-built drone, flight-tested under GPS jamming",
-    card: "A drone designed, built and tuned from first principles.",
-    summary:
-      "A 5-inch carbon-fibre drone, with its motors, propellers and battery sized from thrust, weight and current calculations, and its flight control tuned for stable flight, GPS hold and return-to-home.",
-    part: "Design, build, tuning and flight testing.",
-    for: "Internal project: a Chronos prototype.",
-    proofLabel: "Proof",
-    proof:
-      "Built and flown; GPS, radio link and flight tested, including under GPS jamming.",
-    imageFit: "cover",
-    imageBg: "night",
-    order: 5,
-  },
-  {
-    id: "imu-bench",
-    group: "robotics",
-    label: "Open source · Sensors",
-    title: "Open-source testing and calibration platform for motion sensors",
-    card: "An open-source tool: plug in a motion sensor and see it in 3D, live.",
-    summary:
-      "A real-time workbench for motion sensors: connect one and see it move as a live 3D model, with its signals, noise and calibration measured.",
-    part: "All of it: sensor drivers, motion tracking, analysis, the 3D dashboard and the tests.",
-    for: "Engineers, students and makers who work with motion sensors.",
-    proofLabel: "Proof",
-    proof:
-      "Published open source under the MIT licence. Streams a real sensor’s data 1,000 times a second; verified on real hardware and in flight simulation.",
-    imageFit: "cover",
-    imageBg: "night",
-    link: {
-      href: "https://github.com/chronosleb/universal-imu-control-dashboard",
-      text: "The code",
-    },
-    order: 2,
-  },
-  {
-    id: "star-tracker",
-    group: "robotics",
-    label: "Astronomy · Product design",
-    title: "Precision star tracker for night-sky photography",
-    card: "A 3D-printed mount that lets a camera follow the stars.",
-    summary:
-      "A 3D-printed camera mount that turns with the sky, so long exposures of the stars stay sharp, with its motion timed from the mechanism’s exact geometry.",
-    part: "The mechanism, the electronics and software, the error models and the printable parts.",
-    for: "A private client; details confidential.",
-    proofLabel: "Status",
-    proof:
-      "Designed and verified in software, with 110 automated tests; not built yet.",
-    imageFit: "cover",
-    imageBg: "night",
-    order: 3,
+    pictures: [
+      {
+        file: "landmine-robot-1.jpg",
+        look: "low wide",
+      },
+      {
+        file: "landmine-robot-2.jpg",
+        look: "right",
+      },
+    ],
   },
   {
     id: "emotion-recognition-autism",
     group: "highlights",
-    label: "Assistive technology · AI",
     title: "Assistive emotion recognition for children with autism",
     card: "A real-time tool that reads facial expressions to support children with autism.",
     summary:
       "A real-time emotion-recognition tool that helps children with autism, and the people around them, read facial expressions. It runs on a small device beside the camera, with no cloud.",
-    part: "The recognition software, and its training data, combined and cleaned from several public datasets.",
-    for: "A private client; details confidential.",
-    proofLabel: "Result",
     proof:
       "About 92% development accuracy; the prototype and concept were acquired after a Gulf-region competition.",
-    imageFit: "cover",
-    imageBg: "night",
-    order: 4,
+    part: "The recognition software, and its training data, combined and cleaned from several public datasets.",
+    for: "For a private client; details confidential.",
+    pictures: [
+      {
+        file: "emotion-recognition-autism-1.jpg",
+      },
+    ],
   },
   {
-    id: "thermal-super-resolution",
-    group: "vision",
-    label: "Computer vision · Edge AI",
-    title: "Real-time AI enhancement for low-cost thermal cameras",
-    card: "Makes a low-cost thermal camera’s video sharper, in real time.",
+    id: "fpv-drone",
+    group: "highlights",
+    title: "Custom-built drone, flight-tested under GPS jamming",
+    card: "A drone designed, built and tuned from first principles.",
     summary:
-      "A small neural network that upscales low-resolution thermal video in real time, so a cheap thermal camera on a drone or robot can do more of the work of an expensive one.",
-    part: "The AI model, its training and running it on board.",
-    for: "A private client; details confidential.",
-    proofLabel: "Proof",
+      "A 5-inch carbon-fibre drone, with its motors, propellers and battery sized from thrust, weight and current calculations, and its flight control tuned for stable flight, GPS hold and return-to-home.",
     proof:
-      "Doubles the resolution in real time: 20–30 frames a second on board a drone.",
-    imageFit: "cover",
-    imageBg: "night",
-    order: 2,
-  },
-  {
-    id: "aerial-super-resolution",
-    group: "vision",
-    label: "Computer vision · Mapping",
-    title: "AI that sharpens satellite and drone imagery",
-    card: "Sharper drone and satellite images, live or across whole maps.",
-    summary:
-      "An AI tool that enlarges drone and satellite images up to four times, for photos, whole map mosaics, video and live cameras, checked against real aircraft photos of the same ground.",
-    part: "The benchmark, the training and the tool.",
-    for: "A private client; details confidential.",
-    proofLabel: "Proof",
-    proof:
-      "On 65 real satellite tiles at 20 cm, it loses 43% less real detail than standard upscaling; live video runs at about 18 frames a second.",
-    imageFit: "cover",
-    imageBg: "night",
-    order: 1,
+      "Built and flown; GPS, radio link and flight tested, including under GPS jamming.",
+    part: "Design, build, tuning and flight testing.",
+    for: "Internal project: a Chronos prototype.",
+    pictures: [
+      {
+        file: "fpv-drone-1.jpg",
+        look: "wide",
+      },
+      {
+        file: "fpv-drone-2.jpg",
+      },
+    ],
   },
   {
     id: "road-speed-audit",
     group: "highlights",
-    label: "Road safety · Computer vision",
     title: "Road-safety speed monitoring for municipalities",
     card: "Measures vehicle speeds on a road from one fixed camera.",
     summary:
       "A tool that measures vehicle speeds on a road from one fixed camera and reports what a municipality needs: average and 85th-percentile speeds and the share of drivers over the limit, each with its uncertainty.",
-    part: "The measurement software, a road-scene simulator to test it against exact speeds, and thirteen experiments.",
-    for: "A private client; details confidential.",
-    proofLabel: "Proof",
     proof:
-      "95% of speed errors within 1.0 km/h on simulated video; not yet checked against radar on a real road.",
-    imageFit: "cover",
-    imageBg: "night",
-    order: 6,
+      "95% of speed errors within 1.0\u00a0km/h on simulated video; not yet checked against radar on a real road.",
+    part: "The measurement software, a road-scene simulator to test it against exact speeds, and thirteen experiments.",
+    for: "For a private client; details confidential.",
+    pictures: [
+      {
+        file: "road-speed-audit-1.jpg",
+        look: "low",
+      },
+    ],
+  },
+  {
+    id: "rotor-fault-recovery",
+    group: "robotics",
+    title: "Fail-safe flight software for drones that lose a rotor",
+    card: "Detects a failing drone rotor in milliseconds and keeps flying.",
+    summary:
+      "Software that tracks how well each of a drone’s rotors still works, detects a failing one within tens of milliseconds and keeps the drone flying, even after it loses a rotor completely.",
+    proof:
+      "In simulation: 200 of 200 faults detected (median 30\u00a0ms) and 56 of 56 complete rotor losses recovered.",
+    part: "The detection and recovery algorithms, a simulator, the tests and a technical paper.",
+    for: "Internal project: a Chronos prototype.",
+    pictures: [
+      {
+        file: "rotor-fault-recovery-1.png",
+        look: "whole",
+      },
+    ],
+  },
+  {
+    id: "imu-bench",
+    group: "robotics",
+    title: "Open-source testing and calibration platform for motion sensors",
+    card: "An open-source tool: plug in a motion sensor and see it in 3D, live.",
+    summary:
+      "A real-time workbench for motion sensors: connect one and see it move as a live 3D model, with its signals, noise and calibration measured.",
+    proof:
+      "Published open source under the MIT licence. Streams a real sensor’s data 1,000 times a second; verified on real hardware and in flight simulation.",
+    part: "All of it: sensor drivers, motion tracking, analysis, the 3D dashboard and the tests.",
+    for: "For engineers, students and makers who work with motion sensors.",
+    link: {
+      href: "https://github.com/chronosleb/universal-imu-control-dashboard",
+      text: "The code",
+    },
+    pictures: [
+      {
+        file: "imu-bench-1.jpg",
+      },
+    ],
+  },
+  {
+    id: "star-tracker",
+    group: "robotics",
+    title: "Precision star tracker for night-sky photography",
+    card: "A 3D-printed mount that lets a camera follow the stars.",
+    summary:
+      "A 3D-printed camera mount that turns with the sky, so long exposures of the stars stay sharp, with its motion timed from the mechanism’s exact geometry.",
+    proof:
+      "Designed and verified in software, with 110 automated tests; not built yet.",
+    part: "The mechanism, the electronics and software, the error models and the printable parts.",
+    for: "For a private client; details confidential.",
+    pictures: [
+      {
+        file: "star-tracker-1.png",
+        look: "whole",
+      },
+    ],
+  },
+  {
+    id: "pid-light-tracker",
+    group: "robotics",
+    title: "Self-aiming two-axis light tracker",
+    card: "A robot that turns to follow a light source on two axes.",
+    summary:
+      "A two-axis robot that senses where light is coming from and turns to face it, with each axis tuned separately for steady tracking.",
+    proof: "Built and working, with CAD and a circuit simulation.",
+    part: "Software and system design.",
+    for: "For a private client; details confidential.",
+    pictures: [
+      {
+        file: "pid-light-tracker-1.jpg",
+      },
+      {
+        file: "pid-light-tracker-2.jpg",
+        look: "low",
+      },
+    ],
+  },
+  {
+    id: "aerial-super-resolution",
+    group: "vision",
+    title: "AI that sharpens satellite and drone imagery",
+    card: "Sharper drone and satellite images, live or across whole maps.",
+    summary:
+      "An AI tool that enlarges drone and satellite images up to four times, for photos, whole map mosaics, video and live cameras, checked against real aircraft photos of the same ground.",
+    proof:
+      "On 65 real satellite tiles at 20\u00a0cm, it loses 43% less real detail than standard upscaling; live video runs at about 18\u00a0frames a second.",
+    part: "The benchmark, the training and the tool.",
+    for: "For a private client; details confidential.",
+    pictures: [
+      {
+        file: "aerial-super-resolution-1.jpg",
+      },
+      {
+        file: "aerial-super-resolution-2.jpg",
+      },
+    ],
+    caption: "Left: the input, at 50 cm. Right: enhanced, at 20 cm.",
+  },
+  {
+    id: "thermal-super-resolution",
+    group: "vision",
+    title: "Real-time AI enhancement for low-cost thermal cameras",
+    card: "Makes a low-cost thermal camera’s video sharper, in real time.",
+    summary:
+      "A small neural network that upscales low-resolution thermal video in real time, so a cheap thermal camera on a drone or robot can do more of the work of an expensive one.",
+    proof:
+      "Doubles the resolution in real time: 20–30\u00a0frames a second on board a drone.",
+    part: "The AI model, its training and running it on board.",
+    for: "For a private client; details confidential.",
+    pictures: [
+      {
+        file: "thermal-super-resolution-1.jpg",
+      },
+      {
+        file: "thermal-super-resolution-2.jpg",
+      },
+    ],
+    caption: "Left: the camera’s picture. Right: enhanced, ×2.",
   },
   {
     id: "chronos-website",
-    group: "products",
-    label: "Web · Interactive 3D",
+    group: "vision",
     title: "The Chronos website, an interactive 3D showcase",
     card: "Our own site, with real 3D exhibits and a scroll-driven rover.",
     summary:
       "Our website: real-time 3D exhibits, films that play as you scroll, and a 3D rover you scroll through that explains its own parts.",
-    part: "Design, 3D models, films and code.",
-    for: "Students, partners and clients getting to know Chronos.",
-    proofLabel: "Proof",
     proof: "Live at chronosleb.com.",
-    imageFit: "cover",
-    imageBg: "night",
+    part: "Design, 3D models, films and code.",
+    for: "For students, partners and clients getting to know Chronos.",
     link: {
       href: "https://chronosleb.com",
       text: "chronosleb.com",
     },
-    order: 1,
+    pictures: [
+      {
+        file: "chronos-website-1.jpg",
+        look: "high",
+      },
+    ],
   },
   {
     id: "easypid",
-    group: "products",
-    label: "Open source · Control",
+    group: "vision",
     title: "easyPID, open-source control software for learners and makers",
     card: "An open-source control library that shows what each part of the controller does.",
     summary:
       "A controller library for electronics projects, with independent loops, protection against windup, filtering and optional automatic tuning. It shows what each part of the controller contributes, so learners can see why a system settles or doesn’t.",
-    part: "The library, its examples and its documentation.",
-    for: "Makers, students and our own projects.",
-    proofLabel: "Proof",
     proof:
       "Published open source under the MIT licence, in the Arduino Library Manager.",
-    imageFit: "cover",
-    imageBg: "night",
-    order: 2,
+    part: "The library, its examples and its documentation.",
+    for: "For makers, students and our own projects.",
+    pictures: [
+      {
+        file: "easypid-1.png",
+      },
+    ],
+  },
+  {
+    id: "ministry-case-management",
+    group: "members-software",
+    title: "Case management system for a Lebanese ministry",
+    card: "A helpdesk that a ministry’s teams use every day.",
+    summary:
+      "A helpdesk and case management system with set steps for each case, user roles and permissions, a form builder, automatic call dispatch, WhatsApp, SMS and email messages, reports, and a mobile app that works without internet.",
+    proof:
+      "About 100 users a day. Delivered with training documents for every role and training sessions on site.",
+    for: "For the Lebanese Ministry of Social Affairs.",
+    pictures: [
+      {
+        file: "ministry-case-management-1.jpg",
+      },
+    ],
+    alt: "A reporting screen with a bar chart and a ring chart",
+  },
+  {
+    id: "touch-chatbot",
+    group: "members-software",
+    title: "Customer service chatbot in Arabic and English",
+    card: "A bilingual chatbot for a mobile operator.",
+    summary:
+      "A chatbot that lets customers do simple tasks such as recharging their line, answers questions with an AI assistant, and passes them to a person when it can’t help.",
+    proof: "Built, and connected to the operator’s own systems.",
+    for: "For Touch, a mobile operator in Lebanon.",
+    pictures: [
+      {
+        file: "touch-chatbot-1.jpg",
+      },
+    ],
+    alt: "Two phone screens of a chatbot, in Arabic and in English",
+  },
+  {
+    id: "cabbis",
+    group: "members-software",
+    title: "Cabbis, a booking and dispatch platform for taxi companies",
+    card: "Apps for passengers and drivers, and a dispatch tool.",
+    summary:
+      "A platform that taxi companies subscribe to: an app for passengers, an app for drivers, and a dispatch tool connected to their call centres.",
+    proof: "In service for about ten years, with up to 4,000\u00a0trips a day.",
+    for: "For taxi companies, one of them in Lebanon.",
+    pictures: [
+      {
+        file: "cabbis-1.jpg",
+      },
+    ],
+    alt: "A taxi booking app on a phone beside a map of numbered taxis",
+  },
+  {
+    id: "drum-lessons-platform",
+    group: "members-software",
+    title: "Online platform for learning the drums",
+    card: "A large library of protected video lessons.",
+    summary:
+      "A website that teaches the drums through a large library of videos, with every frame encrypted to stop the lessons from being copied.",
+    for: "For a private client; details confidential.",
   },
 ];
 
-/** Our members' own record, from before and alongside Chronos, newest first. */
+/** Our members' own record, from before and alongside Chronos. */
+export const RECORD_LEAD =
+  "Our team members’ own achievements, from before and alongside Chronos: the teaching, mentoring and competition experience they bring to our work.";
+export const FIGURES = [
+  {
+    n: "250–400",
+    lead: "participants a year",
+    text: "in technical bootcamps on NASA data, at NASA Space Apps Beirut, 2021–2024, as lead technical organiser and mentor.",
+  },
+  {
+    n: "6 times",
+    lead: "in the global top 10,",
+    text: "by teams mentored at NASA Space Apps Beirut.",
+  },
+  {
+    n: "2nd",
+    lead: "of more than 95 teams,",
+    text: "in Future Engineers at World Robot Olympiad Lebanon, 2023, with a self-driving car built in 20 days.",
+  },
+];
 export const RECORD = [
   {
     when: "2026",
-    where: "CodewithSerah bootcamp and LAU Byblos",
+    where: "CodewithSerah bootcamp and LAU Byblos.",
     what: "Sessions on Git and GitHub and on “The Long Way into AI”, then a hands-on Git workshop for the LAU Byblos Software Engineering Club.",
   },
   {
     when: "2025",
-    where: "GDG DevFest Tripoli",
+    where: "GDG DevFest Tripoli.",
     what: "A talk on running multimodal AI assistants on small hardware.",
   },
   {
     when: "2021–2024",
-    where: "NASA Space Apps Beirut",
-    what: "Lead technical organiser and mentor: ran technical bootcamps on NASA data for 250–400 participants a year, and mentored teams that reached the global top 10 six times.",
-  },
-  {
-    when: "2021–2024",
-    where: "National Physics Day",
+    where: "National Physics Day.",
     what: "Founded and led it across four universities: UOB, LAU, AUB and LU.",
-  },
-  {
-    when: "2023",
-    where: "World Robot Olympiad Lebanon",
-    what: "Second place in Future Engineers, among more than 95 teams, with a self-driving car built in 20 days.",
   },
 ];

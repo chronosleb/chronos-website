@@ -1,21 +1,33 @@
-// The Work page's pictures (src/assets/work/, one per project, named after
-// its id in src/data/work.js). A project without a file gets a panel with
-// its field instead.
+// The Work page's pictures (src/assets/work/), by the file names that
+// src/data/work.js gives.
 
 /** @type {Record<string, import("astro").ImageMetadata>} */
-const files = import.meta.glob("../../assets/work/*.{jpg,jpeg,png,webp}", {
+const files = import.meta.glob("../../assets/work/*.{jpg,png}", {
   eager: true,
   import: "default",
 });
 
 /**
- * A project's picture, by its id.
- * @param {string} id
- * @returns {import("astro").ImageMetadata | undefined}
+ * A picture, by its file name.
+ * @param {string} file
+ * @returns {import("astro").ImageMetadata}
  */
-export function pictureOf(id) {
-  const found = Object.keys(files).find((path) =>
-    path.slice(path.lastIndexOf("/") + 1).startsWith(`${id}.`),
+export function picture(file) {
+  const found = files[`../../assets/work/${file}`];
+  if (!found) throw new Error(`No picture src/assets/work/${file}`);
+  return found;
+}
+
+/**
+ * Whether a project has two pictures, both wide.
+ * @param {{ pictures?: { file: string }[] }} project
+ */
+export function isWidePair({ pictures = [] }) {
+  return (
+    pictures.length === 2 &&
+    pictures.every(({ file }) => {
+      const { width, height } = picture(file);
+      return width / height > 1.3;
+    })
   );
-  return found ? files[found] : undefined;
 }

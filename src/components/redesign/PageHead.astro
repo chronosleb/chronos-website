@@ -16,8 +16,9 @@ import { sectionOf } from "../../data/redesign.js";
 import { breadcrumbs } from "../../data/seo.js";
 import { cutPoint } from "../../scripts/redesign/short.js";
 
-// Props: route, the page from src/data/routes.js.
-const { route } = Astro.props;
+// Props: route, the page from src/data/routes.js; cover, to make the head a
+// cover: dark, with its picture out to the page's edge (the Work page).
+const { route, cover = false } = Astro.props;
 const section = sectionOf(route);
 const trail = breadcrumbs(route);
 const last = trail.length - 1;
@@ -45,7 +46,9 @@ const text = rendered.includes("<")
 const cut = text === null ? null : cutPoint(text);
 ---
 
-<header class="band b-light page-head">
+<header
+  class:list={["band", "page-head", cover ? "b-deep page-cover" : "b-light"]}
+>
   <div class:list={["wrap", "page-head-in", { "has-visual": hasVisual }]}>
     <div class="page-head-text">
       <a class="page-back" href={`/#${section.id}`} data-back>
