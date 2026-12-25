@@ -423,34 +423,34 @@ export const RECORD_LEAD =
 export const FIGURES = [
   {
     n: "250–400",
-    lead: "participants a year",
-    text: "in technical bootcamps on NASA data, at NASA Space Apps Beirut, 2021–2024, as lead technical organiser and mentor.",
+    lead: "people a year at NASA Space Apps Beirut,",
+    text: "a weekend contest to solve real problems with NASA’s data. One of our members led its technical side and trained the teams, 2021–2024.",
   },
   {
     n: "6 times",
-    lead: "in the global top 10,",
-    text: "by teams mentored at NASA Space Apps Beirut.",
+    lead: "a team our members mentored there reached the world’s top\u00a010.",
+    text: "The contest runs in cities around the world.",
   },
   {
-    n: "2nd",
-    lead: "of more than 95 teams,",
-    text: "in Future Engineers at World Robot Olympiad Lebanon, 2023, with a self-driving car built in 20 days.",
+    n: "2nd place",
+    lead: "of more than 95 teams at World Robot Olympiad Lebanon, 2023,",
+    text: "a student robotics contest. The task was a car that drives itself; our members built theirs in 20 days.",
   },
 ];
 export const RECORD = [
   {
     when: "2026",
-    where: "CodewithSerah bootcamp and LAU Byblos.",
-    what: "Sessions on Git and GitHub and on “The Long Way into AI”, then a hands-on Git workshop for the LAU Byblos Software Engineering Club.",
+    where: "Workshops for student coders.",
+    what: "How to save and share code with Git and GitHub, and how to start in AI, at the CodewithSerah bootcamp and LAU Byblos.",
   },
   {
     when: "2025",
-    where: "GDG DevFest Tripoli.",
-    what: "A talk on running multimodal AI assistants on small hardware.",
+    where: "DevFest Tripoli, a Google Developer Groups event.",
+    what: "A talk on running AI on small computers.",
   },
   {
     when: "2021–2024",
     where: "National Physics Day.",
-    what: "Founded and led it across four universities: UOB, LAU, AUB and LU.",
+    what: "Founded at RHU and led at Balamand, LAU, AUB and the Lebanese University.",
   },
 ];
