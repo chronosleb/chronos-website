@@ -182,7 +182,8 @@ test("structured data describes the organisation, the site, each page, its progr
         expect(instance.location.address.streetAddress).toBe(STREET);
         expect(instance.location.address.addressLocality).toBe("Beirut");
         expect(item.educationalLevel).toBe(program.aud);
-        expect(item.timeRequired).toBe(program.timeRequired);
+        expect(instance.startDate).toBe(program.starts);
+        expect(instance.endDate).toBe(program.ends);
       }
       const crumbs = byId.get(webpage.breadcrumb["@id"]);
       expect(crumbs.itemListElement.map((c) => c.name)).toEqual([

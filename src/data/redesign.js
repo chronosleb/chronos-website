@@ -74,13 +74,12 @@ export const PROGRAM_STAGES = ["School", "University", "Startup", "Industry"];
  * texts (programs.js) says in a few words what it gives: its goal, or the
  * first sentence of its detail.
  * @type {Record<string, { exhibit: string, topic: string, stage: number,
- *   about: "goal" | "detail", team?: string, also?: string[] }>}
+ *   about: "goal" | "detail", also?: string[] }>}
  */
 const PROGRAM_EXTRA = {
   "pre-university": {
     exhibit: "rover",
     topic: "Academic programs",
-    team: "No more than three",
     stage: 0,
     about: "goal",
   },
@@ -159,7 +158,7 @@ export const PROGRAMS = programs.map((p) => {
     facts: [
       ["Duration", p.duration],
       ["Schedule", p.schedule],
-      ...(extra.team ? [["Team", extra.team]] : []),
+      ...(p.team ? [["Team", p.team]] : []),
     ],
   };
 });
