@@ -5977,6 +5977,23 @@ ol.page-toc {
   #members-software .work-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  /* Five: the two before-and-after pairs, then three, as in the profile. */
+  #vision .work-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  #vision .work-tile {
+    grid-column: span 2;
+  }
+
+  #vision .work-tile:nth-of-type(-n + 2) {
+    grid-column: span 3;
+  }
+
+  #vision .work-tile:nth-of-type(-n + 2) .work-vis {
+    aspect-ratio: 2 / 1;
+  }
 }
 
 .work-vis {
@@ -6193,7 +6210,8 @@ ol.page-toc {
 }
 
 @media (max-width: 1100px) {
-  /* Two columns: the first of three takes the whole row. */
+  /* Two columns: the first of an odd number takes the whole row. */
+  #vision .work-tile:first-child,
   #members-software .work-tile:first-child {
     grid-column: 1 / -1;
   }
@@ -6277,6 +6295,7 @@ ol.page-toc {
     aspect-ratio: 16 / 10;
   }
 
+  #vision .work-tile:first-child .work-vis,
   #members-software .work-tile:first-child .work-vis {
     aspect-ratio: 16 / 9;
   }
