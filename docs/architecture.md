@@ -165,9 +165,11 @@ Products is an exhibit film
 Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the
 `lenis` package): the wheel and trackpad glide, touch and the keyboard stay
 native, in-page # links glide and keep their address, and reduced motion
-turns it off. The film's playhead eases after the scroll, blends the two
-nearest frames while it moves, and asks for the frames just ahead to be
-decoded before it reaches them. The film takes its playing layout before
+turns it off. The film, the lab's objects (`turntable.js`) and the exhibit
+films don't stop dead with the scroll: they play on for about a second,
+slower and slower, blending the two nearest frames, and rest on a whole frame
+(`src/scripts/redesign/glide.js` sets how long). The film also asks for the
+frames just ahead to be decoded before it reaches them. The film takes its playing layout before
 the first paint (an inline script in `Film.astro`), so nothing shifts as
 it starts; until the visitor first scrolls, touches, moves the mouse or
 presses a key, the landing is a still frame and only its frames and the

@@ -5,7 +5,7 @@
 // or following a link to it on the page, opens them. The object in the
 // details turns under the pointer, by dragging on a touch screen, or swings
 // slowly by itself; with reduced motion it stays as its still.
-import { Turntable } from "./lab.js";
+import { HAND, Turntable } from "./turntable.js";
 import { jumpToY, scrollToY } from "./scroll.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -143,7 +143,7 @@ export function startTiles() {
     films ??= import("../exhibit-frames.js").then((m) => m.films);
     films.then((all) => {
       const film = all[canvas.dataset.spin];
-      if (film) tables.set(panel, new Turntable(canvas, film.frames));
+      if (film) tables.set(panel, new Turntable(canvas, film.frames, HAND));
     });
   }
   let hand = false;

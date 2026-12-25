@@ -6,6 +6,7 @@
 // A still of the exhibit is in the page itself (src/pages/programs/
 // index.astro). On a large screen with motion allowed the film loads over it,
 // coarse to fine; elsewhere one frame is all it needs.
+import { SETTLE, glide, mix, onFrame } from "./redesign/glide.js";
 import { watchVisibility } from "../three/visibility.js";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -34,6 +35,8 @@ export class ExhibitFilm {
     this.cinematic = false;
     this.distance = 0;
     this.time = 0.5; // where the film is, 0-1
+    this.moved = 0; // when the page last moved it
+    this.ticked = 0;
     this.loading = 0;
     this.queue = [];
     this.frame = 0;
@@ -81,6 +84,7 @@ export class ExhibitFilm {
    * a stage (a large screen with motion allowed) or are ordinary sections.
    */
   setProgress(distance, cinematic = false) {
+    if (distance !== this.distance) this.moved = performance.now();
     this.distance = distance;
     this.cinematic = cinematic && !this.motion.matches;
     this.plan();
@@ -135,17 +139,29 @@ export class ExhibitFilm {
     }
   }
 
-  tick() {
+  tick(now) {
     this.frame = 0;
     if (!this.alive) return;
-    // Half a scene either side of this one, the film runs start to finish.
-    const target = this.cinematic
-      ? clamp(0.5 - this.distance * 0.5, 0, 1)
-      : 0.5;
-    this.time += (target - this.time) * (this.cinematic ? 0.22 : 1);
-    if (Math.abs(target - this.time) < 0.0005) this.time = target;
+    const seconds = this.ticked
+      ? Math.min(0.05, (now - this.ticked) / 1000)
+      : 0;
+    this.ticked = now;
+    const last = this.frames.length - 1;
+    const resting = !this.cinematic || now - this.moved > SETTLE;
+    // Half a scene either side of this one, the film runs start to finish,
+    // and glides to rest on a whole frame when the page stops.
+    let target = this.cinematic ? clamp(0.5 - this.distance * 0.5, 0, 1) : 0.5;
+    if (resting) target = onFrame(target, last);
+    // Off screen, there's nothing to ease: be where the page is.
+    this.time =
+      this.cinematic && this.visible
+        ? glide(this.time, target, seconds)
+        : target;
+    if (Math.abs(target - this.time) * last < 0.02) this.time = target;
     this.draw();
-    if (this.time !== target) this.frame = requestAnimationFrame(this.tick);
+    if (this.time !== target || !resting)
+      this.frame = requestAnimationFrame(this.tick);
+    else this.ticked = 0;
   }
 
   resize() {
@@ -172,10 +188,14 @@ export class ExhibitFilm {
   draw() {
     const { width, height } = this.canvas;
     if (!this.alive || !width || !height) return;
-    const [frame, index] = this.nearest(
-      Math.round(this.time * (this.frames.length - 1)),
-    );
+    const pos = this.time * (this.frames.length - 1);
+    const [frame, index] = this.nearest(Math.round(pos));
     if (!frame) return;
+    // Between two frames that are both here, a mix of them.
+    const part = pos % 1;
+    const a = this.frames[Math.floor(pos)].image;
+    const b = this.frames[Math.ceil(pos)].image;
+    const mixed = a && b && part > 0.02 && part < 0.98;
     // The whole subject, as large as fits: never cropped.
     const image = frame.image;
     const scale = Math.min(
@@ -186,8 +206,8 @@ export class ExhibitFilm {
     const h = image.naturalHeight * scale;
     const x = (width - w) / 2;
     const y = (height - h) / 2;
-    this.context.clearRect(0, 0, width, height);
-    this.context.drawImage(image, x, y, w, h);
+    if (mixed) mix(this.context, a, b, part, x, y, w, h);
+    else mix(this.context, image, null, 0, x, y, w, h);
     if (this.labels) {
       const css = width / this.holder.clientWidth;
       this.placeLabels(index, x / css, y / css, w / css, h / css);

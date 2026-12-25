@@ -378,6 +378,51 @@ test("the homepage film plays, ends in the name in dots, and can be skipped", as
     .toBeGreaterThan(100);
 });
 
+test("the film and the lab's objects play on a moment when the scrolling stops, then rest", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await go(page, "home");
+  await page.mouse.move(700, 450);
+  // Scroll steadily through a stretch of the page and stop dead; then look at
+  // what the canvas shows right away, a little later, and once it's at rest.
+  const watch = (section, canvas, from) =>
+    page.evaluate(
+      async ([section, canvas, from]) => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const el = document.querySelector(section);
+        const top = el.getBoundingClientRect().top + scrollY;
+        const span = el.offsetHeight - innerHeight;
+        const to = (p) =>
+          scrollTo({ top: top + span * p, behavior: "instant" });
+        to(from);
+        await wait(2500);
+        for (let i = 1; i <= 30; i++) {
+          to(from + i * 0.003);
+          await new Promise(requestAnimationFrame);
+        }
+        const shows = () => document.querySelector(canvas).toDataURL();
+        const seen = [];
+        for (const ms of [0, 250, 2750, 500]) {
+          await wait(ms);
+          seen.push(shows());
+        }
+        return {
+          playsOn: seen[0] !== seen[1] && seen[1] !== seen[2],
+          rests: seen[2] === seen[3],
+        };
+      },
+      [section, canvas, from],
+    );
+  const smooth = { playsOn: true, rests: true };
+  expect(await watch(".film", ".film-canvas", 0.3)).toEqual(smooth);
+  await page.locator("#lab").scrollIntoViewIfNeeded();
+  await expect(page.locator("#lab canvas.on").first()).toBeAttached();
+  expect(await watch("#lab", ".reel-panel:nth-child(2) canvas", 0.2)).toEqual(
+    smooth,
+  );
+});
+
 test("when the film's frames can't load, the landing and the chapters still show", async ({
   page,
   errors,

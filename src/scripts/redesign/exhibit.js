@@ -2,7 +2,7 @@
 // the pointer, by dragging on a touch screen, or swings slowly by itself
 // while on screen, like the Services page's. Its 32 frames load once it
 // comes near the screen. With reduced motion it stays as its still.
-import { Turntable } from "./lab.js";
+import { HAND, Turntable } from "./turntable.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 let started = false;
@@ -25,7 +25,7 @@ function startOne(figure) {
   const load = () =>
     import("../exhibit-frames.js").then(({ films }) => {
       const film = films[canvas.dataset.spin];
-      if (film) table = new Turntable(canvas, film.frames);
+      if (film) table = new Turntable(canvas, film.frames, HAND);
       kick();
     });
 

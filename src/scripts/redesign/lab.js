@@ -5,9 +5,9 @@
 // is a row of its own to swipe or scroll, and the objects turn as it moves.
 // With reduced motion the objects stay as their stills.
 //
-// A turntable draws one exhibit's 32 frames (src/assets/exhibits/<kind>/,
-// via exhibit-frames.js) on a canvas, picked by a position from 0 to 1.
-// The frames load only once the section comes near the screen.
+// Each object is a turntable (turntable.js), which plays on a moment when the
+// scrolling stops. It loads with its frames, once the section comes near the
+// screen.
 import { scrollToY } from "./scroll.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -17,75 +17,6 @@ const clamp = (v) => Math.min(1, Math.max(0, v));
 // panel settles and the last (the call to action) stays in view a moment.
 const REST_IN = 0.04;
 const REST_OUT = 0.1;
-
-/** One exhibit's frames on a canvas, by a position from 0 to 1. */
-export class Turntable {
-  constructor(canvas, urls) {
-    this.canvas = canvas;
-    this.context = canvas.getContext("2d");
-    this.frames = urls.map((url) => ({ url, image: null }));
-    this.t = 0.5;
-    this.last = null;
-    new ResizeObserver(() => this.paint(true)).observe(canvas);
-    // Coarse to fine: every 16th frame first, so there's always one to show.
-    const order = [];
-    for (const stride of [16, 8, 4, 2, 1])
-      for (let i = 0; i < this.frames.length; i += stride)
-        if (!order.includes(i)) order.push(i);
-    let busy = 0;
-    const next = () => {
-      while (busy < 3 && order.length) {
-        const frame = this.frames[order.shift()];
-        busy++;
-        const image = new Image();
-        image.decoding = "async";
-        image.src = frame.url;
-        image
-          .decode()
-          .then(() => {
-            frame.image = image;
-            this.paint(true);
-          })
-          .catch(() => {})
-          .finally(() => {
-            busy--;
-            next();
-          });
-      }
-    };
-    next();
-  }
-
-  set(t) {
-    this.t = clamp(t);
-    this.paint(false);
-  }
-
-  paint(force) {
-    const n = this.frames.length;
-    const want = Math.round(this.t * (n - 1));
-    let image = null;
-    for (let d = 0; d < n && !image; d++)
-      image = this.frames[want - d]?.image || this.frames[want + d]?.image;
-    if (!image || (!force && image === this.last)) return;
-    this.last = image;
-    const c = this.canvas;
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    const w = Math.round(c.clientWidth * ratio);
-    const h = Math.round(c.clientHeight * ratio);
-    if (!w || !h) return;
-    if (c.width !== w || c.height !== h) {
-      c.width = w;
-      c.height = h;
-    }
-    const s = Math.min(w / image.naturalWidth, h / image.naturalHeight);
-    const dw = image.naturalWidth * s;
-    const dh = image.naturalHeight * s;
-    this.context.clearRect(0, 0, w, h);
-    this.context.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
-    c.classList.add("on");
-  }
-}
 
 export function startLab() {
   const root = document.querySelector("#lab.reel");
@@ -205,7 +136,10 @@ export function startLab() {
     ([entry]) => {
       if (!entry.isIntersecting) return;
       near.disconnect();
-      import("../exhibit-frames.js").then(({ films }) => {
+      Promise.all([
+        import("../exhibit-frames.js"),
+        import("./turntable.js"),
+      ]).then(([{ films }, { Turntable }]) => {
         root.querySelectorAll("canvas[data-spin]").forEach((canvas) => {
           const film = films[canvas.dataset.spin];
           if (film) turntables.set(canvas, new Turntable(canvas, film.frames));

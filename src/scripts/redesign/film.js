@@ -6,8 +6,10 @@
 //
 // Smoothness, as in the live site's journey (journey-film.js): the film
 // doesn't jump to where the scroll is; a playhead eases towards it on every
-// screen frame, so a mouse wheel's steps become one continuous motion. While
-// it moves, each picture is a blend of the two nearest frames. Frames are
+// screen frame, so a mouse wheel's steps become one continuous motion, and
+// when the scrolling stops the film plays on a moment, slower and slower
+// (glide.js). While it moves, each picture is a blend of the two nearest
+// frames. Frames are
 // decoded before they're drawn, nearest first, and the canvas is no sharper
 // than the frames themselves.
 //
@@ -15,7 +17,8 @@
 // page shows the landing, the chapters with their stills and the name in
 // still dots (CSS).
 
-import { scrollToY, smoothScrolling } from "./scroll.js";
+import { GLIDE, SETTLE, glide, onFrame } from "./glide.js";
+import { scrollToY } from "./scroll.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const smooth = (a, b, x) => {
@@ -27,10 +30,11 @@ const HOLD = 0.06; // the share of the scroll that keeps the landing
 const OUT = 0.17; // the share that turns the last shot into the name
 const END = 1 - OUT;
 const HERO_SHOT = 3; // the landing plays the production scene on a loop
-// How quickly the playhead catches up with the scroll. With smooth page
-// scrolling the scroll itself already glides, so the film follows it closer.
-const EASE = 7.5;
-const EASE_SMOOTH = 11;
+// The playhead glides after the scroll (GLIDE), faster the further behind it
+// is, so a jump of several chapters doesn't drag; and at the film's two ends,
+// where the page moves on, faster still.
+const HURRY = 6;
+const AT_ENDS = 9;
 // The landing's loop, blended between frames. The production shot ends where
 // it starts (chronos-journey-blender/film/shots/production.py), so it runs
 // on, always forwards.
@@ -233,6 +237,13 @@ function play(film) {
     const top = filmTop - scrollY;
     return top < innerHeight && top + film.offsetHeight > 0;
   };
+  // Where the film comes to rest near `p`: in a chapter, on a whole frame.
+  const settled = (p) => {
+    const q = (p - HOLD) / seg;
+    const i = Math.floor(q);
+    if (i < 0 || i >= shots) return p;
+    return HOLD + (i + onFrame(q - i, count(i) - 1)) * seg;
+  };
   const goTo = (p) => scrollToY(filmTop - stickTop + p * span);
 
   // ---- The ending's dither: the dots' grid, the wordmark as a mask on it,
@@ -351,6 +362,7 @@ function play(film) {
   // moves, and scrolling, resizing or a new frame wakes it.
   let current = 0;
   let target = 0;
+  let moved = 0; // when the scroll last moved the film
   let heroPos = 24; // the poster's frame, so the loop starts from it
   let lastTime = 0;
   let lastFlow = 0;
@@ -366,16 +378,18 @@ function play(film) {
     frame = 0;
     const dt = lastTime ? Math.min(0.065, (time - lastTime) / 1000) : 0.016;
     lastTime = time;
-    target = scrollProgress();
+    const scrolled = scrollProgress();
+    if (scrolled !== target) moved = time;
+    target = scrolled;
+    const resting = time - moved > SETTLE;
+    const goal = resting ? settled(target) : target;
     const visible = onScreen() && !document.hidden;
+    const ends = target === 0 || target === 1;
+    const rate = GLIDE * (1 + HURRY * Math.abs(goal - current));
     // Off screen, there's nothing to ease: be where the scroll is.
-    if (!visible) current = target;
-    else
-      current +=
-        (target - current) *
-        (1 - Math.exp(-dt * (smoothScrolling() ? EASE_SMOOTH : EASE)));
-    if (Math.abs(current - target) < 0.00025) current = target;
-    const moving = current !== target;
+    current = visible ? glide(current, goal, dt, ends ? AT_ENDS : rate) : goal;
+    if (Math.abs(current - goal) < 0.0001) current = goal;
+    const moving = current !== goal || (visible && !resting);
     const landing = engaged && visible && current < HOLD * 0.25;
     if (landing) {
       const n = count(HERO_SHOT) - 1;
@@ -398,7 +412,7 @@ function play(film) {
       pump();
       const q = Math.min((current - HOLD) / seg, shots - 1e-6);
       const shot = Math.max(0, Math.floor(q));
-      const dir = target - current;
+      const dir = goal - current;
       warm(shot, current < HOLD ? 0 : q - shot, dir);
       if (q - shot > 0.75 && shot + 1 < shots) warm(shot + 1, 0, 1);
       if (q - shot < 0.25 && shot > 0) warm(shot - 1, 1, -1);
