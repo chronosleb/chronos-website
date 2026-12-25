@@ -570,6 +570,110 @@
   }
 }
 
+/* The one line on phones that stands in for the ten captions and the longer
+   note under the applications. */
+.curriculum-phone-note {
+  display: none;
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Phones: the short version. Each session keeps its number, title, picture
+   and topics; the captions stay for screen readers. The applications become
+   a small film beside a name and one sentence. */
+@media (max-width: 699px) {
+  .curriculum-story {
+    margin-top: 28px;
+  }
+
+  .curriculum-chapter > article {
+    gap: 12px;
+    padding-block: 26px;
+  }
+
+  .curriculum-chapter-meta {
+    margin-bottom: 8px;
+  }
+
+  .curriculum-visual .curriculum-figcaption,
+  .curriculum-topics-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .curriculum-purpose,
+  .curriculum-track-sensors,
+  .curriculum-sim-readout,
+  .curriculum-demo-note {
+    display: none;
+  }
+
+  .curriculum-topics {
+    margin-top: 0;
+  }
+
+  .curriculum-topics li {
+    padding-block: 3px;
+  }
+
+  .curriculum-topics li::before {
+    top: 14px;
+  }
+
+  .curriculum-chapter-body .more {
+    margin-top: 12px;
+  }
+
+  .curriculum-tracks {
+    margin-top: 12px;
+  }
+
+  .curriculum-track-intro {
+    margin: 10px 0 4px;
+  }
+
+  .curriculum-track-grid {
+    gap: 20px;
+  }
+
+  .curriculum-track {
+    display: grid;
+    grid-template-columns: 42% minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 16px;
+  }
+
+  .curriculum-sim {
+    grid-row: 1 / span 2;
+    margin: 0;
+  }
+
+  .curriculum-track-grid h4 {
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .curriculum-track-number {
+    margin-right: 6px;
+    font-size: 20px;
+  }
+
+  .curriculum-track-grid p {
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+
+  .curriculum-phone-note {
+    display: block;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .curriculum-stage.is-entering .curriculum-frame {
     animation: curriculum-enter 0.45s var(--ease);

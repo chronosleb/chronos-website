@@ -57,6 +57,7 @@ test("curriculum tells the ten sessions as a scroll story at every width", async
   for (const width of [1440, 820, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const wide = width >= 1000;
+    const phone = width < 700;
     for (const [i, session] of sessions.entries()) {
       const slide = chapter(root, session.n);
       await expect(slide.getByRole("heading", { level: 3 })).toHaveText(
@@ -98,7 +99,24 @@ test("curriculum tells the ten sessions as a scroll story at every width", async
         await expect(aside.locator("[data-curriculum-stage]")).toBeHidden();
       }
       await expect(slide.locator("canvas")).toBeHidden();
+      // Phones keep the number, title, picture and topics. The caption is
+      // there for screen readers only, and the sentence is left out.
+      await expect(slide.locator(".curriculum-topics")).toBeVisible();
+      await expect(slide.locator(".curriculum-purpose")).toBeVisible({
+        visible: !phone,
+      });
+      if (phone)
+        expect(
+          (await slide.locator(".curriculum-figcaption").boundingBox()).width,
+        ).toBeLessThanOrEqual(1);
     }
+    // One line says for all the pictures what the captions say one by one.
+    await expect(root.locator(".curriculum-phone-note")).toBeVisible({
+      visible: phone,
+    });
+    await expect(root.locator(".curriculum-demo-note")).toBeVisible({
+      visible: !phone,
+    });
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -465,13 +483,24 @@ test("the three Blender application films load on screen, play and pause", async
   await page.waitForTimeout(300);
   expect(await frames()).toEqual(still);
 
-  // On a phone they stack, one full-width simulation per track.
+  // On a phone they stack: a small simulation beside each track's name and
+  // one sentence, without the sensors and the readings.
   await page.setViewportSize({ width: 390, height: 844 });
   const boxes = await sims.evaluateAll((all) =>
     all.map((c) => c.getBoundingClientRect().toJSON()),
   );
   expect(boxes[1].top).toBeGreaterThan(boxes[0].bottom);
-  expect(boxes[0].width).toBeGreaterThan(300);
+  expect(boxes[0].width).toBeGreaterThan(130);
+  expect(boxes[0].width).toBeLessThan(200);
+  for (const [i, track] of applicationTracks.entries()) {
+    const card = tracks.locator(".curriculum-track").nth(i);
+    const name = await card.getByRole("heading", { level: 4 }).boundingBox();
+    expect(name.x).toBeGreaterThan(boxes[i].right);
+    expect(name.y).toBeLessThan(boxes[i].bottom);
+    await expect(card.getByText(track.application).last()).toBeVisible();
+    await expect(card.locator(".curriculum-track-sensors")).toBeHidden();
+    await expect(readouts.nth(i)).toBeHidden();
+  }
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
