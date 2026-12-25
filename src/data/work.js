@@ -32,7 +32,7 @@ export const AREAS = [
   },
   {
     title: "Entrepreneurship, through making",
-    text: "Taking teams from an idea to a working prototype, as our incubator does.",
+    text: "Taking teams from an idea to a prototype, as our incubator does.",
     href: "#e-shara",
   },
   {
@@ -105,11 +105,11 @@ export const WORK = [
     id: "e-shara",
     group: "highlights",
     title: "E-Shara, a glove that translates Lebanese Sign Language",
-    card: "A wearable glove that translates Lebanese Sign Language.",
+    card: "A wearable glove designed to translate Lebanese Sign Language.",
     summary:
-      "A wearable glove that reads the hand’s movements and translates Lebanese Sign Language. It began as a university capstone and is now developed in our lab.",
+      "A wearable glove designed to read the hand’s movements and translate Lebanese Sign Language. It began as a university capstone and is now developed in our lab.",
     proof:
-      "Working prototype. We are looking for Deaf signers, schools and partners to develop it with.",
+      "In development: we are building the prototype now and still expanding our dataset of signs. We are looking for Deaf signers, schools and partners to develop it with.",
     part: "The product’s development, for Lebanese Sign Language.",
     for: "For Deaf and hard-of-hearing people in Lebanon, and those around them who don’t sign.",
     link: {
@@ -121,6 +121,7 @@ export const WORK = [
         file: "e-shara-1.jpg",
       },
     ],
+    caption: "The glove, as a 3D model.",
     alt: "The E-Shara glove from the palm and the back, with a close-up of its wrist unit showing the word Hello in Arabic and English",
   },
   {
