@@ -33,9 +33,33 @@ test("every question asks, and every answer is a short plain fact", () => {
       /launch(es)? gradually|will be published|to be confirmed|not a claim/i,
       q,
     );
-    // No prices: the owners keep them off the site.
-    assert.doesNotMatch(a, /\$|\bUSD\b|\bLBP\b|\bfees?\b|\bprices?\b/i, q);
+    // No prices but the Pre-University Program's (Rami, 2026-12-25): the
+    // owners keep the others off the site.
+    if (a !== `${programs[0].price}.`)
+      assert.doesNotMatch(a, /\$|\bUSD\b|\bLBP\b|\bfees?\b|\bprices?\b/i, q);
   }
+});
+
+test("the Pre-University Program's dates agree wherever they're written", () => {
+  const { sessionDays, starts, ends, duration, price } = programs[0];
+  const days = [];
+  for (const [part, month] of [
+    [sessionDays.split("; ")[0], "2026-12"],
+    [sessionDays.split("; ")[1], "2027-01"],
+  ])
+    for (const [, weekday, day] of part.matchAll(/(\w{3}) (\d{1,2})\b/g)) {
+      const date = `${month}-${day.padStart(2, "0")}`;
+      const name = new Date(`${date}T12:00Z`).toLocaleDateString("en-GB", {
+        weekday: "short",
+        timeZone: "UTC",
+      });
+      assert.equal(weekday, name, date);
+      days.push(date);
+    }
+  assert.equal(duration, `${days.length} sessions`);
+  assert.ok(price.endsWith(`the ${days.length} sessions`));
+  assert.equal(days[0], starts);
+  assert.equal(days.at(-1), ends);
 });
 
 test("each program has questions, and no page asks the same thing twice", () => {

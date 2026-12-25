@@ -162,13 +162,13 @@ as `services.js`' third field) links to it from its panel. The glove in
 Products is an exhibit film
 (`src/components/lab/Film.astro`).
 
-Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the
-`lenis` package): the wheel and trackpad glide, touch and the keyboard stay
-native, in-page # links glide and keep their address, and reduced motion
-turns it off. The film, the lab's objects (`turntable.js`) and the exhibit
-films don't stop dead with the scroll: they play on for about a second,
-slower and slower, and rest on a whole frame (`src/scripts/redesign/glide.js`
-sets how long).
+Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the `lenis`
+package): the wheel and trackpad glide, touch and the keyboard stay native,
+in-page # links glide and keep their address, and reduced motion turns it off.
+It loads once the page runs; the browser scrolls until then. The film, the
+lab's objects (`turntable.js`) and the exhibit films don't stop dead with the
+scroll: they play on for about a second, slower and slower, and rest on a whole
+frame (`src/scripts/redesign/glide.js` sets how long).
 
 Their pictures are drawn by `src/scripts/redesign/pictures.js`. It fetches
 them nearest first, keeps them packed, and unpacks only the few about to be

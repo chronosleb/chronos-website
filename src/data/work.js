@@ -36,13 +36,13 @@ export const WORK = [
     group: "highlights",
     label: "STEM program · Grades 11–12",
     title: "Pre-University Program",
-    card: "Two months of weekends building one robotics project in small teams.",
+    card: "Ten sessions building one robotics project in small teams.",
     summary:
-      "A two-month weekend program in which students, in teams of up to three, design, build and test one project combining programming, engineering design, 3D design and printing, electronics, AI and robotics.",
+      "A ten-session program in which students, in teams of two or three, design, build and test one project combining programming, engineering design, 3D design and printing, electronics, AI and robotics.",
     part: "The program, its project and its sessions, taught in our lab.",
     for: "Grade 11 and 12 students choosing a university major.",
     proofLabel: "Status",
-    proof: "Starts in late December 2026; sign-ups are open.",
+    proof: "Starts on 27 December 2026; sign-ups are open.",
     imageFit: "cover",
     imageBg: "night",
     link: {

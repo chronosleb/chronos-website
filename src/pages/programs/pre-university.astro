@@ -22,11 +22,12 @@ const p = programs.find((x) => x.n === ROVER_PROGRAM);
 const look = PROGRAMS.find((x) => x.n === ROVER_PROGRAM);
 if (!p || !look) throw new Error("Program 01 is missing");
 const facts = [
-  ["Starts", "Late December 2026"],
   ["Who it’s for", p.aud],
   ["Duration", p.duration],
-  ["Schedule", p.schedule],
-  ["Your team", "No more than three"],
+  ["Session days", p.sessionDays],
+  ["Time", "Sessions start at 12 pm"],
+  ["Your team", p.team],
+  ["Price", p.price],
 ];
 const notes = [
   [
@@ -35,7 +36,7 @@ const notes = [
   ],
   [
     "Learn as a team.",
-    "Work in a group of no more than three, making and testing decisions together.",
+    "Work in a team of two or three, making and testing decisions together.",
   ],
   [
     "Discover your direction.",
@@ -115,7 +116,7 @@ const notes = [
     <div class="wrap page-cols">
       <div>
         <Slate label="The format" />
-        <h2 id="format-h">Two months. A different perspective.</h2>
+        <h2 id="format-h">Ten sessions. A different perspective.</h2>
         <dl class="facts">
           {facts.map(([k, v]) => (
             <div>
