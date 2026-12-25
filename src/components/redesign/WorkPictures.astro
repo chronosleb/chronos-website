@@ -5,10 +5,13 @@
 // (work.astro). A picture may have its own version for the tile.
 import { Image } from "astro:assets";
 import { isWidePair, picture } from "./work-pictures.js";
+import { WORK } from "../../data/work.js";
 
-// Props: project (WORK in src/data/work.js), large (in the details).
-const { project, large = false } = Astro.props;
-const pictures = project.pictures.map((p) => ({
+// Props: id (a project's, in src/data/work.js), large (in the details).
+const { id, large = false } = Astro.props;
+const project = WORK.find((p) => p.id === id);
+if (!project) throw new Error(`No project ${id}`);
+const pictures = (project.pictures ?? []).map((p) => ({
   ...p,
   src: picture(!large && p.tile ? p.tile : p.file),
 }));

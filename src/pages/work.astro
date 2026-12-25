@@ -125,7 +125,7 @@ const groups = WORK_GROUPS.map((g) => ({
               aria-controls={p.id}
               aria-expanded="false"
             >
-              {p.pictures && <WorkPictures project={p} />}
+              {p.pictures && <WorkPictures id={p.id} />}
               <span class="svc-tile-text">
                 <span class="svc-tile-name">
                   <WorkText text={p.title} whole />
@@ -169,7 +169,7 @@ const groups = WORK_GROUPS.map((g) => ({
                 >
                   {p.pictures && (
                     <div>
-                      <WorkPictures project={p} large />
+                      <WorkPictures id={p.id} large />
                       {p.caption && <p class="work-caption">{p.caption}</p>}
                     </div>
                   )}

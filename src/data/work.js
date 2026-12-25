@@ -63,7 +63,14 @@ export const WORK_GROUPS = [
   },
 ];
 
-/** The projects, in the page's order. */
+/**
+ * The projects, in the page's order.
+ * @type {{ id: string, group: string, title: string, card: string,
+ *   summary: string, proof?: string, part?: string, for: string,
+ *   link?: { href: string, text: string },
+ *   pictures?: { file: string, tile?: string, look?: string }[],
+ *   caption?: string, alt?: string }[]}
+ */
 export const WORK = [
   {
     id: "pre-university",

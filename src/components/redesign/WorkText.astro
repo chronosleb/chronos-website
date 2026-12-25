@@ -5,7 +5,7 @@ const { text, whole = false } = Astro.props;
 const keep = whole
   ? /([^\s,]+-[^\s,]+|\d+–\d+)/
   : /(\d[\d,]*–\d[\d,]*(?:\u00a0\w+)?|85th-percentile)/;
-const parts = text.split(keep);
+const parts = String(text).split(keep);
 ---
 
 {parts.map((part, i) =>
