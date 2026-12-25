@@ -6,7 +6,7 @@
 //   along its own way to the next, from a small map of the motion
 //   (src/assets/motion/, scripts/make-motion.mjs).
 // - Pictures are fetched nearest first, but kept packed. Only the few about
-//   to be shown are unpacked, off the main thread, at the size they're shown.
+//   to be shown are unpacked, off the main thread.
 // - A slow device gets the light way: smaller, only the pictures themselves,
 //   and drawn only when the picture changes. It's chosen when there's no
 //   graphics chip or little memory, or once the film has been seen to
@@ -70,24 +70,28 @@ function fetchMore() {
     }
     if (!best) return;
     const i = best.order.shift();
-    if (best.skips(i)) continue;
-    const file = best.files[i];
-    fetching++;
-    fetch(file.url)
-      .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
-      .then(
-        (blob) => (file.blob = blob),
-        () => {
-          file.failed = true;
-          best.changed();
-        },
-      )
-      .finally(() => {
-        fetching--;
-        unpackMore();
-        fetchMore();
-      });
+    if (!best.skips(i)) get(best, best.files[i]);
   }
+}
+
+function get(set, file) {
+  if (file.asked) return;
+  file.asked = true;
+  fetching++;
+  fetch(file.url)
+    .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
+    .then(
+      (blob) => (file.blob = blob),
+      () => {
+        file.failed = true;
+        set.changed();
+      },
+    )
+    .finally(() => {
+      fetching--;
+      unpackMore();
+      fetchMore();
+    });
 }
 
 function unpackMore() {
@@ -100,6 +104,8 @@ function unpackMore() {
     for (const i of set.wanted()) {
       if (unpacking > 2) return;
       const file = set.files[i];
+      // One that's about to be shown doesn't wait for its turn.
+      if (!file.asked && fetching < 9) get(set, file);
       if (file.blob && !file.bitmap && !file.busy) unpack(set, file);
     }
   }
@@ -109,8 +115,10 @@ async function unpack(set, file) {
   file.busy = true;
   unpacking++;
   try {
-    file.bitmap = await bitmapOf(set, file.blob);
-    set.size ??= [file.bitmap.width, file.bitmap.height];
+    // At its full size: shrinking it here takes a slow device far longer.
+    file.bitmap = await createImageBitmap(file.blob, {
+      premultiplyAlpha: "premultiply",
+    });
     set.trim();
   } catch {
     file.failed = true;
@@ -122,23 +130,12 @@ async function unpack(set, file) {
   unpackMore();
 }
 
-function bitmapOf(set, blob) {
-  const options = { premultiplyAlpha: "premultiply" };
-  // Shown much smaller than it is: unpack it at that size.
-  if (set.size && set.width < set.size[0] * 0.75) {
-    options.resizeWidth = set.width;
-    options.resizeHeight = Math.round((set.width * set.size[1]) / set.size[0]);
-    options.resizeQuality = "medium";
-  }
-  return createImageBitmap(blob, options);
-}
-
 export class Pictures {
   /**
    * `film` is { frames: [url, …], motion: url }. `rank()` says how soon it's
    * needed (the lowest first; Infinity, not now), `changed()` is called when
    * there's something new to draw, `order` which pictures to fetch, and
-   * `skip` how many steps to take at a time the light way.
+   * `skip` how many steps to take at a time the light way, while it's fast.
    */
   constructor(film, { rank = () => 0, changed, order, skip = 1 }) {
     this.files = film.frames.map((url) => ({ url }));
@@ -149,8 +146,6 @@ export class Pictures {
     this.skip = skip;
     this.at = this.goal = this.speed = 0;
     this.shown = -Infinity;
-    this.width = 0; // how wide it's drawn, in pixels
-    this.size = null; // how large the pictures are
     this.motion = film.motion;
     this.map = null;
     sets.add(this);
@@ -161,13 +156,11 @@ export class Pictures {
 
   /** Fetch every picture, where only some were asked for. */
   all() {
-    const had = new Set(this.files.filter((f) => f.blob || f.bitmap));
-    this.order = coarseToFine(this.files.length).filter(
-      (i) => !had.has(this.files[i]) && !this.files[i].failed,
-    );
+    this.order = coarseToFine(this.files.length);
     fetchMore();
   }
 
+  // The light way leaves pictures out, until the film slows down over them.
   skips(i) {
     return weak && i % this.skip && i !== this.last;
   }
@@ -176,7 +169,7 @@ export class Pictures {
   // heading, half-way there, and the next few.
   wanted() {
     const { at, goal, last } = this;
-    const step = weak ? this.skip : 1;
+    const step = weak && this.speed > 0.5 ? this.skip : 1;
     const way = goal < at ? -step : step;
     const places = [Math.floor(at), Math.ceil(at), Math.floor(goal)];
     places.push(Math.ceil(goal), (at + goal) / 2);
@@ -271,12 +264,11 @@ function letGo(file) {
 /** Draw a pick on a canvas: the whole picture, or filling it (`cover`). */
 export function draw(context, pick, { cover = false, alpha = 1 } = {}) {
   const { width: w, height: h } = context.canvas;
-  const { a, b, set } = pick;
+  const { a, b } = pick;
   const s = Math[cover ? "max" : "min"](w / a.width, h / a.height);
   const dw = a.width * s;
   const dh = a.height * s;
-  set.width = Math.round(dw);
-  const image = b && lens ? lens.between(pick, Math.min(dw, set.size[0])) : a;
+  const image = b && lens ? lens.between(pick, Math.min(dw, a.width)) : a;
   context.globalAlpha = alpha;
   context.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
   context.globalAlpha = 1;

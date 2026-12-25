@@ -3,7 +3,7 @@
 // glides to that position rather than jumping, so an object plays on a
 // moment when the scrolling, or the pointer, stops (glide.js), and draws the
 // motion between the frames (pictures.js).
-import { GLIDE, SETTLE, glide, onFrame } from "./glide.js";
+import { GLIDE, GLIDE_LIGHT, SETTLE, glide, onFrame } from "./glide.js";
 import { Pictures, draw, light, pace } from "./pictures.js";
 
 const clamp = (v) => Math.min(1, Math.max(0, v));
@@ -71,8 +71,7 @@ export class Turntable {
     const { last } = this.pictures;
     const resting = time - this.asked > SETTLE;
     const goal = resting ? onFrame(this.t, last) : this.t;
-    // With no pictures in between, a long glide would show its steps.
-    const rate = light() ? Math.max(this.rate, 2 * GLIDE) : this.rate;
+    const rate = light() ? Math.max(this.rate, GLIDE_LIGHT) : this.rate;
     this.at = glide(this.at, goal, Math.min(0.05, took), rate);
     const there = Math.abs(goal - this.at) * last < 0.02;
     if (there) this.at = goal;

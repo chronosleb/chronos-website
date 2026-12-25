@@ -9,13 +9,13 @@
 // continuous motion, and when the scrolling stops the film plays on a moment,
 // slower and slower (glide.js). The pictures, and the motion drawn between
 // them, are pictures.js; a slow device gets its light way: a smaller canvas,
-// every second picture, and a still landing.
+// every second picture while it plays fast, and a still landing.
 //
 // With reduced motion or a metered connection the film doesn't play: the
 // page shows the landing, the chapters with their stills and the name in
 // still dots (CSS).
 
-import { GLIDE, SETTLE, glide, onFrame } from "./glide.js";
+import { GLIDE, GLIDE_LIGHT, SETTLE, glide, onFrame } from "./glide.js";
 import { scrollToY } from "./scroll.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -319,9 +319,8 @@ function play(film) {
     const goal = resting ? settled(target) : target;
     const visible = onScreen() && !document.hidden;
     const ends = target === 0 || target === 1;
-    // With no pictures in between, a long glide would show its steps.
     const rate =
-      GLIDE * (lite ? 2 : 1) * (1 + HURRY * Math.abs(goal - current));
+      (lite ? GLIDE_LIGHT : GLIDE) * (1 + HURRY * Math.abs(goal - current));
     // Off screen, there's nothing to ease: be where the scroll is.
     current = visible ? glide(current, goal, dt, ends ? AT_ENDS : rate) : goal;
     if (Math.abs(current - goal) < 0.0001) current = goal;

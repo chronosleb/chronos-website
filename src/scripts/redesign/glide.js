@@ -6,6 +6,8 @@
 
 /** How fast they catch up with the scroll, per second: lower glides longer. */
 export const GLIDE = 3.2;
+/** The same on a slow device, which has no pictures in between to show. */
+export const GLIDE_LIGHT = 4.5;
 /** This long after the last movement (ms), they head for a whole frame. */
 export const SETTLE = 100;
 
