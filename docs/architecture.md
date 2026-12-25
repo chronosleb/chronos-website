@@ -176,11 +176,12 @@ shown. A film has too few pictures to move smoothly on its own, so a graphics
 chip (WebGL) draws the ones in between: each part of the picture slides along
 its own way to the next, from a small map of the motion in
 `src/assets/motion/`. A slow device gets the light way: a smaller canvas, no
-in-between pictures, every second picture of the film and a still landing.
-That's any device without a graphics chip or with very little memory, and any
-on which the film is seen to struggle. A device with a chip but under strain
-draws the in-between pictures only while a film moves slowly. After changing a film's pictures, make
-its map again: `node scripts/make-motion.mjs` (a unit test checks they match).
+in-between pictures, a still landing, and only every second picture of the
+film while it plays fast. That's any device without a graphics chip or with
+very little memory, and any on which the film is seen to struggle. A device
+with a chip but under strain draws the in-between pictures only while a film
+moves slowly. After changing a film's pictures, make its map again:
+`node scripts/make-motion.mjs` (a unit test checks they match).
 The film takes its playing layout before
 the first paint (an inline script in `Film.astro`), so nothing shifts as
 it starts; until the visitor first scrolls, touches, moves the mouse or

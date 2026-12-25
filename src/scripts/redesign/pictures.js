@@ -7,10 +7,10 @@
 //   (src/assets/motion/, scripts/make-motion.mjs).
 // - Pictures are fetched nearest first, but kept packed. Only the few about
 //   to be shown are unpacked, off the main thread.
-// - A slow device gets the light way: smaller, only the pictures themselves,
-//   and drawn only when the picture changes. It's chosen when there's no
-//   graphics chip or little memory, or once the film has been seen to
-//   struggle (pace).
+// - A slow device gets the light way: smaller, only the pictures themselves
+//   (some left out while a film plays fast), and drawn only when the picture
+//   changes. It's chosen when there's no graphics chip or little memory, or
+//   once the film has been seen to struggle (pace).
 
 const KEEP = 7; // unpacked pictures held, for each film
 const AWAY_MS = 2000; // a film not shown for this long lets them go
@@ -115,10 +115,8 @@ async function unpack(set, file) {
   file.busy = true;
   unpacking++;
   try {
-    // At its full size: shrinking it here takes a slow device far longer.
-    file.bitmap = await createImageBitmap(file.blob, {
-      premultiplyAlpha: "premultiply",
-    });
+    file.bitmap = await bitmapOf(set, file.blob);
+    set.size ??= [file.bitmap.width, file.bitmap.height];
     set.trim();
   } catch {
     file.failed = true;
@@ -128,6 +126,18 @@ async function unpack(set, file) {
   unpacking--;
   set.changed();
   unpackMore();
+}
+
+function bitmapOf(set, blob) {
+  const options = { premultiplyAlpha: "premultiply" };
+  // Shown much smaller than it is: unpack it at that size, so there's less to
+  // send to the chip. Without one, the shrinking only costs time.
+  if (!weak && set.size && set.width < set.size[0] * 0.75) {
+    options.resizeWidth = set.width;
+    options.resizeHeight = Math.round((set.width * set.size[1]) / set.size[0]);
+    options.resizeQuality = "medium";
+  }
+  return createImageBitmap(blob, options);
 }
 
 export class Pictures {
@@ -146,6 +156,8 @@ export class Pictures {
     this.skip = skip;
     this.at = this.goal = this.speed = 0;
     this.shown = -Infinity;
+    this.width = 0; // how wide it's drawn, in pixels
+    this.size = null; // how large the pictures are
     this.motion = film.motion;
     this.map = null;
     sets.add(this);
@@ -264,11 +276,12 @@ function letGo(file) {
 /** Draw a pick on a canvas: the whole picture, or filling it (`cover`). */
 export function draw(context, pick, { cover = false, alpha = 1 } = {}) {
   const { width: w, height: h } = context.canvas;
-  const { a, b } = pick;
+  const { a, b, set } = pick;
   const s = Math[cover ? "max" : "min"](w / a.width, h / a.height);
   const dw = a.width * s;
   const dh = a.height * s;
-  const image = b && lens ? lens.between(pick, Math.min(dw, a.width)) : a;
+  set.width = Math.round(dw);
+  const image = b && lens ? lens.between(pick, Math.min(dw, set.size[0])) : a;
   context.globalAlpha = alpha;
   context.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
   context.globalAlpha = 1;
