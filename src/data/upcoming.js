@@ -38,6 +38,6 @@ export const upcoming = [
     id: "schedule",
     title: "Program dates",
     status: "Early 2027",
-    text: "The exact start date of Applied Skills Training, which starts in early 2027. The Pre-University Program starts in late December 2026; Product Development and engineering services are open now.",
+    text: "The exact start date of Applied Skills Training, which starts in early 2027. The Pre-University Program runs from 27 December 2026 to 17 January 2027; Product Development and engineering services are open now.",
   },
 ];

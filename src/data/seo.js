@@ -3,8 +3,9 @@
 // Everything here comes from copy that is visible on the page, or from
 // the modules in src/data/. Structured data must match what people can read:
 // the address, email and phone (shown on Contact and in the footer), the
-// founding date (Our story), but no opening hours, program dates or prices
-// until the site shows them.
+// founding date (Our story) and the Pre-University Program's dates (its
+// page), but no opening hours, or other dates or prices, until the site
+// shows them.
 import {
   ALTERNATE_NAME,
   CITY,
@@ -346,11 +347,14 @@ export function structuredData({ route, site, logo }) {
             audience: { "@type": "Audience", audienceType: program.aud },
             educationalLevel: program.aud,
             teaches: program.subjects,
-            ...(program.timeRequired && { timeRequired: program.timeRequired }),
             hasCourseInstance: {
               "@type": "CourseInstance",
               courseMode: "Onsite",
               courseWorkload: program.schedule,
+              ...(program.starts && {
+                startDate: program.starts,
+                endDate: program.ends,
+              }),
               location: {
                 "@type": "Place",
                 name: `${ORGANIZATION.name}, ${CITY}`,
