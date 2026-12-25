@@ -19,14 +19,15 @@ const chapter = (root, n) => root.locator(`#curriculum-session-${n}`);
 const active = (root) =>
   root.locator('[data-curriculum-chapter][data-active="true"]');
 
-// Scroll so that the reading line (half-way down wide screens, 40% on
-// phones) is `progress` of the way through the chapter's film range, as the
+// Scroll so that the reading line (half-way down wide screens, 60% on phones,
+// 40% on tablets) is `progress` of the way through the chapter's film range, as the
 // curriculum script measures it. A vertical scroll only, as a reader makes.
 async function place(page, n, progress) {
   await page.evaluate(
     ([n, progress]) => {
       const el = document.getElementById(`curriculum-session-${n}`);
-      const line = innerHeight * (innerWidth >= 1000 ? 0.5 : 0.4);
+      const line =
+        innerHeight * (innerWidth >= 1000 ? 0.5 : innerWidth < 700 ? 0.6 : 0.4);
       const r = el.getBoundingClientRect();
       scrollTo({
         top: scrollY + r.top - line + r.height * 0.7 * progress,
@@ -78,8 +79,8 @@ test("curriculum tells the ten sessions as a scroll story at every width", async
       );
       await expect(aside).toBeInViewport();
       // One picture per session on screen: the pinned stage on wide
-      // screens, the chapter's own figure on narrower ones.
-      if (wide) {
+      // screens and phones, the chapter's own figure on tablets.
+      if (wide || phone) {
         await expect(slide.locator("[data-film-poster]")).toBeHidden();
         // Its caption stays for screen readers, which skip the stage.
         await expect(slide.getByRole("figure")).toHaveCount(1);
@@ -144,6 +145,13 @@ test("curriculum tells the ten sessions as a scroll story at every width", async
     );
     expect(heading.y).toBeLessThan(844 / 2);
   }
+
+  // A phone held sideways: the pinned picture would fill the screen, so each
+  // session shows its own.
+  await page.setViewportSize({ width: 667, height: 375 });
+  await expect(aside.locator("[data-curriculum-stage]")).toBeHidden();
+  await expect(chapter(root, "04").locator("[data-film-poster]")).toBeVisible();
+  expect((await aside.boundingBox()).height).toBeLessThan(375 / 4);
 
   for (const track of applicationTracks)
     await expect(root.locator(".curriculum-track-grid")).toContainText(
@@ -249,8 +257,16 @@ test("rover films load on demand and play forwards and backwards with scrolling"
     serious(await new AxeBuilder({ page }).include("#curriculum").analyze()),
   ).toEqual([]);
 
-  // Phones: each chapter's own figure plays as it rises up the screen.
+  // Phones: the picture above the sessions plays, as on wide screens.
   await page.setViewportSize({ width: 390, height: 844 });
+  await place(page, "06", 0.02);
+  await expect(canvas).toBeVisible();
+  const start = await frame();
+  await place(page, "06", 1);
+  await expect.poll(frame).not.toBe(start);
+
+  // Tablets: each chapter's own figure plays as it rises up the screen.
+  await page.setViewportSize({ width: 820, height: 1100 });
   await place(page, "07", 0.3);
   const figure = root.locator("#curriculum-session-07 [data-rover-film]");
   await figure.evaluate((el) =>

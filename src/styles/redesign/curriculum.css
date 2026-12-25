@@ -674,6 +674,47 @@
   }
 }
 
+/* Upright phones: one picture stays above the progress bar while the sessions
+   pass below it (the same query as `pinned` in pre-university-curriculum.js).
+   Sideways it would fill the screen, so there, and without JavaScript, each
+   session keeps its own. */
+@media (max-width: 699px) and (orientation: portrait) {
+  .curriculum[data-enhanced] .curriculum-aside .curriculum-stage {
+    display: block;
+  }
+
+  .curriculum[data-enhanced] .curriculum-stage .curriculum-frame {
+    aspect-ratio: 800 / 470;
+    max-height: 38svh;
+  }
+
+  .curriculum[data-enhanced] .curriculum-stage .curriculum-frame > * {
+    object-fit: cover;
+  }
+
+  .curriculum[data-enhanced] .curriculum-stage .curriculum-figcaption,
+  .curriculum[data-enhanced] .curriculum-visual .curriculum-frame {
+    display: none;
+  }
+
+  .curriculum[data-enhanced] .curriculum-visual {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .curriculum[data-enhanced] .curriculum-chapter {
+    scroll-margin-top: calc(var(--nav) + 40px + min(58vw, 38svh));
+  }
+
+  .curriculum[data-enhanced] .curriculum-chapter > article {
+    align-content: start;
+    min-height: 34svh;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .curriculum-stage.is-entering .curriculum-frame {
     animation: curriculum-enter 0.45s var(--ease);
