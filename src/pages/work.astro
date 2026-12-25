@@ -1,40 +1,48 @@
 ---
-// Our work: every project the team has made, field by field (WORK_GROUPS
-// and WORK in src/data/work.js), as tiles that each open the project's
-// details under their row (src/scripts/redesign/work.js), at the project's
-// address (/work/#<project>). Then the team's record with students. In the
-// redesign's look (RedesignPage): its way back leads to the homepage's
-// Products, like Projects.
-//
-// A project's picture comes from work-pictures.js.
+// Our work: the company profile Chronos sends to partners, as a web page
+// (src/data/work.js, written from the profile's own sources). The cover with
+// the E-Shara glove, what Chronos brings, then every project by group, as
+// tiles that each open the project's details under their row
+// (src/scripts/redesign/work.js), at the project's address
+// (/work/#<project>). Then our members' record. In the redesign's look
+// (RedesignPage): its way back leads to the homepage's Products, like
+// Projects. Titles are in one typeface, with no italics (Rami, 2026-12-25).
 import { Image } from "astro:assets";
 import PageCta from "../components/redesign/PageCta.astro";
 import PageHead from "../components/redesign/PageHead.astro";
-import Slate from "../components/redesign/Slate.astro";
-import { pictureOf } from "../components/redesign/work-pictures.js";
+import { isWidePair, picture } from "../components/redesign/work-pictures.js";
+import WorkPictures from "../components/redesign/WorkPictures.astro";
+import WorkText from "../components/redesign/WorkText.astro";
 import RedesignPage from "../layouts/RedesignPage.astro";
-import { RECORD, WORK, WORK_GROUPS } from "../data/work.js";
+import {
+  AREAS,
+  AREAS_LEAD,
+  FIGURES,
+  RECORD,
+  RECORD_LEAD,
+  WORK,
+  WORK_GROUPS,
+} from "../data/work.js";
 import { route } from "../data/routes.js";
 
 const page = route("work");
+// On a phone the lead is its first half, as on the other pages (short.js).
+const [lead, leadRest] = AREAS_LEAD.split(/(?=, with a social purpose)/);
 const groups = WORK_GROUPS.map((g) => ({
   ...g,
-  before: g.title.slice(0, g.title.lastIndexOf(g.em)),
-  projects: WORK.filter((p) => p.group === g.id)
-    .sort((a, b) => a.order - b.order)
-    .map((p) => ({ ...p, picture: pictureOf(p.id) })),
-})).filter((g) => g.projects.length);
-const total = groups.reduce((n, g) => n + g.projects.length, 0);
+  projects: WORK.filter((p) => p.group === g.id),
+}));
 ---
 
 <RedesignPage route={page}>
-  <PageHead route={page}>
+  <PageHead route={page} cover>
     <Fragment slot="title">
-      What we’ve <em>built</em>.
+      A Lebanese engineering lab that builds, teaches and incubates.
     </Fragment>
-    Our highlights first, then the rest of our work by field: products,
-    robotics, and vision and AI. Open any project to see what it is, what our
-    team did, and who it was for.
+    <span>
+      A team that can write the course, build the kit and the app behind it, and
+      stand in front of the students.
+    </span>
     <div slot="extra" class="acts page-head-acts">
       <a class="pill red" href="/#contact">
         Bring us a project
@@ -43,23 +51,42 @@ const total = groups.reduce((n, g) => n + g.projects.length, 0);
         Our members’ record
       </a>
     </div>
-    <nav
-      slot="visual"
-      class="page-toc toc-skip"
-      aria-label={`${total} projects, by field`}
-    >
-      <ol>
-        {groups.map((g, i) => (
+    <a slot="visual" class="work-cover" href="#e-shara">
+      <Image
+        src={picture("cover.jpg")}
+        alt="The E-Shara glove seen from the back, with the word Hello in Arabic and English on its wrist unit"
+        widths={[480, 800, 1200, 1600, 2000]}
+        sizes="(max-width: 900px) 100vw, 56vw"
+        format="webp"
+        quality={82}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <span class="work-cover-words">
+        <b>E-Shara</b>
+        Our glove that translates Lebanese Sign Language, as a 3D model.
+      </span>
+    </a>
+  </PageHead>
+
+  <section class="band b-light work-band" aria-labelledby="bring-h">
+    <div class="wrap work-bring">
+      <div>
+        <h2 class="display" id="bring-h">
+          What we bring
+        </h2>
+        <p class="lead">
+          {lead}
+          <span class="phone-stop">.</span>
+          <span class="phone-rest">{leadRest}</span>
+        </p>
+      </div>
+      <ul class="work-areas">
+        {AREAS.map((a) => (
           <li>
-            <a href={`#${g.id}`}>
-              <span class="svc-n">0{i + 1}</span>
-              <span class="page-toc-name">
-                {g.title}
-                <small>
-                  {g.projects.length}{" "}
-                  {g.projects.length === 1 ? "project" : "projects"}
-                </small>
-              </span>
+            <a href={a.href}>
+              <b>{a.title}</b>
+              <span>{a.text}</span>
               <svg
                 viewBox="0 0 24 24"
                 width="18"
@@ -69,14 +96,14 @@ const total = groups.reduce((n, g) => n + g.projects.length, 0);
                 stroke-width="2"
                 aria-hidden="true"
               >
-                <path d="M12 5v14M6 13l6 6 6-6" />
+                <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </a>
           </li>
         ))}
-      </ol>
-    </nav>
-  </PageHead>
+      </ul>
+    </div>
+  </section>
 
   {groups.map((g, gi) => (
     <section
@@ -85,50 +112,24 @@ const total = groups.reduce((n, g) => n + g.projects.length, 0);
       aria-labelledby={`${g.id}-h`}
     >
       <div class="wrap">
-        <Slate
-          label={`0${gi + 1} · ${g.projects.length} ${g.projects.length === 1 ? "project" : "projects"}`}
-        />
         <h2 class="display" id={`${g.id}-h`}>
-          {g.before}
-          <em>{g.em}</em>.
+          {g.title}
         </h2>
+        {g.note && <p class="lead">{g.note}</p>}
         <div class="svc-grid work-grid" data-work>
           {g.projects.map((p) => (
             <a
-              class="svc-tile work-tile"
+              class:list={["svc-tile", "work-tile", !p.pictures && "bare"]}
               href={`#${p.id}`}
               data-tile={p.id}
               aria-controls={p.id}
               aria-expanded="false"
             >
-              <span
-                class:list={[
-                  "work-vis",
-                  p.imageFit === "contain" && "fit",
-                  p.imageBg === "night" && "night",
-                  !p.picture && "type",
-                ]}
-              >
-                {p.picture ? (
-                  <Image
-                    src={p.picture}
-                    alt=""
-                    widths={[360, 560]}
-                    sizes="(max-width: 640px) 34vw, (max-width: 1100px) 46vw, 300px"
-                    format="webp"
-                    quality={78}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                ) : (
-                  <span class="work-type-word" aria-hidden="true">
-                    {p.label.split(" · ")[0]}
-                  </span>
-                )}
-              </span>
+              {p.pictures && <WorkPictures id={p.id} />}
               <span class="svc-tile-text">
-                <span class="work-label">{p.label}</span>
-                <span class="svc-tile-name">{p.title}</span>
+                <span class="svc-tile-name">
+                  <WorkText text={p.title} whole />
+                </span>
                 <span class="svc-tile-note">{p.card}</span>
               </span>
               <span class="svc-tile-plus" aria-hidden="true" />
@@ -159,64 +160,63 @@ const total = groups.reduce((n, g) => n + g.projects.length, 0);
                     <path d="M6 6l12 12M18 6L6 18" />
                   </svg>
                 </button>
-                <div class="svc-panel-in">
-                  <div
-                    class:list={[
-                      "work-vis",
-                      "work-panel-vis",
-                      p.imageFit === "contain" && "fit",
-                      p.imageBg === "night" && "night",
-                      !p.picture && "type",
-                    ]}
-                  >
-                    {p.picture ? (
-                      <Image
-                        src={p.picture}
-                        alt={p.title}
-                        widths={[560, 900]}
-                        sizes="(max-width: 1100px) 92vw, 520px"
-                        format="webp"
-                        quality={80}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <span class="work-type-word" aria-hidden="true">
-                        {p.label.split(" · ")[0]}
-                      </span>
-                    )}
-                  </div>
+                <div
+                  class:list={[
+                    "svc-panel-in",
+                    !p.pictures && "bare",
+                    isWidePair(p) && "across",
+                  ]}
+                >
+                  {p.pictures && (
+                    <div>
+                      <WorkPictures id={p.id} large />
+                      {p.caption && <p class="work-caption">{p.caption}</p>}
+                    </div>
+                  )}
                   <div class="svc-panel-body">
-                    <span class="work-label">{p.label}</span>
-                    <h3 id={`work-h-${p.id}`}>{p.title}</h3>
-                    <p class="svc-lead">{p.summary}</p>
-                    <dl class="work-facts">
-                      <div>
-                        <dt>Our part</dt>
-                        <dd>{p.part}</dd>
-                      </div>
-                      <div>
-                        <dt>For</dt>
-                        <dd>{p.for}</dd>
-                      </div>
-                      <div>
-                        <dt>{p.proofLabel}</dt>
-                        <dd>{p.proof}</dd>
-                      </div>
-                    </dl>
-                    {p.link && (
-                      <div class="acts">
+                    <h3 id={`work-h-${p.id}`}>
+                      <WorkText text={p.title} whole />
+                    </h3>
+                    <div>
+                      <p>
+                        <WorkText text={p.summary} />
+                      </p>
+                      {p.proof && (
+                        <p class="work-proof">
+                          <WorkText text={p.proof} />
+                        </p>
+                      )}
+                      <p class="work-part">
+                        {p.part && (
+                          <>
+                            <b>Our part</b> {p.part}
+                          </>
+                        )}{" "}
+                        {p.for}
+                      </p>
+                      {p.link && (
                         <a
-                          class="pill line"
+                          class="work-link"
                           href={p.link.href}
-                          {...(p.link.href.startsWith("http")
-                            ? { target: "_blank", rel: "noopener" }
-                            : {})}
+                          {...(p.link.href.startsWith("https://chronosleb.com")
+                            ? {}
+                            : { target: "_blank", rel: "noopener" })}
                         >
                           {p.link.text}
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.2"
+                            aria-hidden="true"
+                          >
+                            <path d="M7 17L17 7M9 7h8v8" />
+                          </svg>
                         </a>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
               </article>
@@ -227,27 +227,26 @@ const total = groups.reduce((n, g) => n + g.projects.length, 0);
     </section>
   ))}
 
-  <section
-    class="band b-light work-record"
-    id="record"
-    aria-labelledby="record-h"
-  >
+  <section class="band b-alt work-band" id="record" aria-labelledby="record-h">
     <div class="wrap">
-      <Slate label="Our members" />
       <h2 class="display" id="record-h">
-        Our members’ <em>record</em>.
+        Our members’ record
       </h2>
-      <p class="lead">
-        These are our team members’ own achievements, from before and alongside
-        Chronos: the teaching, mentoring and competition experience each of them
-        brings to our work.
-      </p>
-      <ul class="record">
+      <p class="lead">{RECORD_LEAD}</p>
+      <ul class="work-figures">
+        {FIGURES.map((f) => (
+          <li>
+            <strong>{f.n}</strong>
+            <b>{f.lead}</b> <WorkText text={f.text} />
+          </li>
+        ))}
+      </ul>
+      <ul class="work-record">
         {RECORD.map((r) => (
           <li>
-            <span class="record-when">{r.when}</span>
-            <span class="record-what">
-              <b>{r.where}.</b> {r.what}
+            <span>{r.when}</span>
+            <span>
+              <b>{r.where}</b> {r.what}
             </span>
           </li>
         ))}
@@ -256,7 +255,7 @@ const total = groups.reduce((n, g) => n + g.projects.length, 0);
   </section>
 
   <PageCta>
-    Your project could be <em>next</em>.
+    Let’s build what stays.
     <Fragment slot="copy">
       A course, a product, a prototype or a program. Tell us what you have in
       mind.

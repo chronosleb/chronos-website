@@ -70,7 +70,7 @@ const PAGES = {
   work: {
     title: "Our work",
     description:
-      "Highlights from the Chronos lab, then our work by field: products, robotics, and vision and AI, with what our team did on each and who it was for.",
+      "Highlights from the Chronos lab, then our work in robotics, vision, AI and products, and software by our members: what we did on each and who it was for.",
   },
   space: {
     title: "The space",

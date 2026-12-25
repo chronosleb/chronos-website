@@ -29,16 +29,13 @@ export function startWork() {
     const hit = open && find(open);
     if (!hit) return;
     const { g, tile } = hit;
-    const columns = getComputedStyle(g.grid)
-      .gridTemplateColumns.split(" ")
-      .filter(Boolean).length;
-    const i = g.tiles.indexOf(tile);
-    const last = Math.min(
-      g.tiles.length - 1,
-      Math.floor(i / columns) * columns + columns - 1,
-    );
-    if (g.tiles[last].nextElementSibling !== g.stage)
-      g.tiles[last].after(g.stage);
+    // A row is the tiles that start at the same height: some tiles take a
+    // whole row, so counting columns wouldn't do. The open details step aside
+    // while the rows are read, or they'd split one after a resize.
+    g.stage.style.display = "none";
+    const last = g.tiles.findLast((t) => t.offsetTop === tile.offsetTop);
+    g.stage.style.display = "";
+    if (last.nextElementSibling !== g.stage) last.after(g.stage);
   };
 
   // Bring the tile and its details into view, unless they already are.
