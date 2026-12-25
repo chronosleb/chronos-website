@@ -96,7 +96,12 @@ function send(req, res, status, file, pathname) {
   // Native video asks for byte ranges when seeking. Returning a chunked 200
   // for every request makes local playback non-seekable in Chromium.
   const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
-  if (status === 200 && range && (range[1] || range[2])) {
+  if (
+    req.method === "GET" &&
+    status === 200 &&
+    range &&
+    (range[1] || range[2])
+  ) {
     start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
     end =
       range[1] && range[2] ? Math.min(size - 1, Number(range[2])) : size - 1;

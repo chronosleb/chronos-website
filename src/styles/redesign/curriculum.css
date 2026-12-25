@@ -366,7 +366,18 @@
     gap: 24px;
   }
 
+  /* The pinned stage shows the pictures; each session's caption stays for
+     screen readers, which skip the stage. */
   .curriculum[data-enhanced] .curriculum-visual {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .curriculum[data-enhanced] .curriculum-visual .curriculum-frame {
     display: none;
   }
 

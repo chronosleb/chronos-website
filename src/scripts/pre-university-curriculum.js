@@ -157,7 +157,7 @@ export function startCurriculum() {
   desktop.addEventListener("change", reset);
   reduced.addEventListener("change", reset);
 
-  startTrackSims(root, reduced);
+  startTrackSims(root, reduced, saveData);
 
   aside.hidden = false;
   root.dataset.enhanced = "true";

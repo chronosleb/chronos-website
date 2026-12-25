@@ -2,7 +2,7 @@
 // the work: no WebGL, frame atlases, physics loop or requestAnimationFrame here.
 import tracks from "../assets/application-rover/readouts.json";
 
-export function startTrackSims(root, reduced) {
+export function startTrackSims(root, reduced, saveData) {
   const toggle = root.querySelector("[data-sims-toggle]");
   const items = [...root.querySelectorAll("video[data-track-sim]")].map(
     (video) => ({
@@ -13,7 +13,9 @@ export function startTrackSims(root, reduced) {
     }),
   );
   if (!items.length || !toggle) return;
-  let paused = reduced.matches;
+  // With reduced motion or Save-Data, only the visitor's Play starts them.
+  const waits = () => reduced.matches || saveData;
+  let paused = waits();
 
   function read(item) {
     const time = item.video.currentTime;
@@ -58,7 +60,7 @@ export function startTrackSims(root, reduced) {
     }
     update();
   });
-  const onMotion = () => setPaused(reduced.matches);
+  const onMotion = () => setPaused(waits());
   const onToggle = () => setPaused(!paused);
   const listeners = items.map((item) => {
     const onTime = () => read(item);

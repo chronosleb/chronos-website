@@ -79,7 +79,9 @@ test("curriculum tells the ten sessions as a scroll story at every width", async
       // One picture per session on screen: the pinned stage on wide
       // screens, the chapter's own figure on narrower ones.
       if (wide) {
-        await expect(slide.locator("[data-rover-film]")).toBeHidden();
+        await expect(slide.locator("[data-film-poster]")).toBeHidden();
+        // Its caption stays for screen readers, which skip the stage.
+        await expect(slide.getByRole("figure")).toHaveCount(1);
         await expect(
           aside.locator("[data-curriculum-stage] [data-film-poster]"),
         ).toBeVisible();
@@ -245,6 +247,29 @@ test("rover films load on demand and play forwards and backwards with scrolling"
   await context.close();
 });
 
+test("Save-Data keeps the application films as pictures until Play", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "connection", {
+      value: { saveData: true },
+    }),
+  );
+  const movies = [];
+  page.on("request", (request) => {
+    if (request.url().includes(".mp4")) movies.push(request.url());
+  });
+  await go(page, "program-01");
+  const tracks = page.locator("#application-tracks");
+  const play = tracks.getByRole("button", { name: "Play simulations" });
+  await play.scrollIntoViewIfNeeded();
+  await tracks.locator("video").first().scrollIntoViewIfNeeded();
+  await page.waitForLoadState("networkidle");
+  expect(movies).toEqual([]);
+  await play.click();
+  await expect.poll(() => movies.length).toBeGreaterThan(0);
+});
+
 test("the three Blender application films load on screen, play and pause", async ({
   page,
   browser,
@@ -305,9 +330,12 @@ test("the three Blender application films load on screen, play and pause", async
   await expect
     .poll(async () => (await frames()).filter((f, i) => f !== before[i]).length)
     .toBe(3);
-  await expect(readouts.nth(2)).toContainText(/CSV \d\d: .* °C/, {
-    timeout: 15_000,
-  });
+  // Each reading shows for 0.4 seconds: look on every frame, not once a second.
+  await page.waitForFunction(
+    (readout) => /CSV \d\d: .* °C/.test(readout.textContent),
+    await readouts.nth(2).elementHandle(),
+    { timeout: 15_000 },
+  );
   expect(new Set(movies).size).toBe(3);
   expect(new Set(movieTypes)).toEqual(new Set(["video/mp4"]));
   const movieUrl = await sims.nth(1).getAttribute("src");
