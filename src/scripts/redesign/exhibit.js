@@ -25,7 +25,7 @@ function startOne(figure) {
   const load = () =>
     import("../exhibit-frames.js").then(({ films }) => {
       const film = films[canvas.dataset.spin];
-      if (film) table = new Turntable(canvas, film.frames, HAND);
+      if (film) table = new Turntable(canvas, film, HAND);
       kick();
     });
 

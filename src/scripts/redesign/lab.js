@@ -142,7 +142,7 @@ export function startLab() {
       ]).then(([{ films }, { Turntable }]) => {
         root.querySelectorAll("canvas[data-spin]").forEach((canvas) => {
           const film = films[canvas.dataset.spin];
-          if (film) turntables.set(canvas, new Turntable(canvas, film.frames));
+          if (film) turntables.set(canvas, new Turntable(canvas, film));
         });
         ask();
       });

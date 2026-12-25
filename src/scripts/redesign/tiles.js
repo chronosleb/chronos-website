@@ -143,7 +143,7 @@ export function startTiles() {
     films ??= import("../exhibit-frames.js").then((m) => m.films);
     films.then((all) => {
       const film = all[canvas.dataset.spin];
-      if (film) tables.set(panel, new Turntable(canvas, film.frames, HAND));
+      if (film) tables.set(panel, new Turntable(canvas, film, HAND));
     });
   }
   let hand = false;
