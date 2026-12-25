@@ -10,23 +10,34 @@ const files = import.meta.glob("../assets/exhibits/*/*.avif", {
   import: "default",
 });
 
-/** The frames of one exhibit, by its name ("rover", "mechanism", "print", …). */
-const frames = (kind) =>
-  Object.keys(files)
+const maps = import.meta.glob("../assets/motion/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+/**
+ * One exhibit's frames, by its name ("rover", "mechanism", "print", …), and
+ * the map of the motion between them (scripts/make-motion.mjs).
+ */
+const film = (kind) => ({
+  frames: Object.keys(files)
     .filter((path) => path.includes(`/exhibits/${kind}/`))
     .sort()
-    .map((path) => files[path]);
+    .map((path) => files[path]),
+  motion: maps[`../assets/motion/${kind}.webp`],
+});
 
 export const films = {
-  rover: { frames: frames("rover") },
-  network: { frames: frames("network"), labels: network },
-  glove: { frames: frames("glove") },
-  workspace: { frames: frames("workspace") },
-  lab: { frames: frames("lab") },
+  rover: film("rover"),
+  network: { ...film("network"), labels: network },
+  glove: film("glove"),
+  workspace: film("workspace"),
+  lab: film("lab"),
   // The services, each being done.
-  software: { frames: frames("software") },
-  mechanism: { frames: frames("mechanism") },
-  robot: { frames: frames("robot") },
-  print: { frames: frames("print") },
-  line: { frames: frames("line") },
+  software: film("software"),
+  mechanism: film("mechanism"),
+  robot: film("robot"),
+  print: film("print"),
+  line: film("line"),
 };

@@ -27,4 +27,5 @@ CUDA itself.
 ```bash
 blender -b --factory-startup --python chronos-journey-blender/film/render.py -- --shot exhibit_rover --aspect exhibit
 node scripts/encode-film.mjs
+node scripts/make-motion.mjs   # the motion between the pictures (needs python3 with OpenCV)
 ```

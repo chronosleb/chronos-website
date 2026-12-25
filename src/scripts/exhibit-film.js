@@ -6,6 +6,8 @@
 // A still of the exhibit is in the page itself (src/pages/programs/
 // index.astro). On a large screen with motion allowed the film loads over it,
 // coarse to fine; elsewhere one frame is all it needs.
+import { SETTLE, glide, onFrame } from "./redesign/glide.js";
+import { Pictures, draw } from "./redesign/pictures.js";
 import { watchVisibility } from "../three/visibility.js";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -27,15 +29,17 @@ export class ExhibitFilm {
   constructor(holder, kind, film) {
     this.holder = holder;
     this.kind = kind;
-    this.frames = film.frames.map((url) => ({ url }));
+    this.film = film;
+    this.last = film.frames.length - 1;
+    this.pictures = null; // once it comes near
     this.sidecar = film.labels;
     this.alive = true;
     this.visible = false;
     this.cinematic = false;
     this.distance = 0;
-    this.time = 0.5; // where the film is, 0-1
-    this.loading = 0;
-    this.queue = [];
+    this.time = this.target = 0.5; // where the film is and is going, 0-1
+    this.moved = 0; // when the page last moved it
+    this.ticked = 0;
     this.frame = 0;
     this.motion = matchMedia("(prefers-reduced-motion: reduce)");
     this.canvas = document.createElement("canvas");
@@ -81,6 +85,7 @@ export class ExhibitFilm {
    * a stage (a large screen with motion allowed) or are ordinary sections.
    */
   setProgress(distance, cinematic = false) {
+    if (distance !== this.distance) this.moved = performance.now();
     this.distance = distance;
     this.cinematic = cinematic && !this.motion.matches;
     this.plan();
@@ -89,63 +94,54 @@ export class ExhibitFilm {
 
   // The frame the film rests on: the middle of the move, the subject's best side.
   get rest() {
-    return Math.round((this.frames.length - 1) / 2);
+    return Math.round(this.last / 2);
   }
 
   // What to fetch: the resting frame as soon as the exhibit is near, then,
-  // where the film plays, the rest from coarse to fine.
+  // where the film plays, the rest.
   plan() {
     if (!this.alive || this.failed) return;
-    const near = this.visible || Math.abs(this.distance) < 1.5;
-    if (!near) return;
-    const order = [this.frames[this.rest]];
-    if (this.cinematic)
-      for (const stride of [8, 4, 2, 1])
-        for (let i = 0; i < this.frames.length; i += stride)
-          order.push(this.frames[i]);
-    this.queue = [...new Set(order)].filter((f) => !f.state);
-    this.pump();
-  }
-
-  pump() {
-    while (this.alive && this.loading < 4 && this.queue.length) {
-      const frame = this.queue.shift();
-      if (frame.state) continue;
-      frame.state = "loading";
-      this.loading++;
-      const image = new Image();
-      image.decoding = "async";
-      image.src = frame.url;
-      image
-        .decode()
-        .then(
-          () => {
-            frame.image = image;
-            frame.state = "ready";
-          },
-          () => (frame.state = "failed"),
-        )
-        .then(() => {
-          this.loading--;
-          if (!this.alive) return;
-          if (frame.state === "ready") this.draw();
-          else if (frame === this.frames[this.rest] && !this.ready) this.fail();
-          this.pump();
-        });
+    if (!this.visible && Math.abs(this.distance) >= 1.5) return;
+    this.pictures ??= new Pictures(this.film, {
+      order: [this.rest],
+      changed: () => this.changed(),
+    });
+    if (this.cinematic && !this.playing) {
+      this.playing = true;
+      this.pictures.all();
     }
   }
 
-  tick() {
+  changed() {
+    if (!this.alive || this.failed) return;
+    if (this.pictures?.files[this.rest].failed && !this.ready) this.fail();
+    else this.draw();
+  }
+
+  tick(now) {
     this.frame = 0;
     if (!this.alive) return;
-    // Half a scene either side of this one, the film runs start to finish.
-    const target = this.cinematic
-      ? clamp(0.5 - this.distance * 0.5, 0, 1)
-      : 0.5;
-    this.time += (target - this.time) * (this.cinematic ? 0.22 : 1);
-    if (Math.abs(target - this.time) < 0.0005) this.time = target;
+    const seconds = this.ticked
+      ? Math.min(0.05, (now - this.ticked) / 1000)
+      : 0;
+    this.ticked = now;
+    const { last } = this;
+    const resting = !this.cinematic || now - this.moved > SETTLE;
+    // Half a scene either side of this one, the film runs start to finish,
+    // and glides to rest on a whole frame when the page stops.
+    let target = this.cinematic ? clamp(0.5 - this.distance * 0.5, 0, 1) : 0.5;
+    if (resting) target = onFrame(target, last);
+    // Off screen, there's nothing to ease: be where the page is.
+    this.time =
+      this.cinematic && this.visible
+        ? glide(this.time, target, seconds)
+        : target;
+    if (Math.abs(target - this.time) * last < 0.02) this.time = target;
+    this.target = target;
     this.draw();
-    if (this.time !== target) this.frame = requestAnimationFrame(this.tick);
+    if (this.time !== target || !resting)
+      this.frame = requestAnimationFrame(this.tick);
+    else this.ticked = 0;
   }
 
   resize() {
@@ -155,42 +151,27 @@ export class ExhibitFilm {
     const ratio = Math.min(devicePixelRatio || 1, 2);
     this.canvas.width = Math.round(width * ratio);
     this.canvas.height = Math.round(height * ratio);
+    this.drawn = null;
     this.draw();
-  }
-
-  // The nearest frame to `index` that has arrived, or nothing yet.
-  nearest(index) {
-    for (let d = 0; d < this.frames.length; d++) {
-      const a = this.frames[index - d];
-      if (a?.state === "ready") return [a, index - d];
-      const b = this.frames[index + d];
-      if (b?.state === "ready") return [b, index + d];
-    }
-    return [];
   }
 
   draw() {
     const { width, height } = this.canvas;
-    if (!this.alive || !width || !height) return;
-    const [frame, index] = this.nearest(
-      Math.round(this.time * (this.frames.length - 1)),
-    );
-    if (!frame) return;
+    if (!this.alive || !this.pictures || !width || !height) return;
+    const { time, target, last } = this;
+    const pick = this.pictures.pick(time * last, target * last);
+    if (!pick || pick.key === this.drawn) return;
+    this.drawn = pick.key;
     // The whole subject, as large as fits: never cropped.
-    const image = frame.image;
-    const scale = Math.min(
-      width / image.naturalWidth,
-      height / image.naturalHeight,
-    );
-    const w = image.naturalWidth * scale;
-    const h = image.naturalHeight * scale;
-    const x = (width - w) / 2;
-    const y = (height - h) / 2;
     this.context.clearRect(0, 0, width, height);
-    this.context.drawImage(image, x, y, w, h);
+    draw(this.context, pick);
     if (this.labels) {
       const css = width / this.holder.clientWidth;
-      this.placeLabels(index, x / css, y / css, w / css, h / css);
+      const { a, i } = pick;
+      const scale = Math.min(width / a.width, height / a.height) / css;
+      const w = a.width * scale;
+      const h = a.height * scale;
+      this.placeLabels(i, (width / css - w) / 2, (height / css - h) / 2, w, h);
     }
     if (!this.ready) {
       this.ready = true;
@@ -265,6 +246,7 @@ export class ExhibitFilm {
 
   dispose() {
     this.alive = false;
+    this.pictures?.dispose();
     cancelAnimationFrame(this.frame);
     this.observer.disconnect();
     this.resizer.disconnect();

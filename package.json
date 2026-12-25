@@ -74,6 +74,7 @@
     "@lhci/cli": {
       "chrome-launcher": "1.2.3"
     },
+    "css-select": "^7.0.0",
     "css-what": "^8.1.0"
   }
 }
