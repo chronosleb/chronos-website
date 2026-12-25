@@ -247,6 +247,44 @@ test("rover films load on demand and play forwards and backwards with scrolling"
   await context.close();
 });
 
+test("a tall, narrow screen decodes each session's film once, not in a loop", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.decodes = 0;
+    const { decode } = HTMLImageElement.prototype;
+    HTMLImageElement.prototype.decode = function () {
+      window.decodes += 1;
+      return decode.call(this);
+    };
+  });
+  // Three or more sessions' figures on screen at once.
+  await page.setViewportSize({ width: 700, height: 3000 });
+  await go(page, "program-01");
+  await place(page, "05", 0.1);
+  await expect(
+    page.locator("#curriculum [data-rover-film] canvas:visible").first(),
+  ).toBeVisible();
+  await page.waitForTimeout(1500);
+  const settled = await page.evaluate(() => window.decodes);
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => window.decodes)).toBe(settled);
+});
+
+test("the application films stay paused once the visitor pauses them", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await go(page, "program-01");
+  const tracks = page.locator("#application-tracks");
+  await tracks.getByRole("button", { name: "Pause simulations" }).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(
+    tracks.getByRole("button", { name: "Play simulations" }),
+  ).toBeVisible();
+});
+
 test("Save-Data keeps the application films as pictures until Play", async ({
   page,
 }) => {

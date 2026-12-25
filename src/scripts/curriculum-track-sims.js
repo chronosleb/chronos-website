@@ -4,18 +4,22 @@ import tracks from "../assets/application-rover/readouts.json";
 
 export function startTrackSims(root, reduced, saveData) {
   const toggle = root.querySelector("[data-sims-toggle]");
+  const watches = "IntersectionObserver" in window;
   const items = [...root.querySelectorAll("video[data-track-sim]")].map(
     (video) => ({
       video,
       cues: tracks[video.dataset.trackSim].cues,
       readout: video.closest("article").querySelector("[data-sim-readout]"),
-      visible: false,
+      // Browsers without IntersectionObserver: always, once Play is pressed.
+      visible: !watches,
     }),
   );
   if (!items.length || !toggle) return;
-  // With reduced motion or Save-Data, only the visitor's Play starts them.
-  const waits = () => reduced.matches || saveData;
+  // With reduced motion or Save-Data, or no way to tell what's on screen,
+  // only the visitor's Play starts them. The visitor's own Pause stays.
+  const waits = () => reduced.matches || saveData || !watches;
   let paused = waits();
+  let stopped = false;
 
   function read(item) {
     const time = item.video.currentTime;
@@ -53,19 +57,24 @@ export function startTrackSims(root, reduced, saveData) {
     update();
   }
 
-  const seen = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      const item = items.find(({ video }) => video === entry.target);
-      item.visible = entry.isIntersecting;
-    }
-    update();
-  });
-  const onMotion = () => setPaused(waits());
-  const onToggle = () => setPaused(!paused);
+  const seen =
+    watches &&
+    new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const item = items.find(({ video }) => video === entry.target);
+        item.visible = entry.isIntersecting;
+      }
+      update();
+    });
+  const onMotion = () => setPaused(waits() || stopped);
+  const onToggle = () => {
+    stopped = !paused;
+    setPaused(stopped);
+  };
   const listeners = items.map((item) => {
     const onTime = () => read(item);
     item.video.addEventListener("timeupdate", onTime);
-    seen.observe(item.video);
+    if (seen) seen.observe(item.video);
     read(item);
     return onTime;
   });
@@ -77,7 +86,7 @@ export function startTrackSims(root, reduced, saveData) {
   document.addEventListener(
     "astro:before-swap",
     () => {
-      seen.disconnect();
+      if (seen) seen.disconnect();
       document.removeEventListener("visibilitychange", update);
       reduced.removeEventListener("change", onMotion);
       toggle.removeEventListener("click", onToggle);

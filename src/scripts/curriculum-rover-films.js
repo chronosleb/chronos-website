@@ -6,7 +6,7 @@ const WIDTH = 800;
 const HEIGHT = 560;
 const COLUMNS = 4;
 // A decoded atlas holds about 43 MB: keep only the stage being read and the next.
-const KEEP = 2;
+export const KEEP = 2;
 
 export function atlasCache(onReady) {
   const atlases = new Map();
@@ -27,7 +27,7 @@ export function atlasCache(onReady) {
         .decode()
         .then(() => {
           entry.ready = true;
-          onReady();
+          if (atlases.get(url) === entry) onReady();
         })
         .catch(() => {});
       while (atlases.size > KEEP) atlases.delete(atlases.keys().next().value);

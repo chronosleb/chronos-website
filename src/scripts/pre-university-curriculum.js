@@ -5,6 +5,7 @@
 // only: no scroll hijacking and no new dependencies.
 import {
   FRAMES,
+  KEEP,
   atlasCache,
   paintFrame,
   phaseOf,
@@ -13,6 +14,7 @@ import { startTrackSims } from "./curriculum-track-sims.js";
 import { scrollToY } from "./redesign/scroll.js";
 
 const clamp = (value) => Math.min(1, Math.max(0, value));
+const offCentre = (r, height) => Math.abs(r.top + r.bottom - height);
 
 export function startCurriculum() {
   const root = document.querySelector("[data-curriculum]");
@@ -125,11 +127,20 @@ export function startCurriculum() {
     }
     // Phones: each figure plays as it rises from the bottom of the screen
     // to its upper quarter, and runs backwards on the way down.
-    views.forEach((target, i) => {
-      const r = target.figure.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > height) return;
-      show(target, i, clamp((height - r.top) / (height * 0.75)));
-    });
+    // Only the figures nearest the middle, as many as the cache keeps: on a
+    // tall screen the others would push each other's films out, endlessly.
+    views
+      .map((target, i) => ({
+        target,
+        i,
+        r: target.figure.getBoundingClientRect(),
+      }))
+      .filter(({ r }) => r.bottom >= 0 && r.top <= height)
+      .sort((a, b) => offCentre(a.r, height) - offCentre(b.r, height))
+      .slice(0, KEEP)
+      .forEach(({ target, i, r }) =>
+        show(target, i, clamp((height - r.top) / (height * 0.75))),
+      );
   }
 
   function reset() {
@@ -144,6 +155,9 @@ export function startCurriculum() {
   // on), but stop below the sticky progress bar as well as the navbar.
   links.forEach((link, i) =>
     link.addEventListener("click", (event) => {
+      // A new tab or window, asked for with a modifier key, still opens.
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+        return;
       event.preventDefault();
       const chapter = chapters[i];
       const margin = parseFloat(getComputedStyle(chapter).scrollMarginTop);
