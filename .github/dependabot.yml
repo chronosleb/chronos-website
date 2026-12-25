@@ -28,6 +28,11 @@ updates:
       # deploy.yml (its browsers), which Dependabot doesn't update. Upgrade
       # them together, by hand (AGENTS.md).
       - dependency-name: "@playwright/test"
+      # TypeScript 7 can't be installed yet: @astrojs/check and the Volar
+      # packages under it accept only 5 and 6. Remove this once
+      # `npm view @astrojs/check peerDependencies` allows 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   # Actions are pinned to full commit SHAs (an org rule). Dependabot keeps
   # them pinned and updates the version comment next to each SHA.
