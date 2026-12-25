@@ -121,7 +121,7 @@ export class ChronosRoverExperience {
     this.height = this.sticky.clientHeight;
     this.travel = this.motion.matches
       ? 0
-      : Math.max(1800, this.height * (this.compact.matches ? 6.8 : 7.2));
+      : Math.max(1100, this.height * (this.compact.matches ? 4.1 : 4.3));
     this.section.style.height = this.motion.matches
       ? "auto"
       : `${this.height + this.travel}px`;
