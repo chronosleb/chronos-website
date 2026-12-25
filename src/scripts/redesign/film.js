@@ -94,10 +94,12 @@ function play(film) {
     const here = Math.floor((current - HOLD) / seg);
     return Math.abs(shot - Math.min(shots - 1, Math.max(0, here)));
   };
-  const load = (which) =>
-    Promise.all([sources[which](), import("./pictures.js")]).then(
+  let loads = 0;
+  const load = (which) => {
+    const latest = ++loads; // the screen may turn again before this one's here
+    return Promise.all([sources[which](), import("./pictures.js")]).then(
       ([{ default: f }, module]) => {
-        if (which !== aspect) return;
+        if (latest !== loads) return;
         player = module;
         films = f.frames.map(
           (frames, shot) =>
@@ -109,6 +111,7 @@ function play(film) {
         renew();
       },
     );
+  };
   // Something new to draw: a picture is ready, or the light way began.
   const renew = () => {
     if (player && lite !== player.light()) {

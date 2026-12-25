@@ -478,6 +478,13 @@ test("with a graphics chip, the motion between the film's pictures is drawn @web
   // processor with eight cores.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
+    window.refused = 0; // pictures the browser wouldn't unpack
+    const unpack = window.createImageBitmap.bind(window);
+    window.createImageBitmap = (...picture) => {
+      const bitmap = unpack(...picture);
+      bitmap.catch(() => window.refused++);
+      return bitmap;
+    };
     const ask = window.requestAnimationFrame.bind(window);
     let frames = 0;
     let latest = 0;
@@ -498,6 +505,7 @@ test("with a graphics chip, the motion between the film's pictures is drawn @web
   await go(page, "home");
   await page.mouse.move(500, 300);
   const film = await scrollAndStop(page, ".film", ".film-canvas", 0.3);
+  expect(await page.evaluate(() => window.refused)).toBe(0);
   expect(film.between).toBeGreaterThan(0);
   expect(film.pictures).toBeGreaterThan(1);
   expect(film.rests).toBe(true);

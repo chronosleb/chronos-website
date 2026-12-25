@@ -76,7 +76,7 @@ Blender 5.1 or newer, with a GPU that Cycles supports.
 blender -b --factory-startup --python glove-blender/render_previews.py
 blender -b --factory-startup --python chronos-journey-blender/film/render.py -- --shot exhibit_glove --aspect exhibit
 node scripts/encode-film.mjs
-node scripts/make-motion.mjs   # the motion between the pictures
+node scripts/make-motion.mjs   # the motion between the pictures (needs python3 with OpenCV)
 ```
 
 For E-Shara's site (`eshara/`): the hand's 81 frames (about 80 seconds), then its pictures, the

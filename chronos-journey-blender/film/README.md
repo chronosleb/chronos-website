@@ -107,7 +107,7 @@ print file (see [its README](../../rover-blender/chassis/README.md)).
 
    ```bash
    node scripts/encode-film.mjs
-   node scripts/make-motion.mjs   # the motion between the pictures
+   node scripts/make-motion.mjs   # the motion between the pictures (needs python3 with OpenCV)
    ```
 
 ## Changing a scene

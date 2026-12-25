@@ -106,17 +106,23 @@ function unpackMore() {
       const file = set.files[i];
       // One that's about to be shown doesn't wait for its turn.
       if (!file.asked && fetching < 9) get(set, file);
-      if (file.blob && !file.bitmap && !file.busy) unpack(set, file);
+      if (file.blob && !file.busy && !sharp(set, file)) unpack(set, file);
     }
   }
 }
+
+// Unpacked, and large enough for the size it's shown at now.
+const sharp = (set, { bitmap }) =>
+  bitmap && bitmap.width >= Math.min(set.width, set.size[0] * 0.75) * 0.95;
 
 async function unpack(set, file) {
   file.busy = true;
   unpacking++;
   try {
-    file.bitmap = await bitmapOf(set, file.blob);
-    set.size ??= [file.bitmap.width, file.bitmap.height];
+    const bitmap = await bitmapOf(set, file.blob);
+    letGo(file); // a smaller one, from before the page grew
+    file.bitmap = bitmap;
+    set.size ??= [bitmap.width, bitmap.height];
     set.trim();
   } catch {
     file.failed = true;
@@ -131,8 +137,9 @@ async function unpack(set, file) {
 function bitmapOf(set, blob) {
   const options = { premultiplyAlpha: "premultiply" };
   // Shown much smaller than it is: unpack it at that size, so there's less to
-  // send to the chip. Without one, the shrinking only costs time.
-  if (!weak && set.size && set.width < set.size[0] * 0.75) {
+  // send to the chip. Without one, the shrinking only costs time. A picture
+  // got ready ahead of time has no width yet, and stays whole.
+  if (!weak && set.width && set.size && set.width < set.size[0] * 0.75) {
     options.resizeWidth = set.width;
     options.resizeHeight = Math.round((set.width * set.size[1]) / set.size[0]);
     options.resizeQuality = "medium";
@@ -144,12 +151,13 @@ export class Pictures {
   /**
    * `film` is { frames: [url, …], motion: url }. `rank()` says how soon it's
    * needed (the lowest first; Infinity, not now), `changed()` is called when
-   * there's something new to draw, `order` which pictures to fetch, and
-   * `skip` how many steps to take at a time the light way, while it's fast.
+   * there's something new to draw, `order` the only pictures to fetch until
+   * `all()`, and `skip` how many steps to take at a time the light way, while it's fast.
    */
   constructor(film, { rank = () => 0, changed, order, skip = 1 }) {
     this.files = film.frames.map((url) => ({ url }));
     this.last = this.files.length - 1;
+    this.still = Boolean(order);
     this.order = order ?? coarseToFine(this.files.length);
     this.rank = rank;
     this.changed = changed;
@@ -168,6 +176,7 @@ export class Pictures {
 
   /** Fetch every picture, where only some were asked for. */
   all() {
+    this.still = false;
     this.order = coarseToFine(this.files.length);
     fetchMore();
   }
@@ -181,7 +190,9 @@ export class Pictures {
   // heading, half-way there, and the next few.
   wanted() {
     const { at, goal, last } = this;
-    const step = weak && this.speed > 0.5 ? this.skip : 1;
+    if (this.still) return [Math.round(at)];
+    const fast = at !== goal && this.speed > 0.5;
+    const step = weak && fast ? this.skip : 1;
     const way = goal < at ? -step : step;
     const places = [Math.floor(at), Math.ceil(at), Math.floor(goal)];
     places.push(Math.ceil(goal), (at + goal) / 2);
@@ -215,7 +226,7 @@ export class Pictures {
   /**
    * What to draw at `at` (0 to `last`) on the way to `goal`: one picture, or
    * the two either side; the nearest there is while those aren't ready, and
-   * null when there's none. The same `key` means the same picture.
+   * null when there's none. The same `key` means the same picture, as sharp.
    */
   pick(at, goal = at) {
     if (at !== this.at) this.speed = Math.abs(at - this.at);
@@ -242,7 +253,14 @@ export class Pictures {
       }
     }
     if (!a) return null;
-    return { set: this, i, part, a, b: part ? b : null, key: i + part };
+    return {
+      set: this,
+      i,
+      part,
+      a,
+      b: part ? b : null,
+      key: `${i + part} ${a.width}`,
+    };
   }
 
   // The map of the motion, as a texture, once there's a use for it.
