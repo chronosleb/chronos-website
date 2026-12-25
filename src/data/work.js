@@ -2,7 +2,7 @@
 // sends to partners, as a web page. The projects, their order, words and
 // pictures are the profile's own. This file and src/assets/work/ are written
 // by to_site.py in Rami's application folder
-// (~/chronos/applications/injaz-2026-12/), from the profile's sources: change
+// (~/chronos/applications/injaz-2026-12/.source/), from the profile's sources: change
 // them there. A picture's `look` says how its frame holds it (.work-vis in
 // redesign.css).
 
@@ -319,6 +319,25 @@ export const WORK = [
       },
     ],
     caption: "Left: the camera’s picture. Right: enhanced, ×2.",
+  },
+  {
+    id: "intrusion-detection",
+    group: "vision",
+    title: "Intrusion detection system with live monitoring",
+    card: "A small device that spots intruders and shows them live.",
+    summary:
+      "A small device that watches an area with a distance sensor and a camera. It recognises what moved, sounds an alarm, and sends live video, alerts and history to a web dashboard.",
+    proof:
+      "Built and tested from end to end: from movement to alarm, live picture and saved record.",
+    part: "The device and the setup of its dashboard, working with two other students.",
+    for: "For a university course.",
+    pictures: [
+      {
+        file: "intrusion-detection-1.jpg",
+      },
+    ],
+    caption: "As a 3D model, with a case design.",
+    alt: "The device as a 3D model: a webcam and a distance sensor on a small black case, with the computer board under a clear window",
   },
   {
     id: "chronos-website",
