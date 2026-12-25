@@ -8,6 +8,46 @@ const clamp = (v) => Math.min(1, Math.max(0, v));
 /** Under a pointer, a turntable keeps up closer than with the scroll. */
 export const HAND = 9;
 
+// A page's turntables load through one queue: two frames for each, then the
+// rest for the one nearest the middle of the screen, so the object being
+// looked at is the first to have them all and move smoothly.
+const waiting = new Set();
+let loading = 0;
+
+const away = ({ canvas }) => {
+  const r = canvas.getBoundingClientRect();
+  return Math.hypot(
+    r.left + (r.width - innerWidth) / 2,
+    r.top + (r.height - innerHeight) / 2,
+  );
+};
+
+function load() {
+  while (loading < 8 && waiting.size) {
+    const tables = [...waiting];
+    const table =
+      tables.find((t) => t.order.length > t.frames.length - 2) ??
+      tables.reduce((a, b) => (away(b) < away(a) ? b : a));
+    const frame = table.frames[table.order.shift()];
+    if (!table.order.length) waiting.delete(table);
+    const image = new Image();
+    image.decoding = "async";
+    image.src = frame.url;
+    loading++;
+    image
+      .decode()
+      .then(() => {
+        frame.image = image;
+        table.paint(true);
+      })
+      .catch(() => {})
+      .finally(() => {
+        loading--;
+        load();
+      });
+  }
+}
+
 /**
  * One exhibit's frames on a canvas, by a position from 0 to 1: `t` is where
  * it's asked to be, `at` where it is.
@@ -25,32 +65,12 @@ export class Turntable {
     this.drawn = "";
     new ResizeObserver(() => this.paint(true)).observe(canvas);
     // Coarse to fine: every 16th frame first, so there's always one to show.
-    const order = [];
+    this.order = [];
     for (const stride of [16, 8, 4, 2, 1])
       for (let i = 0; i < this.frames.length; i += stride)
-        if (!order.includes(i)) order.push(i);
-    let busy = 0;
-    const next = () => {
-      while (busy < 3 && order.length) {
-        const frame = this.frames[order.shift()];
-        busy++;
-        const image = new Image();
-        image.decoding = "async";
-        image.src = frame.url;
-        image
-          .decode()
-          .then(() => {
-            frame.image = image;
-            this.paint(true);
-          })
-          .catch(() => {})
-          .finally(() => {
-            busy--;
-            next();
-          });
-      }
-    };
-    next();
+        if (!this.order.includes(i)) this.order.push(i);
+    waiting.add(this);
+    load();
   }
 
   set(t) {

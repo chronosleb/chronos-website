@@ -384,43 +384,58 @@ test("the film and the lab's objects play on a moment when the scrolling stops, 
   await page.setViewportSize({ width: 1440, height: 900 });
   await go(page, "home");
   await page.mouse.move(700, 450);
-  // Scroll steadily through a stretch of the page and stop dead; then look at
-  // what the canvas shows right away, a little later, and once it's at rest.
-  const watch = (section, canvas, from) =>
-    page.evaluate(
-      async ([section, canvas, from]) => {
-        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Scroll steadily through a stretch of the page and stop dead; then count
+  // the different pictures the canvas shows on its way to rest. A dead stop
+  // would show one, and a card that steps from frame to frame three or four.
+  const watch = async (section, canvas, from) => {
+    await page.evaluate(
+      ([section, from]) => {
         const el = document.querySelector(section);
         const top = el.getBoundingClientRect().top + scrollY;
         const span = el.offsetHeight - innerHeight;
-        const to = (p) =>
+        window.scrollToPart = (p) =>
           scrollTo({ top: top + span * p, behavior: "instant" });
-        to(from);
-        await wait(2500);
+        window.scrollToPart(from);
+      },
+      [section, from],
+    );
+    await page.waitForTimeout(2500);
+    return page.evaluate(
+      async ([canvas, from]) => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         for (let i = 1; i <= 30; i++) {
-          to(from + i * 0.003);
+          window.scrollToPart(from + i * 0.003);
           await new Promise(requestAnimationFrame);
         }
-        const shows = () => document.querySelector(canvas).toDataURL();
-        const seen = [];
-        for (const ms of [0, 250, 2750, 500]) {
-          await wait(ms);
-          seen.push(shows());
-        }
-        return {
-          playsOn: seen[0] !== seen[1] && seen[1] !== seen[2],
-          rests: seen[2] === seen[3],
+        // A small copy of the canvas: quick to read, however busy the machine.
+        const small = document.createElement("canvas");
+        const [w, h] = [(small.width = 120), (small.height = 80)];
+        const copy = small.getContext("2d", { willReadFrequently: true });
+        const shows = () => {
+          copy.clearRect(0, 0, w, h);
+          copy.drawImage(document.querySelector(canvas), 0, 0, w, h);
+          return copy.getImageData(0, 0, w, h).data.join();
         };
+        const seen = new Set();
+        const stopped = performance.now();
+        while (performance.now() - stopped < 1000) {
+          await new Promise(requestAnimationFrame);
+          seen.add(shows());
+        }
+        await wait(2000);
+        const rest = shows();
+        await wait(500);
+        return { pictures: seen.size, rests: shows() === rest };
       },
-      [section, canvas, from],
+      [canvas, from],
     );
-  const smooth = { playsOn: true, rests: true };
-  expect(await watch(".film", ".film-canvas", 0.3)).toEqual(smooth);
-  await page.locator("#lab").scrollIntoViewIfNeeded();
-  await expect(page.locator("#lab canvas.on").first()).toBeAttached();
-  expect(await watch("#lab", ".reel-panel:nth-child(2) canvas", 0.2)).toEqual(
-    smooth,
-  );
+  };
+  const film = await watch(".film", ".film-canvas", 0.3);
+  expect(film.pictures).toBeGreaterThan(3);
+  expect(film.rests).toBe(true);
+  const card = await watch("#lab", ".reel-panel:nth-child(2) canvas", 0.2);
+  expect(card.pictures).toBeGreaterThan(5);
+  expect(card.rests).toBe(true);
 });
 
 test("when the film's frames can't load, the landing and the chapters still show", async ({
