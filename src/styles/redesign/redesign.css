@@ -5799,26 +5799,182 @@ ol.page-toc {
   }
 }
 
-/* The Work page (src/pages/work.astro): our highlights, then the rest by
-   field, as the Services tiles (.svc-*), each tile with the project's picture; its
-   details open under its row (src/scripts/redesign/work.js). */
+/* The Work page (src/pages/work.astro): the company profile as a web page.
+   A dark cover with the glove out to the page's edge, then the projects as
+   the Services tiles (.svc-*), each with one or two pictures; its details
+   open under its row (src/scripts/redesign/work.js). Titles in one typeface,
+   no italics, no small labels (Rami, 2026-12-25). */
+.page-cover {
+  padding: 0;
+}
+
+.page-cover .page-head-in {
+  max-width: none;
+  padding: 0;
+}
+
+.page-cover .page-head-in.has-visual {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  gap: 0;
+}
+
+.page-cover .page-head-text {
+  padding: 40px clamp(28px, 4vw, 64px) 48px
+    max(var(--pad), calc((100vw - 1320px) / 2 + var(--pad)));
+}
+
+.page-cover .page-title {
+  max-width: 14ch;
+  font-size: clamp(2.3rem, 4.1vw, 4.2rem);
+  line-height: 1;
+}
+
+.page-cover .page-head-visual {
+  align-self: stretch;
+  aspect-ratio: auto;
+  min-height: clamp(460px, 44vw, 700px);
+  border: 0;
+  border-radius: 0;
+}
+
+/* The studio's grey is the picture's own, so its words keep the light
+   look's colours in both looks. */
+.work-cover {
+  position: absolute;
+  inset: 0;
+  background: #c9cbcd;
+  color: #0b161d;
+  text-decoration: none;
+}
+
+.work-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 60%;
+}
+
+.work-cover-words {
+  position: absolute;
+  bottom: clamp(20px, 2.6vw, 40px);
+  left: clamp(20px, 2.6vw, 40px);
+  max-width: 26ch;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.work-cover-words b {
+  display: block;
+  color: #9c3231;
+  font-family: var(--display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.work-cover:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
 .work-band {
-  padding: clamp(56px, 7vw, 96px) 0;
+  padding: clamp(56px, 6.4vw, 92px) 0;
 }
 
 .work-band .display {
+  max-width: none;
   font-size: clamp(2rem, 3.6vw, 3rem);
 }
 
-@media (min-width: 1280px) {
+.work-band .lead {
+  max-width: 58ch;
+}
+
+.work-whole {
+  white-space: nowrap;
+}
+
+/* What we bring: each area leads to the work that shows it. */
+.work-bring {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(28px, 6vw, 96px);
+  align-items: start;
+}
+
+.work-areas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(24px, 3.4vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-areas li {
+  border-top: 1px solid var(--line-2);
+}
+
+.work-areas a {
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 16px 34px 22px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.work-areas b {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.24rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.work-areas span {
+  display: block;
+  margin-top: 6px;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.work-areas svg {
+  position: absolute;
+  top: 19px;
+  right: 4px;
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    transform 0.3s var(--ease);
+}
+
+.work-areas a:hover b,
+.work-areas a:hover svg {
+  color: var(--accent);
+}
+
+.work-areas a:hover svg {
+  transform: translateX(3px);
+}
+
+/* The tiles: the highlights two by two with large pictures, the other groups
+   in one row. */
+#highlights .work-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (min-width: 1101px) {
   .work-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-}
 
-/* The six highlights as three by two on a computer (Rami, 2026-12-17). */
-@media (min-width: 1101px) {
-  #highlights .work-grid {
+  #members-software .work-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -5828,85 +5984,76 @@ ol.page-toc {
   display: block;
   overflow: hidden;
   aspect-ratio: 16 / 10;
-  border-bottom: 1px solid var(--line);
   border-radius: 19px 19px 0 0;
   background: var(--card);
+}
+
+#highlights .work-tile .work-vis {
+  aspect-ratio: 2 / 1;
 }
 
 .work-vis img {
   display: block;
   width: 100%;
   height: 100%;
+  min-height: 0;
   object-fit: cover;
-  transition: transform 0.6s var(--ease);
 }
 
-.work-tile:hover .work-vis img {
-  transform: scale(1.035);
+.work-vis .low {
+  object-position: 50% 92%;
 }
 
-.work-vis.fit {
-  background: var(--bg);
+.work-vis .high {
+  object-position: 50% 0;
 }
 
-.work-vis.fit img {
+.work-vis .right {
+  object-position: 60% 50%;
+}
+
+.work-vis.pair {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.work-vis.pair.uneven {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+/* A cut-out model on the studio's light ground, whole. */
+.work-vis.ground {
+  background: linear-gradient(#e3ecef, #c6d2d8);
+}
+
+.work-vis .whole {
   padding: 7%;
   object-fit: contain;
 }
 
-.work-vis.night {
-  background: var(--deep);
-}
-
-/* A project without a picture: its field, set large, on dotted paper. */
-.work-vis.type {
-  background-color: var(--bg);
-  background-image: radial-gradient(var(--line) 1px, transparent 1.3px);
-  background-size: 14px 14px;
-}
-
-.work-type-word {
-  position: absolute;
-  right: 18px;
-  bottom: 14px;
-  left: 18px;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
-  font-style: italic;
-  line-height: 1.05;
-}
-
-.work-vis.type::before {
-  content: "";
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  width: 10px;
-  height: 10px;
-  background: var(--brand);
-}
-
-.work-label {
-  color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
-
 .work-tile .svc-tile-text {
   gap: 5px;
-  padding: 15px 56px 17px 16px;
+  padding: 16px 56px 18px 18px;
 }
 
 .work-tile .svc-tile-name {
   font-size: clamp(1.08rem, 1.35vw, 1.24rem);
+  text-wrap: balance;
+}
+
+#highlights .work-tile .svc-tile-name {
+  font-size: clamp(1.2rem, 1.8vw, 1.6rem);
 }
 
 .work-tile .svc-tile-note {
-  font-size: 14px;
+  font-size: 14.5px;
+  text-wrap: pretty;
+}
+
+#highlights .work-tile .svc-tile-note {
+  font-size: 16px;
 }
 
 .work-tile .svc-tile-plus {
@@ -5916,131 +6063,286 @@ ol.page-toc {
   height: 28px;
 }
 
-/* 16:10, as the pictures: each has the Chronos band along its bottom. */
+/* A project without a picture: one line across the grid. */
+.work-tile.bare {
+  grid-column: 1 / -1;
+}
+
+/* The details. */
 .work-panel-vis {
-  aspect-ratio: 16 / 10;
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 14px;
+}
+
+/* Two wide pictures: across the panel, the title and the words under them. */
+.work-panel-vis.across {
+  gap: 12px;
+  aspect-ratio: 3.2 / 1;
+}
+
+#e-shara .work-panel-vis {
+  aspect-ratio: 2 / 1;
+}
+
+.work-caption {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.svc-panel-in.bare,
+.svc-panel-in.across {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1101px) {
+  .svc-panel-in.across .svc-panel-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: clamp(24px, 4vw, 56px);
+  }
 }
 
 .work-panel .svc-panel-body h3 {
-  font-size: clamp(1.7rem, 2.6vw, 2.3rem);
+  max-width: 24ch;
+  margin: 0 48px 14px 0;
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+  line-height: 1.06;
+  text-wrap: balance;
 }
 
-.work-panel .work-label {
-  display: block;
-  margin-top: 6px;
+.work-panel .svc-panel-body p {
+  max-width: 62ch;
+  text-wrap: pretty;
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.55;
 }
 
-.work-facts {
-  display: grid;
-  margin: 24px 0 0;
-  border-top: 1px solid var(--line);
-}
-
-.work-facts div {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.work-facts dt {
-  padding-top: 3px;
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.work-facts dd {
-  margin: 0;
-  color: var(--ink);
-  font-size: 15.5px;
-  line-height: 1.45;
-}
-
-.work-panel .acts {
-  margin-top: 24px;
-}
-
-.work-record .record {
-  display: grid;
-  margin: 32px 0 0;
-  padding: 0;
-  border-top: 1.5px solid var(--ink);
-  list-style: none;
-}
-
-.work-record .record li {
-  display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: 24px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.record-when {
-  padding-top: 2px;
-  color: var(--muted);
-  font-size: 14px;
+.work-panel .svc-panel-body .work-proof {
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
 }
 
-.record-what {
-  max-width: 72ch;
-  color: var(--ink-2);
-  font-size: 16.5px;
+.work-panel .svc-panel-body .work-part {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+.work-part b {
+  margin-right: 5px;
+  color: var(--ink);
+}
+
+.work-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 10px;
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.work-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Our members' record: three large numbers, then the short list. */
+.work-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 64px);
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
   line-height: 1.5;
 }
 
-.record-what b {
-  color: var(--ink);
+.work-figures strong {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--accent);
   font-family: var(--display);
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
   font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.work-record {
+  margin: 40px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line-2);
+  list-style: none;
+  line-height: 1.5;
+}
+
+.work-record li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 24px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line-2);
+}
+
+.work-record span:first-child {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1100px) {
+  /* Two columns: the first of three takes the whole row. */
+  #members-software .work-tile:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .page-cover .page-head-in.has-visual,
+  .work-bring {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page-cover .page-head-text {
+    padding: 32px var(--pad) 36px;
+  }
+
+  .page-cover .page-head-visual {
+    min-height: 0;
+  }
+
+  .work-cover {
+    position: static;
+    display: block;
+    background: none;
+    color: var(--ink);
+  }
+
+  .work-cover img {
+    height: auto;
+    aspect-ratio: 10 / 7;
+  }
+
+  .work-cover-words {
+    position: static;
+    display: block;
+    max-width: none;
+    padding: 14px var(--pad) 26px;
+  }
+
+  .work-cover-words b {
+    color: var(--accent);
+    font-size: 1.35rem;
+  }
 }
 
 @media (max-width: 760px) {
-  /* As the Services tiles on a phone: two columns, the picture on top,
-     the name under it; the field, the line and the plus are in the
-     details. */
-  .work-tile .work-vis {
-    flex: none;
+  .work-band {
+    padding: 44px 0;
+  }
+
+  /* The areas by name only: each leads to the work that shows it. */
+  .work-areas {
+    grid-template-columns: minmax(0, 1fr);
+    border-bottom: 1px solid var(--line-2);
+  }
+
+  .work-areas a {
+    padding: 13px 34px 13px 0;
+  }
+
+  .work-areas b {
+    font-size: 1.1rem;
+  }
+
+  .work-areas span {
+    display: none;
+  }
+
+  .work-areas svg {
+    top: 14px;
+  }
+
+  /* As the Services tiles on a phone: two columns, the picture on top, the
+     name under it; the line and the plus are in the details. One picture,
+     unless the two are a before and an after. */
+  #highlights .work-grid {
+    gap: 10px;
+  }
+
+  .work-tile .work-vis,
+  #highlights .work-tile .work-vis {
     aspect-ratio: 16 / 10;
+  }
+
+  #members-software .work-tile:first-child .work-vis {
+    aspect-ratio: 16 / 9;
+  }
+
+  .work-tile .work-vis.pair:not(.compare) {
+    display: block;
+  }
+
+  .work-tile .work-vis.pair:not(.compare) img + img {
+    display: none;
+  }
+
+  .work-tile .work-vis.pair {
+    gap: 3px;
+  }
+
+  /* The part of a wide or a tall picture that says what it is. */
+  [data-tile="e-shara"] img {
+    object-position: 0 50%;
+  }
+
+  [data-tile="pid-light-tracker"] img {
+    object-position: 50% 88%;
   }
 
   .work-tile .svc-tile-text {
     padding: 10px 12px 13px;
   }
 
-  .work-tile .work-label {
-    display: none;
+  .work-tile .svc-tile-name,
+  #highlights .work-tile .svc-tile-name {
+    font-size: 1rem;
   }
 
-  .work-type-word {
-    right: 10px;
-    bottom: 8px;
-    left: 10px;
-    font-size: 1.1rem;
+  .work-panel .svc-panel-body p {
+    font-size: 16px;
   }
 
-  .work-vis.type::before {
-    top: 10px;
-    left: 10px;
-    width: 7px;
-    height: 7px;
+  .work-panel-vis.across {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    aspect-ratio: auto;
   }
 
-  .work-facts div {
+  .work-panel-vis.across img {
+    aspect-ratio: 16 / 10;
+  }
+
+  .work-figures {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    margin-top: 28px;
+  }
+
+  .work-figures strong {
+    margin-bottom: 4px;
+    font-size: 2.6rem;
+  }
+
+  .work-record {
+    margin-top: 28px;
+  }
+
+  .work-record li {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
-  }
-
-  .work-record .record li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
   }
 }

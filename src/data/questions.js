@@ -34,7 +34,6 @@ const list = (items) =>
     ? items.join("")
     : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 const program = (n) => programs.find((p) => p.n === n);
-const district = STREET.split(", ").at(-1);
 
 /**
  * @typedef {{ text: string, to?: string, href?: string }} QuestionLink
@@ -97,7 +96,7 @@ export const BY_PROGRAM = {
     },
     {
       q: "Where does it take place?",
-      a: `At the lab in ${district}, ${CITY}.`,
+      a: `At the lab in ${program("01").place}.`,
     },
     {
       q: "How do I sign up?",

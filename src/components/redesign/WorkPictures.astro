@@ -1,0 +1,56 @@
+---
+// A project's one or two pictures in one frame, on the Work page: small on
+// its tile, large in its details. Two stand side by side, as in the company
+// profile; in the details, two wide ones take the panel's whole width
+// (work.astro). A picture may have its own version for the tile.
+import { Image } from "astro:assets";
+import { isWidePair, picture } from "./work-pictures.js";
+import { WORK } from "../../data/work.js";
+
+// Props: id (a project's, in src/data/work.js), large (in the details).
+const { id, large = false } = Astro.props;
+const project = WORK.find((p) => p.id === id);
+if (!project) throw new Error(`No project ${id}`);
+const pictures = (project.pictures ?? []).map((p) => ({
+  ...p,
+  src: picture(!large && p.tile ? p.tile : p.file),
+}));
+const pair = pictures.length === 2;
+const across = large && isWidePair(project);
+const whole = pictures.some(({ look }) => look?.includes("whole"));
+const uneven = pictures.some(({ look }) => look?.includes("wide"));
+// "Left: … Right: …": a before and an after, so a phone's tile shows both.
+const compare = project.caption?.startsWith("Left");
+const big = project.group === "highlights";
+const share = pair ? 2 : 1;
+const tile = big ? 620 : 300;
+const sizes = large
+  ? `(max-width: 1100px) ${Math.round(88 / share)}vw, ${across ? 600 : Math.round(560 / share)}px`
+  : `(max-width: 1100px) ${Math.round(46 / share)}vw, ${Math.round(tile / share)}px`;
+---
+
+<span
+  class:list={[
+    "work-vis",
+    large && "work-panel-vis",
+    pair && "pair",
+    across && "across",
+    pair && uneven && !across && "uneven",
+    compare && "compare",
+    whole && "ground",
+  ]}
+>
+  {pictures.map(({ src, look }, i) => (
+    <Image
+      class:list={look?.split(" ").filter((w) => w !== "wide")}
+      src={src}
+      alt={large && i === 0 ? (project.alt ?? project.title) : ""}
+      widths={[240, 400, 640, 960, 1280].filter((w) => w <= src.width)}
+      sizes={sizes}
+      format="webp"
+      quality={80}
+      loading="lazy"
+      decoding="async"
+    />
+  ))}
+</span>
