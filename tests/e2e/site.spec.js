@@ -380,85 +380,90 @@ test("the homepage film plays, ends in the name in dots, and can be skipped", as
 
 /**
  * Scroll steadily through a stretch of a section and stop dead: how many
- * different pictures its canvas shows from then to when it rests, how many
- * of the drawings were in-between pictures, and whether it does rest.
+ * different pictures its canvas shows from then until it rests, how many of
+ * the drawings were in-between pictures, and whether it does rest.
+ *
+ * It notes what's drawn and never reads the canvas: here, reading it waits
+ * for every drawing before it, seconds on a slow machine, and the film would
+ * have come to rest by the second look.
  */
 async function scrollAndStop(page, section, canvas, from) {
   await page.evaluate(
-    ([section, from]) => {
+    ([section, canvas, from]) => {
       const el = document.querySelector(section);
       const top = el.getBoundingClientRect().top + scrollY;
       const span = el.offsetHeight - innerHeight;
       window.scrollToPart = (p) =>
         scrollTo({ top: top + span * p, behavior: "instant" });
       window.scrollToPart(from);
-      // An in-between picture comes from the player's own canvas (pictures.js);
-      // the film's own pictures are bitmaps.
-      window.between = 0;
-      const drawImage = CanvasRenderingContext2D.prototype.drawImage;
-      if (!window.watching)
-        CanvasRenderingContext2D.prototype.drawImage = function (image, ...at) {
-          if (image instanceof HTMLCanvasElement && this.canvas.isConnected)
-            window.between++;
-          return drawImage.call(this, image, ...at);
-        };
+      window.watched = canvas;
+      window.drawings = [];
+      if (window.watching) return;
       window.watching = true;
-    },
-    [section, from],
-  );
-  await page.waitForTimeout(2500);
-  return page.evaluate(
-    async ([canvas, from]) => {
-      const frame = () => new Promise(requestAnimationFrame);
-      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      // A small copy of the canvas: quick to read, however busy the machine.
-      const small = document.createElement("canvas");
-      const [w, h] = [(small.width = 120), (small.height = 80)];
-      const copy = small.getContext("2d", { willReadFrequently: true });
-      const shows = () => {
-        copy.clearRect(0, 0, w, h);
-        copy.drawImage(document.querySelector(canvas), 0, 0, w, h);
-        return copy.getImageData(0, 0, w, h).data.join();
-      };
-      const started = performance.now();
-      const past = () => (performance.now() - started) / 1000;
-      while (past() < 0.6) {
-        window.scrollToPart(from + past() * 0.2);
-        await frame();
-      }
-      const seen = new Set();
-      while (past() < 1.8) {
-        seen.add(shows());
-        await frame();
-      }
-      await wait(1800);
-      const rest = shows();
-      await wait(500);
-      return {
-        pictures: seen.size,
-        between: window.between,
-        rests: shows() === rest,
+      const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function (image, ...at) {
+        if (this.canvas === document.querySelector(window.watched))
+          window.drawings.push({ image, when: performance.now() });
+        return drawImage.call(this, image, ...at);
       };
     },
-    [canvas, from],
+    [section, canvas, from],
   );
+  // Its pictures are here once no more of them arrive.
+  const arrived = () =>
+    page.evaluate(
+      () =>
+        performance
+          .getEntriesByType("resource")
+          .filter((r) => r.name.includes(".avif")).length,
+    );
+  let before;
+  do {
+    before = await arrived();
+    await page.waitForTimeout(1200);
+  } while ((await arrived()) !== before);
+  return page.evaluate(async (from) => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const started = performance.now();
+    const past = () => (performance.now() - started) / 1000;
+    while (past() < 0.6) {
+      window.scrollToPart(from + past() * 0.2);
+      await frame();
+    }
+    // The last bit of the scroll is drawn a frame later.
+    await frame();
+    await frame();
+    // From the picture it shows now, until it draws no more.
+    const { drawings } = window;
+    const first = Math.max(0, drawings.length - 1);
+    const stopped = performance.now();
+    const quiet = () =>
+      performance.now() - Math.max(stopped, drawings.at(-1)?.when ?? 0);
+    while (quiet() < 800 && performance.now() - stopped < 20000) await frame();
+    // An in-between picture comes from the player's own canvas (pictures.js),
+    // a new one each time; the film's own pictures are bitmaps.
+    const after = drawings.slice(first).map((d) => d.image);
+    const between = after.filter((i) => i instanceof HTMLCanvasElement).length;
+    const own = new Set(after.filter((i) => i instanceof ImageBitmap)).size;
+    return { pictures: between + own, between, rests: quiet() >= 800 };
+  }, from);
 }
 
 test("the film and the lab's objects play on a moment when the scrolling stops, then rest", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1000, height: 640 });
   await go(page, "home");
-  await page.mouse.move(700, 450);
+  await page.mouse.move(500, 300);
   // There's no graphics chip here: only the film's own pictures are drawn.
-  // A dead stop would show just one.
+  // A dead stop shows one, or two when a sharper match arrives late.
   const card = ".reel-panel:nth-child(2) canvas";
   for (const place of [
     [".film", ".film-canvas", 0.3],
     ["#lab", card, 0.2],
   ]) {
     const { pictures, between, rests } = await scrollAndStop(page, ...place);
-    expect(pictures, place[0]).toBeGreaterThan(1);
+    expect(pictures, place[0]).toBeGreaterThan(2);
     expect(between, place[0]).toBe(0);
     expect(rests, place[0]).toBe(true);
   }
@@ -468,8 +473,20 @@ test("with a graphics chip, the motion between the film's pictures is drawn @web
   page,
 }) => {
   // The tests' browser stands in for the chip with a program, which the
-  // player would turn down (pictures.js): don't let it find out.
+  // player would turn down (pictures.js): don't let it find out. Nor how slow
+  // that is: every screen frame seems to take a sixtieth of a second, on a
+  // processor with eight cores.
   await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
+    const ask = window.requestAnimationFrame.bind(window);
+    let frames = 0;
+    let latest = 0;
+    window.requestAnimationFrame = (draw) =>
+      ask((time) => {
+        if (time !== latest) frames++;
+        latest = time;
+        draw((frames * 1000) / 60);
+      });
     const { getExtension } = WebGLRenderingContext.prototype;
     WebGLRenderingContext.prototype.getExtension = function (name) {
       return name === "WEBGL_debug_renderer_info"
