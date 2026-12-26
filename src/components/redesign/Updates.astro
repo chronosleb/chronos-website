@@ -1,0 +1,26 @@
+---
+// 11 Updates: the Updates page's row of cards on the homepage, from the same
+// list (src/data/updates.js), so a new card shows on both. It comes after So
+// far, not before it: the bands' two grounds keep alternating down the page.
+import { url } from "../../data/routes.js";
+import Slate from "./Slate.astro";
+import UpdateCards from "./UpdateCards.astro";
+---
+
+<section class="band b-alt" id="updates" aria-labelledby="updates-h">
+  <div class="wrap">
+    <Slate n="11" label="Updates" />
+    <div class="head-row">
+      <h2 class="display" id="updates-h">
+        The <em>latest</em> from the lab.
+      </h2>
+      <p class="lead">
+        Short films about what we build, and why.
+        <a class="more people-more" href={url("updates")}>
+          All updates, and where to follow us
+        </a>
+      </p>
+    </div>
+  </div>
+  <UpdateCards />
+</section>

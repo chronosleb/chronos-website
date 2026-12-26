@@ -38,6 +38,50 @@ test("Updates is one row of cards, each a link as a whole", async ({
   await expect(cards.last()).toBeInViewport();
 });
 
+test("the homepage shows the same row as a section, its pictures loaded as it nears", async ({
+  page,
+}) => {
+  const pictures = [];
+  page.on("request", (r) => {
+    if (CARDS.some((card) => r.url().includes(`/${card.picture}.`)))
+      pictures.push(r.url());
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await go(page, "home");
+  await page.waitForLoadState("networkidle");
+  expect(pictures, "none with the top of the page").toEqual([]);
+  // The navbar leads to the section, on the page, and marks it.
+  const link = page.locator('.bar-nav a[href="#updates"]');
+  await link.click();
+  await expect(page).toHaveURL(/\/#updates$/);
+  await expect(link).toHaveAttribute("aria-current", "true");
+  const section = page.locator("#updates");
+  await expect(section.locator("h2")).toBeInViewport();
+  const cards = section.locator(".post");
+  await expect(cards).toHaveCount(CARDS.length);
+  for (const [i, card] of CARDS.entries())
+    await expect(cards.nth(i)).toHaveAttribute("href", card.href);
+  await expect(section.locator('a[href="/updates/"]')).toBeVisible();
+  await expect.poll(() => pictures.length).toBeGreaterThan(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - innerWidth,
+    ),
+  ).toBeLessThanOrEqual(0);
+});
+
+test("the navbar marks Updates on its page and on the films' pages", async ({
+  page,
+}) => {
+  for (const name of ["updates", ...FILMS.map((f) => `film-${f.slug}`)]) {
+    await go(page, name);
+    await expect(
+      page.locator('.bar-nav a[aria-current="true"]'),
+      name,
+    ).toHaveText("Updates");
+  }
+});
+
 for (const film of FILMS)
   test(`the film's page plays it and gives its words: ${film.slug}`, async ({
     page,

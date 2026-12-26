@@ -1091,6 +1091,7 @@ test("the homepage menu opens, closes with Escape, and closes on navigation", as
     "Projects",
     "The space",
     "Our story",
+    "Updates",
     "Contact",
     "Talk to us",
   ]);

@@ -35,6 +35,7 @@ export const HOME_SECTIONS = [
   "products",
   "people",
   "time",
+  "updates",
   "contact",
 ];
 
@@ -439,6 +440,7 @@ const SECTION_BY_NAV = {
   services: { id: "lab", label: "What we build" },
   space: { id: "lab", label: "What we build" },
   about: { id: "people", label: "People" },
+  updates: { id: "updates", label: "Updates" },
   contact: { id: "contact", label: "Contact" },
 };
 

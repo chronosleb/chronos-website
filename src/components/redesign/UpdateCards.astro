@@ -1,0 +1,57 @@
+---
+// The row of update cards to swipe (src/data/updates.js, which says how to
+// add one): the films about Chronos, then our newest posts. The homepage and
+// the Updates page show the same row. A card is one link: a film opens its
+// page here, a post opens on its network. Nothing from the networks loads.
+//
+// Props: eager, how many pictures load at once (the Updates page, where the
+// row is on the first screen); the others load as they come near.
+import { Image } from "astro:assets";
+import { CARDS, shortDate } from "../../data/updates.js";
+import NetworkMark from "./NetworkMark.astro";
+import { updatePicture } from "./update-pictures.js";
+
+const { eager = 0 } = Astro.props;
+const cards = CARDS.map((card) => ({
+  ...card,
+  image: updatePicture(card.picture),
+}));
+---
+
+<ul class="posts">
+  {cards.map((card, i) => (
+    <li>
+      <a class="card post" href={card.href}>
+        <Image
+          src={card.image}
+          alt=""
+          widths={[320, 480, 720]}
+          sizes="(max-width: 760px) 76vw, 286px"
+          format="webp"
+          loading={i < eager ? "eager" : "lazy"}
+        />
+        <svg
+          class="post-go"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          aria-hidden="true"
+        >
+          <path d="M7 17 17 7M9 7h8v8"></path>
+        </svg>
+        <span class="body">
+          <span class="who">
+            <NetworkMark name={card.network} />
+            <span>
+              {card.network} ·{" "}
+              <time datetime={card.date}>{shortDate(card.date)}</time>
+            </span>
+          </span>
+          <b class="name">{card.title}</b>
+          <span>{card.text}</span>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>

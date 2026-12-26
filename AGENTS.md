@@ -205,7 +205,8 @@ docs/              architecture, the refactor plan, official content, decisions 
   `src/data/seo.js`. Structured
   data only states what the page shows.
   Don't invent contact details, dates or results.
-- **A new card on Updates** (`/updates/`) is one entry in `POSTS` in
+- **A new card on Updates** (`/updates/` and the homepage's section, one row
+  for both: `UpdateCards.astro`) is one entry in `POSTS` in
   `src/data/updates.js` (network, date and link as the network shows them, our
   own words) and a square picture of ours in `src/assets/updates/`. No embeds:
   the networks' scripts and cookies stay off the site.
