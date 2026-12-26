@@ -276,6 +276,14 @@ test("with reduced motion the story is a readable transcript", async ({
   await expect
     .poll(async () => (await roverPicture(page)) === before)
     .toBe(false);
+  // A part's card opens clear of the list it was chosen from.
+  const list = page.locator(".story-inspection");
+  await list.locator("summary").click();
+  await page.getByLabel("Inspect a rover system").selectOption("wheel");
+  const card = page.locator(".story-selection");
+  await expect(card).toBeVisible();
+  await expect(list).not.toHaveAttribute("open");
+  expect(apart(await list.boundingBox(), await card.boundingBox())).toBe(true);
   await expect(page.locator(".story-transcript")).toBeVisible();
   await expect(page.locator(".story-transcript section")).toHaveCount(4);
   await context.close();
