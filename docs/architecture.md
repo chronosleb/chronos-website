@@ -124,15 +124,15 @@ something moves, and stops off screen.
 ### The redesigned homepage
 
 The homepage is the redesign (released as v3.0.0). `src/pages/index.astro` uses
-`RedesignLayout.astro` (the shared `Head`, with light as the first look and
-its own fonts, navbar, footer and stylesheet) and the sections in
+`RedesignLayout.astro` (the shared `Head`, with light as the first look and its
+own fonts, navbar, footer and stylesheet) and the sections in
 `src/components/redesign/`: the film, a ticker, the lab, the programs, the
-products, the people and contact. Their content comes from `src/data/`
-through `src/data/redesign.js`, which adds only what is new: which render
-stands for each program on its pages, each program's stage on the path from
-school to industry (`PROGRAM_STAGES`) and the few words its card says, and
-the ticker's lines. The programs section shows no lab objects (they stand
-for the services): each program's panel has a poster with its number, its
+products, the people, the time so far, the updates and contact. Their content
+comes from `src/data/` through `src/data/redesign.js`, which adds only what is
+new: which render stands for each program on its pages, each program's stage on
+the path from school to industry (`PROGRAM_STAGES`) and the few words its card
+says, and the ticker's lines. The programs section shows no lab objects (they
+stand for the services): each program's panel has a poster with its number, its
 line and its place on that path, which fills to it when shown.
 
 The film plays the same frames as the journey below
@@ -153,7 +153,9 @@ white until pointed at; their links come from `personalSites` in
 is a clock with the Chronos mark as its hub, running since
 chronosleb.com went live (`LAUNCHED_AT` in `src/data/identity.js`), with the
 days, hours and minutes so far beside it; its sixty ticks fill as the section
-scrolls by (`src/scripts/redesign/clock.js`).
+scrolls by (`src/scripts/redesign/clock.js`). Section 11, Updates, is the
+Updates page's row of cards (`UpdateCards.astro`, from `src/data/updates.js`):
+one list for both, so a new card shows on both.
 The footer is a curtain (`src/scripts/redesign/curtain.js`): pinned under
 `#app`, which lifts away at the end to reveal it in the brand red, the
 wordmark rising across its full width. On a screen too short for it, the

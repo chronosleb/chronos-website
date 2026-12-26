@@ -41,12 +41,12 @@ export const ROUTES = [
   page("about", "/about/"),
   page("contact", "/contact/"),
   // Our posts as cards, and the films about Chronos, each on its own page
-  // (updates.js). They belong to no navigation item; the footer links Updates.
-  page("updates", "/updates/", { nav: "" }),
+  // (updates.js).
+  page("updates", "/updates/"),
   ...FILMS.map(({ slug }) =>
     page(`film-${slug}`, filmPath(slug), {
       hash: `updates/${slug}`,
-      nav: "",
+      nav: "updates",
       film: slug,
     }),
   ),
