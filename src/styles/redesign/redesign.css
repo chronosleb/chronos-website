@@ -4455,9 +4455,10 @@ details[open] .qa-plus::after {
   }
 }
 
-/* The page under an open menu stays put. */
-.menu-open,
-.menu-open body {
+/* The page under an open menu stays put. Only on the root: on the body too, the
+   body becomes a scroller of its own, and the sticky navbar leaves the screen
+   with it. */
+.menu-open {
   overflow: hidden;
 }
 
