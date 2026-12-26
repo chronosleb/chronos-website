@@ -79,6 +79,8 @@ function label(route) {
   const program = programs.find((p) => p.n === route.program);
   if (program) return `Program ${program.n} · ${program.title}`;
   if (route.name === "home") return KIND;
+  // A film's title is its headline.
+  if (route.film) return "Film";
   return pageMeta(route)
     .title.replace(` — ${SITE_NAME}`, "")
     .replace(`${SITE_NAME} — `, "");

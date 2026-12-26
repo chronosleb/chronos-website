@@ -3598,7 +3598,7 @@ ol.page-toc {
   cursor: pointer;
 }
 
-.qa-list summary::-webkit-details-marker {
+summary::-webkit-details-marker {
   display: none;
 }
 
@@ -3644,7 +3644,7 @@ ol.page-toc {
   transform: translate(-50%, -50%) rotate(90deg);
 }
 
-.qa-list details[open] .qa-plus::after {
+details[open] .qa-plus::after {
   transform: translate(-50%, -50%);
 }
 
@@ -6375,5 +6375,179 @@ ol.page-toc {
   .work-record li {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
+  }
+}
+
+/* Updates (src/pages/updates/): one row of cards to swipe, out to the
+   screen's edge, and each film's own page. */
+.updates {
+  --edge: max(var(--pad), calc((100% - 1320px) / 2 + var(--pad)));
+
+  padding: clamp(28px, 4vw, 56px) 0;
+}
+
+.updates-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 48px;
+}
+
+.updates-head .lead {
+  max-width: none;
+}
+
+.follow {
+  display: flex;
+  gap: 10px;
+}
+
+.follow a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+.follow svg {
+  width: 19px;
+}
+
+.posts {
+  display: flex;
+  gap: 20px;
+  margin: 28px 0 0;
+  padding: 6px var(--edge) 44px;
+  overflow-x: auto;
+  scroll-padding: 0 var(--edge);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.posts li {
+  display: flex;
+  flex: 0 0 286px;
+  scroll-snap-align: start;
+}
+
+.post {
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.post img {
+  width: 100%;
+  height: auto;
+}
+
+.post-go {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.post .who {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.post .who svg {
+  width: 16px;
+}
+
+.post .name {
+  color: var(--ink);
+}
+
+.page-head-visual:has(.post-film) {
+  justify-self: center;
+  aspect-ratio: 9 / 16;
+  width: min(100%, 45svh, 405px);
+}
+
+.post-film,
+.post-play {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+/* One button over the still, its sign under the face. */
+.post-play {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.post-play svg {
+  position: absolute;
+  top: 60%;
+  left: calc(50% - 42px);
+  width: 84px;
+  padding: 18px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+}
+
+.film-words summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+
+.film-words .page-prose {
+  margin-top: 28px;
+  columns: 2 340px;
+  column-gap: clamp(28px, 6vw, 96px);
+}
+
+/* With a mouse, a thin bar shows there is more to the side. */
+@media (hover: hover) and (pointer: fine) {
+  .posts {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
+  }
+}
+
+@media (min-width: 761px) {
+  .film-words .qa-plus {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .posts {
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .posts li {
+    flex-basis: 76vw;
+  }
+
+  .page-head-visual:has(.post-film) {
+    width: min(100%, 405px);
+  }
+
+  .film-words h2 {
+    font-size: 1.6rem;
   }
 }

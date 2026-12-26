@@ -1,0 +1,31 @@
+---
+// The trail to a page, Home first: the same as the structured data's
+// (breadcrumbs, seo.js). Nothing for the homepage and the 404 page.
+import { breadcrumbs } from "../../data/seo.js";
+
+// Props: route, the page from src/data/routes.js.
+const { route } = Astro.props;
+const trail = breadcrumbs(route);
+const last = trail.length - 1;
+const crumbs = trail.map(([name, path], i) => ({
+  name,
+  path,
+  here: i === last,
+}));
+---
+
+{crumbs.length > 1 && (
+  <nav class="page-trail" aria-label="Breadcrumb">
+    <ol>
+      {crumbs.map((c) => (
+        <li>
+          {c.here ? (
+            <span aria-current="page">{c.name}</span>
+          ) : (
+            <a href={c.path}>{c.name}</a>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}

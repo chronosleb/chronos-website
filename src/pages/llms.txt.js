@@ -19,6 +19,7 @@ import { PROJECTS } from "../data/projects.js";
 import { ROUTES } from "../data/routes.js";
 import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
+import { FILMS } from "../data/updates.js";
 import { PROJECT_QUESTIONS } from "../data/eshara.js";
 import {
   BY_PROGRAM,
@@ -75,6 +76,8 @@ export function GET({ site }) {
       "space",
       "services",
       "final-year-projects",
+      "updates",
+      ...FILMS.map((film) => `film-${film.slug}`),
       "contact",
     ].map(page),
     "",

@@ -205,6 +205,13 @@ docs/              architecture, the refactor plan, official content, decisions 
   `src/data/seo.js`. Structured
   data only states what the page shows.
   Don't invent contact details, dates or results.
+- **A new card on Updates** (`/updates/`) is one entry in `POSTS` in
+  `src/data/updates.js` (network, date and link as the network shows them, our
+  own words) and a square picture of ours in `src/assets/updates/`. No embeds:
+  the networks' scripts and cookies stay off the site.
+- A film about Chronos gets its own page: an entry in `FILMS` in the same file,
+  and `sh scripts/encode-post-film.sh SOURCE.mp4 SLUG STILL_SECONDS` for its
+  files (`public/films/`). Then `npm run build && npm run og:cards`.
 - **How Chronos is named and described, its public facts and its profile
   URLs are in `docs/ENTITY-FACTS.md`.** Use its wording exactly (the name is
   "Chronos"; "Chronos Lab" only as the structured data's alternate name), and
