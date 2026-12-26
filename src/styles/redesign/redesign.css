@@ -3598,7 +3598,7 @@ ol.page-toc {
   cursor: pointer;
 }
 
-.qa-list summary::-webkit-details-marker {
+summary::-webkit-details-marker {
   display: none;
 }
 
