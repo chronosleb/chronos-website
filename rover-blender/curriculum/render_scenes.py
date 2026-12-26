@@ -1308,7 +1308,7 @@ SCENES = [scene_01, scene_02, scene_03, scene_04, scene_05, scene_06, scene_07, 
 
 def finish(part, path):
     """A frame counts only once it is on disk in full: flush it, then give it its name."""
-    with open(part, "rb") as f:
+    with open(part, "rb+") as f:
         os.fsync(f.fileno())
     os.replace(part, path)
 
@@ -1322,17 +1322,46 @@ def render_frame(path):
     return time.time() - began
 
 
+LOCKS = []
+
+
+def own_folder(out):
+    """One render at a time writes to a folder. The system frees the lock when Blender ends, also after a crash."""
+    lock = open(out / "lock", "w")
+    try:
+        try:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except ImportError:  # Windows
+            import msvcrt
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        sys.exit(f"Another render is writing to {out}")
+    LOCKS.append(lock)
+
+
+def recorded(record):
+    """What the frames in a folder were made from, or None if that isn't known."""
+    try:
+        return json.loads(record.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
 def continue_with(out, sources, label):
-    """Keep the frames of an interrupted run, unless the scripts or the model changed since."""
+    """Keep the frames of an interrupted run, unless the scripts, the model or the settings changed since."""
     out.mkdir(parents=True, exist_ok=True)
+    own_folder(out)
     record = out / "sources.json"
-    if not record.exists() or json.loads(record.read_text(encoding="utf-8")) != sources:
+    if recorded(record) != sources:
         old = [f for f in out.iterdir() if f.suffix == ".png" and f.stem.isdigit()]
         for f in old:
             f.unlink()
         if old:
             print(f"{label}: {len(old)} frames of an earlier version removed", flush=True)
-        record.write_text(json.dumps(sources), encoding="utf-8")
+        part = record.with_suffix(".part")
+        part.write_text(json.dumps(sources), encoding="utf-8")
+        finish(part, record)
 
 
 def render(session, only=None):
@@ -1350,6 +1379,7 @@ def render(session, only=None):
         "width": round(WIDTH * args.scale / 100),
         "height": round(HEIGHT * args.scale / 100),
         "samples": args.samples,
+        "film_frames": args.frames,  # a frame's moment in the scene depends on how many there are
         "renderer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(),
         "blender": bpy.app.version_string,

@@ -1,5 +1,6 @@
 // Validate every rendered sequence before publishing any of the three films.
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -25,7 +26,9 @@ if (!process.env.CHRONOS_ROVER_BLEND)
 const sources = {
   renderer_sha256: await hash("rover-blender/applications/render_scenes.py"),
   helpers_sha256: await hash("rover-blender/curriculum/render_scenes.py"),
-  model_sha256: await hash(process.env.CHRONOS_ROVER_BLEND),
+  model_sha256: await hash(
+    process.env.CHRONOS_ROVER_BLEND.replace(/^~(?=[/\\])/, os.homedir()),
+  ),
   motion_sha256: await hash("rover-blender/applications/motion.py"),
 };
 const files = [];

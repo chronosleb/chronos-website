@@ -285,7 +285,8 @@ def build(kind):
             if not path.exists():
                 scene.frame_set(frame)
                 print(f"APPLICATION {kind} frame {frame}/{frames} {render_frame(path):.1f} s", flush=True)
-    rendered = all((out / f"{i:04}.png").exists() for i in range(1, frames + 1))
+    # Preparing a project says nothing about the frames that may lie beside it.
+    rendered = not args.validate and all((out / f"{i:04}.png").exists() for i in range(1, frames + 1))
     print(f"APPLICATION {kind} {'rendered' if rendered else 'prepared'}", flush=True)
     (out / "manifest.json").write_text(json.dumps({
         "track": kind, "frames": frames, "fps": FPS, "rendered": rendered, **sources,

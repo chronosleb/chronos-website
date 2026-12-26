@@ -2,6 +2,7 @@
 // CHRONOS_ROVER_BLEND=... node rover-blender/curriculum/encode.mjs --masters .cache/curriculum-rover/frames
 // Prepare every asset in the cache before replacing the site's previous set.
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { parseArgs } from "node:util";
@@ -28,7 +29,9 @@ const rendererHash = hash(
 );
 if (!process.env.CHRONOS_ROVER_BLEND)
   throw new Error("Set CHRONOS_ROVER_BLEND to the rover the frames show");
-const modelHash = hash(process.env.CHRONOS_ROVER_BLEND);
+const modelHash = hash(
+  process.env.CHRONOS_ROVER_BLEND.replace(/^~(?=[/\\])/, os.homedir()),
+);
 const scenes = [];
 
 for (let session = 1; session <= 10; session++) {
