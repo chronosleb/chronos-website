@@ -24,7 +24,8 @@ for kind in ("line", "avoid", "env") if args.track == "all" else (args.track,):
     wheels = [o for o in groups if o.name.startswith("Wheel_")]
     scene.frame_set(1)
     wheel_origins = {o.name: o.rotation_euler.x for o in wheels}
-    assert len(groups) == 19 and len(wheels) == 4
+    motors = [o for o in groups if o.name.startswith("Motor_")]
+    assert len(wheels) == 4 and len(motors) == 4 and any(o.name.startswith("Chassis") for o in groups)
     meshes = [o for o in asset.children_recursive if o.type == "MESH" and not o.hide_render]
     bounds = [1.0, 1.0, 0.0, 0.0]
     for frame in range(1, scene.frame_end + 1):

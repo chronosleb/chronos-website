@@ -9,8 +9,11 @@ from dataclasses import dataclass
 DURATION = 8.0
 FPS = 16
 FRAMES = round(DURATION * FPS)
-HALF_TRACK = 0.104
-WHEEL_RADIUS = 0.036
+# The rover's own measures: half the distance between its wheels, its wheels, and
+# how far in front of its middle the ultrasonic sensor's face is.
+HALF_TRACK = 0.0655
+WHEEL_RADIUS = 0.0325
+SENSOR_FACE = 0.108
 OBSTACLE = (0.0, 0.0, 0.10, 0.13, 0.12)
 STATIONS = ((-0.20, -0.13), (0.20, -0.13), (0.0, 0.20))
 VALUES = (
@@ -35,11 +38,11 @@ class Segment:
 # pivot left, pass above the block, then return outside the blocked corridor.
 AVOID_START = ((-0.35, 0.0), P / 2)
 AVOID = (
-    Segment(0.85, (-0.25, 0.00), P / 2, "approaching"),
-    Segment(1.40, (-0.25, 0.00), P / 2, "obstacle-detected"),
-    Segment(1.85, (-0.25, 0.00), P, "turning-left"),
-    Segment(2.50, (-0.25, 0.22), P, "detouring"),
-    Segment(2.85, (-0.25, 0.22), P / 2, "turning-right"),
+    Segment(0.85, (-0.238, 0.00), P / 2, "approaching"),
+    Segment(1.40, (-0.238, 0.00), P / 2, "obstacle-detected"),
+    Segment(1.85, (-0.238, 0.00), P, "turning-left"),
+    Segment(2.50, (-0.238, 0.22), P, "detouring"),
+    Segment(2.85, (-0.238, 0.22), P / 2, "turning-right"),
     Segment(4.00, (0.25, 0.22), P / 2, "passing-obstacle"),
     Segment(4.35, (0.25, 0.22), 0.0, "turning-right"),
     Segment(5.25, (0.25, -0.23), 0.0, "route-clear"),
@@ -97,7 +100,7 @@ def forward(state):
 def range_cm(state):
     """Ray cast from the actual forward sensor face to the actual block AABB."""
     dx, dy = forward(state)
-    origin = (state["x"] + dx * 0.12, state["y"] + dy * 0.12)
+    origin = (state["x"] + dx * SENSOR_FACE, state["y"] + dy * SENSOR_FACE)
     x, y, width, depth, _ = OBSTACLE
     near, far = 0.0, 2.0
     for p, d, low, high in ((origin[0], dx, x - width / 2, x + width / 2),

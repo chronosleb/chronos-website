@@ -1,16 +1,18 @@
-"""Render the curriculum's ten rover scenes, without changing the rover's sources.
+"""Render the curriculum's ten rover scenes with the lab's own rover.
 
-Blender 5.2 (EEVEE), from the repository root:
-  blender --background --python-exit-code 1 --python rover-blender/curriculum/render_scenes.py -- --session 10
+Blender 5.1 or newer (Cycles, on the graphics card), from the repository root:
+  blender --background --python-exit-code 1 --python rover-blender/curriculum/render_scenes.py -- --scale 75
 Options: --session N (default: all ten), --frames 24, --frame K (one frame),
---preview (the last frame only), --scale 50 (resolution percentage for drafts),
---samples 64.
+--shots 4:23,6:3 (session:frame, several in one start), --preview (the last
+frame only), --scale 50 (resolution percentage for drafts), --samples 128.
 
-Each scene opens ../chronos_rover.blend fresh and changes it only in memory: the
-original rover, its GLB and the website model are never written. PNG masters go
-to .cache/curriculum-rover/frames/NN/; encode.mjs turns them into the WebP
-atlases and posters the site ships. Everything added around the rover (studio,
-printer, phone, sonar, obstacle) is an illustration, and the captions in
+The rover is $CHRONOS_ROVER_BLEND: the lab's printed parts in their exact shape,
+which are not published here (see README.md). Each scene opens it fresh and
+changes it only in memory. PNG masters go to .cache/curriculum-rover/frames/NN/,
+one finished file at a time: running the same command again continues where it
+stopped. encode.mjs turns them into the WebP atlases and posters the site
+ships. Everything added around the rover (studio, printer, phone, sonar,
+obstacle) is an illustration, and the captions in
 src/data/curriculum-journey.js say so. The rover carries an ultrasonic sensor
 only: no other sensor is drawn on it.
 """
@@ -18,7 +20,9 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import sys
+import time
 from pathlib import Path
 
 import bmesh
@@ -26,18 +30,23 @@ import bpy
 from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
+if not os.environ.get("CHRONOS_ROVER_BLEND"):
+    sys.exit("Set CHRONOS_ROVER_BLEND to the lab's rover (rover-blender/curriculum/README.md)")
+MODEL = Path(os.environ["CHRONOS_ROVER_BLEND"]).expanduser()
 parser = argparse.ArgumentParser()
 parser.add_argument("--session", type=int, default=0)
 parser.add_argument("--frames", type=int, default=24)
 parser.add_argument("--frame", type=int, default=-1)
 parser.add_argument("--preview", action="store_true")
 parser.add_argument("--scale", type=int, default=100)
-parser.add_argument("--samples", type=int, default=64)
+parser.add_argument("--samples", type=int, default=128)
 parser.add_argument("--out", type=Path, default=ROOT / ".cache/curriculum-rover/frames")
 parser.add_argument("--validate", action="store_true")
+parser.add_argument("--shots", default="", help="session:frame, comma-separated")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
 args.out = args.out if args.out.is_absolute() else ROOT / args.out
 
+WHEEL = 0.0325  # our wheels: 65 mm across
 WIDTH, HEIGHT = 1600, 1120  # rendered at twice the 800 x 560 the site shows
 
 
@@ -114,7 +123,6 @@ def emissive(name, colour, strength, alpha=1.0):
         nt.links.new(tr.outputs[0], mix.inputs[1])
         nt.links.new(em.outputs[0], mix.inputs[2])
         nt.links.new(mix.outputs[0], out.inputs["Surface"])
-        mat.surface_render_method = "BLENDED"
     else:
         nt.links.new(em.outputs[0], out.inputs["Surface"])
     return mat
@@ -206,14 +214,14 @@ def hologram_shader(nt):
     """A dark glass body with blue glowing edges: the rover as a digital model."""
     b = nt.nodes.new("ShaderNodeBsdfPrincipled")
     b.inputs["Base Color"].default_value = (0.006, 0.016, 0.026, 1)
-    b.inputs["Metallic"].default_value = 0.6
-    b.inputs["Roughness"].default_value = 0.22
+    b.inputs["Metallic"].default_value = 0.0
+    b.inputs["Roughness"].default_value = 0.45
     lw = nt.nodes.new("ShaderNodeLayerWeight")
     lw.inputs["Blend"].default_value = 0.3
     power = nt.nodes.new("ShaderNodeMath")
     power.operation = "MULTIPLY_ADD"
-    power.inputs[1].default_value = 0.3
-    power.inputs[2].default_value = 0.02
+    power.inputs[1].default_value = 0.7
+    power.inputs[2].default_value = 0.03
     b.inputs["Emission Color"].default_value = (*BLUE, 1)
     nt.links.new(lw.outputs["Fresnel"], power.inputs[0])
     nt.links.new(power.outputs[0], b.inputs["Emission Strength"])
@@ -321,6 +329,8 @@ FONT = {}
 def font():
     if "mono" not in FONT:
         path = Path(r"C:\Windows\Fonts\CascadiaMono.ttf")  # SIL Open Font License
+        if not path.exists():
+            path = Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
         FONT["mono"] = bpy.data.fonts.load(str(path)) if path.exists() else None
     return FONT["mono"]
 
@@ -353,15 +363,27 @@ def colour_text(obj, body, indices):
 
 class Rover:
     def __init__(self):
-        bpy.ops.wm.open_mainfile(filepath=str(ROOT / "rover-blender/chronos_rover.blend"))
+        bpy.ops.wm.open_mainfile(filepath=str(MODEL))
         FONT.clear()  # opening the file removed the previous scene's font
         self.asset = bpy.data.objects["ROVER_ASSET"]
         self.groups = {o.name: o for o in self.asset.children_recursive if o.get("assembly_component")}
-        assert len(self.groups) == 19, list(self.groups)
+        assert sum(n.startswith(("Wheel_", "Motor_", "MotorMount_")) for n in self.groups) == 12, list(self.groups)
         self.origins = {o: o.location.copy() for o in self.groups.values()}
         self.rotations = {o: o.rotation_euler.copy() for o in self.groups.values()}
         for o in bpy.data.collections["Studio"].objects:
             o.hide_render = True
+        self.cover(True)
+
+    def show(self, on, *names):
+        for name, group in self.groups.items():
+            if name.startswith(names):
+                for o in group.children_recursive:
+                    o.hide_render = not on
+
+    def cover(self, on):
+        """With the cover the sensor's wires run over its roof; without it, over the open electronics."""
+        self.show(on, "TopCover", "WiringCovered")
+        self.show(not on, "WiringSensor")
 
     def meshes(self, *names):
         out = []
@@ -402,23 +424,24 @@ class Rover:
 
 def studio(floor=True, grid=False, floor_radius=0.5):
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE"
-    e = scene.eevee
-    e.taa_render_samples = args.samples
-    # Area lights and fast GI provide the studio shading. Screen-space tracing
-    # adds bright fringes on the transparent floor fade and is unnecessary here.
-    e.use_raytracing = False
-    e.ray_tracing_method = "SCREEN"
-    e.ray_tracing_options.resolution_scale = "1"
-    e.ray_tracing_options.trace_max_roughness = 0.6
-    e.ray_tracing_options.use_denoise = True
-    e.use_shadows = True
-    e.shadow_ray_count = 3
-    e.shadow_step_count = 12
-    e.use_fast_gi = True
-    e.fast_gi_method = "GLOBAL_ILLUMINATION"
-    e.gi_diffuse_bounces = 3
-    e.use_overscan = True
+    scene.render.engine = "CYCLES"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    prefs.compute_device_type = "CUDA"  # OptiX needs 3 GB of memory to compile the bevel shader
+    prefs.get_devices()
+    for d in prefs.devices:
+        d.use = d.type == "CUDA"
+    c = scene.cycles
+    c.device = "GPU"
+    c.samples = args.samples
+    c.use_adaptive_sampling = True
+    c.adaptive_threshold = 0.015
+    c.use_denoising = True
+    c.denoiser = "OPENIMAGEDENOISE"
+    c.denoising_use_gpu = True
+    c.max_bounces = 6
+    c.transparent_max_bounces = 16
+    c.caustics_reflective = c.caustics_refractive = False
+    scene.render.use_persistent_data = False
     scene.render.resolution_x = WIDTH
     scene.render.resolution_y = HEIGHT
     scene.render.resolution_percentage = args.scale
@@ -429,18 +452,18 @@ def studio(floor=True, grid=False, floor_radius=0.5):
     scene.render.image_settings.color_depth = "16"
     try:
         scene.view_settings.view_transform = "AgX"
-        scene.view_settings.look = "AgX - Medium High Contrast"
+        scene.view_settings.look = "AgX - Punchy"
     except TypeError:
         pass
-    scene.view_settings.exposure = -0.9
+    scene.view_settings.exposure = 0.12
 
     world = scene.world or bpy.data.worlds.new("World")
     scene.world = world
     if world.node_tree is None:
         world.use_nodes = True
     bg = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
-    bg.inputs["Color"].default_value = (*NIGHT_2, 1)
-    bg.inputs["Strength"].default_value = 0.18
+    bg.inputs["Color"].default_value = (0.55, 0.72, 0.9, 1)
+    bg.inputs["Strength"].default_value = 0.10
 
     def area(name, loc, size, energy, colour, target=(0, 0, 0.04), shape="RECTANGLE", size_y=None):
         light = bpy.data.lights.new(name, "AREA")
@@ -449,22 +472,23 @@ def studio(floor=True, grid=False, floor_radius=0.5):
         light.size_y = size_y or size
         light.energy = energy
         light.color = colour
-        light.use_shadow_jitter = True
         obj = link(bpy.data.objects.new(name, light))
         obj.location = loc
         aim(obj, target)
         return obj
 
-    # The key shapes the rover; its reflection should not pool on the floor.
-
+    # A black rover on an almost black page: shape it with reflections, not with
+    # colour. Long softboxes draw bright edges on the black plastic, and a pool
+    # of light on the floor sets the tyres off. Lamps straight behind the rover
+    # would mirror in its roof and wash the red lines out: the two rims stand to
+    # the sides, low, where only edges, slopes and tyres catch them.
     lights = {
-        "key": area("Key softbox", (-0.42, -0.58, 0.62), 0.55, 26, (1.0, 0.97, 0.93), size_y=0.38),
-        "top": area("Overhead softbox", (0.05, 0.05, 0.95), 0.7, 10, (0.92, 0.96, 1.0)),
-        "fill": area("Fill card", (0.75, -0.55, 0.18), 0.9, 3, (0.85, 0.92, 1.0)),
-        "rim": area("Blue rim", (0.38, 0.62, 0.34), 0.5, 60, (0.62, 0.82, 1.0), size_y=0.18),
-        "accent": area("Coral rim", (-0.55, 0.45, 0.3), 0.4, 26, (1.0, 0.5, 0.45), size_y=0.14),
+        "key": area("Key softbox", (-0.35, -0.95, 0.85), 0.6, 44, (1.0, 0.98, 0.95)),
+        "top": area("Overhead softbox", (0.15, 0.05, 1.2), 1.2, 12, (0.95, 0.98, 1.0), size_y=0.6),
+        "fill": area("Fill card", (0.95, -0.45, 0.50), 0.7, 20, (0.95, 0.98, 1.0), size_y=0.5),
+        "rim": area("Blue rim", (0.85, 0.80, 0.22), 1.0, 40, (0.72, 0.87, 1.0), size_y=0.4),
+        "accent": area("Cool rim", (-0.95, 0.25, 0.22), 0.8, 26, (0.80, 0.90, 1.0), size_y=0.3),
     }
-    lights["key"].data.specular_factor = 0.55
 
     if floor:
         mesh = bpy.data.meshes.new("Studio floor")
@@ -479,7 +503,7 @@ def studio(floor=True, grid=False, floor_radius=0.5):
             mat.use_nodes = True
         nt = mat.node_tree
         b = principled(mat)
-        b.inputs["Base Color"].default_value = (*[c * 0.32 for c in NIGHT], 1)
+        b.inputs["Base Color"].default_value = (*[c * 0.9 for c in NIGHT], 1)
         b.inputs["Roughness"].default_value = 0.4
         b.inputs["Specular IOR Level"].default_value = 0.16
         noise = nt.nodes.new("ShaderNodeTexNoise")
@@ -512,7 +536,6 @@ def studio(floor=True, grid=False, floor_radius=0.5):
         nt.links.new(tr.outputs[0], mix.inputs[1])
         nt.links.new(shader, mix.inputs[2])
         nt.links.new(mix.outputs[0], out.inputs["Surface"])
-        mat.surface_render_method = "DITHERED"
         mesh.materials.append(mat)
         receivers.objects.link(obj)
         receivers.collection_objects[0].light_linking.link_state = "EXCLUDE"
@@ -625,10 +648,11 @@ def scene_01(rover):
     mats = own_materials(rover.meshes(), "digital")
     sweeps = [sweep(m, "Z", hologram_shader(m.node_tree), ICE, glow=24) for m in mats]
     # The code: one line per phase, typed in turn, syntax-coloured.
-    panel_mat = material("Matte programming study", NIGHT_2, 0.0, 0.85)
+    panel_mat = material("Matte programming study", [c * 0.9 for c in NIGHT], 0.0, 0.85)
+    principled(panel_mat).inputs["Specular IOR Level"].default_value = 0.0
     panel_mat.diffuse_color = (0, 0, 0, 1)
     edge = emissive("Code panel edge", BLUE, 2.2)
-    origin = Vector((-0.1, 0.15, 0.1))
+    origin = Vector((-0.1, 0.15, 0.142))
     yaw = math.radians(40)
     rot = (math.radians(90), 0, yaw)
     panel = box("Code panel", (0, 0, 0), (0.25, 0.004, 0.125), panel_mat, bevel=0.002)
@@ -663,7 +687,7 @@ def scene_01(rover):
     cursor.rotation_euler = (0, 0, yaw)
 
     def animate(t):
-        cam.place((-0.02, 0.02, 0.07), 1.32 - 0.08 * smooth(t), -52 + 8 * smooth(t), 19)
+        cam.place((-0.02, 0.02, 0.092), 1.26 - 0.08 * smooth(t), -52 + 8 * smooth(t), 19)
         phase = min(3, int(t * 4))
         for i, (num, body) in enumerate(lines):
             source, colours = code[i]
@@ -679,11 +703,34 @@ def scene_01(rover):
         cursor.location = body.location + right * (n * 0.0118 * 0.4 + 0.004)
         cursor.hide_render = t > 0.98
         # Functions organise behaviour: a scan line turns the model into the real rover.
-        z = -0.01 + 0.125 * span(t, 0.76, 0.985)
+        z = -0.01 + 0.135 * span(t, 0.76, 0.985)
         for value in sweeps:
             value.default_value = z
 
     return animate
+
+
+def feature_edges(name, objs, mat, angle=25, radius=0.00013):
+    """The edges a drawing would show, where two faces meet at an angle, as thin lines."""
+    data = bpy.data.curves.new(name, "CURVE")
+    data.dimensions = "3D"
+    data.bevel_depth = radius
+    data.bevel_resolution = 1
+    for o in objs:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.000005)
+        for e in bm.edges:
+            if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > math.radians(angle):
+                spline = data.splines.new("POLY")
+                spline.points.add(1)
+                for point, vert in zip(spline.points, e.verts):
+                    point.co = (*(o.matrix_world @ vert.co), 1)
+        bm.free()
+    data.materials.append(mat)
+    obj = link(bpy.data.objects.new(name, data))
+    obj.visible_shadow = False
+    return obj
 
 
 def scene_02(rover):
@@ -694,25 +741,12 @@ def scene_02(rover):
     chassis = rover.meshes("Chassis")
     centre, lo, hi = rover.centre("Chassis")
     wire = emissive("Engineering edges", (0.55, 0.85, 1.0), 3.5)
-    edges = []
-    for source in chassis:
-        evaluated = source.evaluated_get(bpy.context.evaluated_depsgraph_get())
-        data = bpy.data.meshes.new_from_object(evaluated)
-        obj = link(bpy.data.objects.new("Chassis engineering edges", data))
-        obj.matrix_world = source.matrix_world.copy()
-        obj.data.materials.clear()
-        obj.data.materials.append(wire)
-        mod = obj.modifiers.new("Edges", "WIREFRAME")
-        mod.thickness = 0.00022
-        mod.use_replace = True
-        obj.visible_shadow = False
-        edges.append(obj)
+    drawing = feature_edges("Chassis engineering edges", chassis, wire)
     mats = own_materials(chassis, "cad")
     nothing = []
     for m in mats:
         tr = m.node_tree.nodes.new("ShaderNodeBsdfTransparent")
         nothing.append(sweep(m, "X", tr.outputs[0], (0.55, 0.85, 1.0), glow=30))
-        m.surface_render_method = "DITHERED"
     # Dimension lines with the model's true sizes.
     ink = emissive("Dimension ink", ICE, 2.6)
     label = emissive("Dimension label", ICE, 3.2)
@@ -733,7 +767,7 @@ def scene_02(rover):
     ]
 
     def animate(t):
-        cam.place((0.022, -0.022, 0.03), 0.96, -58 + 10 * smooth(t), 38 - 6 * smooth(t))
+        cam.place((0.014, -0.026, 0.02), 0.80, -58 + 10 * smooth(t), 38 - 6 * smooth(t))
         draw = span(t, 0.0, 0.22)
         for d in dims:
             d.data.bevel_factor_end = max(0.001, draw)
@@ -750,14 +784,10 @@ def scene_02(rover):
 
 
 def scene_03(rover):
-    """3D printing: an illustrative FDM build of a chassis-shaped component."""
-    names = {"Chassis_Deck_2mm", "Chassis_BentSide_-1", "Chassis_BentSide_1", "Rear_Deck_Return"}
+    """3D printing: an illustrative FDM build of the rover's own chassis."""
     rover.show_only("Chassis")
-    part = [o for o in rover.meshes("Chassis") if o.name in names]
-    for o in rover.meshes("Chassis"):
-        o.hide_render = o.name not in names
+    part = rover.meshes("Chassis")
     lights = studio(floor_radius=0.55)
-    lights["key"].data.energy = 45
     cam = Camera(lens=85, fstop=6.3)
     centre, lo, hi = rover.centre("Chassis")
     bed_top = 0.03
@@ -770,47 +800,49 @@ def scene_03(rover):
         rover.asset.location = (0, 0, lift)
 
     place_part()
-    # Printed polymer with fine layer lines and a glowing, freshly laid layer.
-    pla = material("Printed polymer", (0.42, 0.47, 0.5), 0.0, 0.42)
-    nt = pla.node_tree
-    b = principled(pla)
-    coord = nt.nodes.new("ShaderNodeNewGeometry")
-    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-    layers = nt.nodes.new("ShaderNodeMath")
-    layers.operation = "SINE"
-    scale = nt.nodes.new("ShaderNodeMath")
-    scale.operation = "MULTIPLY"
-    scale.inputs[1].default_value = math.tau / 0.0004
-    bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.25
-    bump.inputs["Distance"].default_value = 0.00004
-    nt.links.new(coord.outputs["Position"], sep.inputs[0])
-    nt.links.new(sep.outputs["Z"], scale.inputs[0])
-    nt.links.new(scale.outputs[0], layers.inputs[0])
-    nt.links.new(layers.outputs[0], bump.inputs["Height"])
-    nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
-    hot = nt.nodes.new("ShaderNodeValue")
-    near = nt.nodes.new("ShaderNodeMath")
-    near.operation = "SUBTRACT"
-    glow = nt.nodes.new("ShaderNodeMapRange")
-    glow.inputs["From Min"].default_value = -0.0014
-    glow.inputs["From Max"].default_value = 0.0
-    glow.inputs["To Max"].default_value = 0.15
-    nt.links.new(sep.outputs["Z"], near.inputs[0])
-    nt.links.new(hot.outputs[0], near.inputs[1])
-    nt.links.new(near.outputs[0], glow.inputs["Value"])
-    b.inputs["Emission Color"].default_value = (1.0, 0.36, 0.12, 1)
-    nt.links.new(glow.outputs["Result"], b.inputs["Emission Strength"])
+    # The model's own printed plastic, with a glowing, freshly laid layer.
+    hots = []
+    for m in own_materials(part, "printing"):
+        nt = m.node_tree
+        b = principled(m)
+        coord = nt.nodes.new("ShaderNodeNewGeometry")
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(coord.outputs["Position"], sep.inputs[0])
+        hot = nt.nodes.new("ShaderNodeValue")
+        near = nt.nodes.new("ShaderNodeMath")
+        near.operation = "SUBTRACT"
+        glow = nt.nodes.new("ShaderNodeMapRange")
+        glow.inputs["From Min"].default_value = -0.0014
+        glow.inputs["From Max"].default_value = 0.0
+        glow.inputs["To Max"].default_value = 0.5
+        nt.links.new(sep.outputs["Z"], near.inputs[0])
+        nt.links.new(hot.outputs[0], near.inputs[1])
+        nt.links.new(near.outputs[0], glow.inputs["Value"])
+        b.inputs["Emission Color"].default_value = (1.0, 0.36, 0.12, 1)
+        nt.links.new(glow.outputs["Result"], b.inputs["Emission Strength"])
+        hots.append(hot)
+    # What is printed so far: the part, cut at the current layer and closed there.
+    whole = {}
     for o in part:
-        o.data.materials.clear()
-        o.data.materials.append(pla)
-    cutter = box("Layer volume", (0, 0, 0), (0.6, 0.6, 1.0), pla, bevel=0)
-    cutter.hide_render = True
-    for o in part:
-        mod = o.modifiers.new("Printed so far", "BOOLEAN")
-        mod.operation = "INTERSECT"
-        mod.solver = "EXACT"
-        mod.object = cutter
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.000005)
+        whole[o] = bm
+
+    def print_up_to(layer):
+        bpy.context.view_layer.update()
+        for o, source in whole.items():
+            bm = source.copy()
+            to_local = o.matrix_world.inverted()
+            up = (to_local.to_3x3() @ Vector((0, 0, 1))).normalized()
+            cut = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-7,
+                                         plane_co=to_local @ Vector((0, 0, layer)), plane_no=up, clear_outer=True)
+            rim = [e for e in cut["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+            if rim:
+                bmesh.ops.triangle_fill(bm, use_beauty=True, edges=rim, normal=up)
+            bm.to_mesh(o.data)
+            bm.free()
+
     # The printer: a textured spring-steel sheet on its carrier, a V-slot gantry
     # and a hotend (brass nozzle, heater block in a silicone sock, heat break,
     # finned heatsink and fan), moving as one assembly.
@@ -899,8 +931,9 @@ def scene_03(rover):
         place_part()
         grow = span(t, 0.02, 0.9)
         layer = lo_z + (hi_z - lo_z + 0.0006) * grow
-        cutter.location = (0, 0, layer - 0.5)
-        hot.outputs[0].default_value = layer if t < 0.9 else 10.0
+        print_up_to(layer)
+        for hot in hots:
+            hot.outputs[0].default_value = layer if t < 0.9 else 10.0
         x, y = path(t * 9.0)
         park = span(t, 0.9, 1.0)
         x, y = lerp(x, -0.03, park), lerp(y, 0.02, park)
@@ -916,29 +949,52 @@ def scene_03(rover):
 def scene_04(rover):
     """Electronics: battery, controller, motor driver and wiring, in turn."""
     order = ["BatteryPack", "ESP32_Controller", "FourChannel_Driver", "WiringHarness"]
-    rover.show_only("Chassis", *order)
+    on_plate = ("UpperPlate", "Breadboard", "Regulator", "ESP32_Controller")
+    rover.show_only("Chassis", "SensorMount", "UltrasonicSensor", "WiringSensor", "Clip", *on_plate, *order)
     studio(floor_radius=0.45)
     cam = Camera(lens=85, fstop=5.6)
+    wires = own_materials(rover.meshes("WiringHarness", "WiringSensor"), "wires")
     rims = {}
     for name in order:
-        mats = own_materials(rover.meshes(name), name)
+        mats = wires if name.startswith("Wiring") else own_materials(rover.meshes(name), name)
         rims[name] = [add_rim(m, CORAL) for m in mats]
+    clear = []
+    for m in wires:
+        tr = m.node_tree.nodes.new("ShaderNodeBsdfTransparent")
+        clear.append(sweep(m, "Z", tr.outputs[0], CORAL, glow=1.0))
     centres = [rover.centre(name)[0] for name in order]
 
     def animate(t):
+        # Without motors and wheels the chassis stands on its brackets.
+        rover.asset.location.z = -0.018
+        # Our battery sits under the upper plate: the plate, with all it carries, comes down onto it.
+        lift = 0.048 * (1 - span(t, 0.14, 0.28))
+        # Then the clips come up from below through the chassis, and their pins go in from above.
+        rover.groups["Clips__Assembly"].location.z -= 0.040 * (1 - span(t, 0.26, 0.34))
+        rover.groups["ClipPins__Assembly"].location.z += 0.045 * (1 - span(t, 0.32, 0.40))
+        rover.show(t > 0.26, "Clips")
+        rover.show(t > 0.32, "ClipPins")
+        for name, group in rover.groups.items():
+            if name.startswith(on_plate):
+                group.location.z += lift
+        for value in clear:
+            value.default_value = 0.0 + 0.11 * span(t, 0.70, 0.88)
         phase = min(3, int(t * 4))
         local = t * 4 - phase
         for i, name in enumerate(order):
             on = 1.0 if i == phase else 0.0
             if i == phase:
-                on = 0.35 + 0.65 * math.sin(math.pi * min(1, local * 1.4)) ** 2 if t < 0.97 else 0.5
+                on = 0.35 + 0.65 * math.sin(math.pi * min(1, local * 1.4)) ** 2 if t < 0.97 else 0.0
             for r in rims[name]:
-                r.default_value = 2.2 * on
+                r.default_value = GLOW * on
         prev = centres[max(0, phase - 1)]
         focus = prev.lerp(centres[phase], smooth(local * 2))
-        cam.place((0.0, -0.01, 0.055), 0.86 - 0.12 * smooth(t), -62 + 10 * smooth(t), 40, focus=focus)
+        cam.place((0.004, -0.014, 0.043), 0.86 - 0.22 * smooth(t), -62 + 10 * smooth(t), 36, focus=focus)
 
     return animate
+
+
+GLOW = 0.4  # the coral light on the part a session talks about
 
 
 def chevron(name, loc, angle, mat, size=0.018):
@@ -953,7 +1009,8 @@ def chevron(name, loc, angle, mat, size=0.018):
 
 def scene_05(rover):
     """Drive commands: forward, reverse, a differential turn, a lower speed."""
-    studio(floor_radius=0.55)
+    lights = studio(floor_radius=0.55)
+    lights["accent"].data.energy = 4  # from this side it would mirror in the roof
     cam = Camera(lens=75, fstop=8)
     ahead = [emissive(f"Ahead chevron {i}", CORAL, 0.0) for i in range(3)]
     behind = [emissive(f"Behind chevron {i}", CORAL, 0.0) for i in range(3)]
@@ -984,51 +1041,49 @@ def scene_05(rover):
         })
         for i in range(3):
             wave = max(0.0, math.sin(math.pi * min(1, max(0, local * 1.6 - i * 0.25))))
-            set_strength(ahead[i], 9 * wave if phase == 0 else 0.25)
-            set_strength(behind[i], 9 * wave if phase == 1 else 0.25)
-        set_strength(turn, 8 * math.sin(math.pi * min(1, local * 1.3)) if phase == 2 else 0.25)
+            set_strength(ahead[i], max(0.25, 9 * wave) if phase == 0 else 0.25)
+            set_strength(behind[i], max(0.25, 9 * wave) if phase == 1 else 0.25)
+        set_strength(turn, max(0.25, 8 * math.sin(math.pi * min(1, local * 1.3))) if phase == 2 else 0.25)
         set_strength(slow, 4.5 if phase == 3 else 0.0)
         for m in slow_marks:
             m.hide_render = phase != 3
-        cam.place((0.0, -0.04, 0.045), 1.1, -36 + 6 * smooth(t), 22)
+        cam.place((0.0, -0.05, 0.045), 1.0, -36 + 6 * smooth(t), 22)
 
     return animate
 
 
 def scene_06(rover):
-    """Assembly: brackets, motors and wheels move onto their mounts."""
+    """Assembly: motors, their screws and the wheels move onto the chassis."""
+    # Our brackets are printed with the chassis: it comes down over the motors, then the screws and wheels follow.
     rover.show_only("Chassis", "MotorMount", "Motor_", "Wheel_")
     studio(floor_radius=0.55)
     cam = Camera(lens=70, fstop=9)
     guide = emissive("Assembly guide", (0.45, 0.8, 1.0), 2.4, alpha=0.9)
     guides = {}
     for name, group in rover.groups.items():
-        if name.startswith(("Motor_", "Wheel_")):
+        if name.startswith("Wheel_"):
             c = rover.centre(name)[0]
             side = -1 if "_FL" in name or "_RL" in name else 1
-            pts = [(c.x + side * 0.005 * i, c.y, c.z) for i in range(0, 32)]
+            pts = [(c.x - side * 0.012 + side * 0.0035 * i, c.y, c.z) for i in range(0, 32)]
             guides[name] = line(f"Guide {name}", pts, guide, 0.0003)
 
     def animate(t):
+        seat, screw, wheel = span(t, 0.0, 0.40), span(t, 0.30, 0.62), span(t, 0.52, 0.94)
         for name, o in rover.groups.items():
-            if not name.startswith(("Motor", "Wheel")):
-                continue
-            if name.startswith("MotorMount"):
-                start, reach, lift = 0.0, 0.05, 0.035
-            elif name.startswith("Motor_"):
-                start, reach, lift = 0.22, 0.1, 0.02
-            else:
-                start, reach, lift = 0.48, 0.16, 0.0
-            dock = span(t, start, start + 0.42)
             side = -1 if "_FL" in name or "_RL" in name else 1
-            o.location.x += side * reach * (1 - dock)
-            o.location.z += lift * (1 - dock)
+            if name.startswith("Chassis"):
+                o.location.z += 0.058 * (1 - seat)
+            elif name.startswith("Motor_"):
+                o.location.x += side * 0.016 * (1 - seat)
+            elif name.startswith("MotorMount"):
+                o.location.x += side * 0.052 * (1 - screw)
+            elif name.startswith("Wheel_"):
+                o.location.x += side * 0.092 * (1 - wheel)
             if name in guides:
-                guides[name].hide_render = dock > 0.98
-                guides[name].data.bevel_factor_end = max(0.01, (1 - dock) * reach / 0.155)
-        # Let the wheels approach before tightening the camera; an early zoom
-        # otherwise clips the outer wheel halfway through the exploded view.
-        cam.place((0.0, -0.005, 0.04), 1.42 - 0.58 * span(t, 0.35, 1.0), -58 + 8 * smooth(t), 24)
+                guides[name].hide_render = wheel > 0.98
+                guides[name].data.bevel_factor_end = max(0.01, 1 - wheel)
+        # Let the wheels approach before tightening the camera.
+        cam.place((0.0, -0.005, 0.045), 1.04 - 0.24 * span(t, 0.35, 1.0), -58 + 8 * smooth(t), 24)
 
     return animate
 
@@ -1085,7 +1140,7 @@ def scene_07(rover):
     def animate(t):
         phase = min(3, int(t * 4))
         for r in sensor_rims:
-            r.default_value = 1.4 * (1 - span(t, 0.45, 0.6)) if t < 0.6 else 0.0
+            r.default_value = 0.6 * (1 - span(t, 0.45, 0.6)) if t < 0.6 else 0.0
         for r in link_rims:
             r.default_value = 2.2 * math.sin(math.pi * span(t, 0.22, 0.52))
         u = max(0.0, (t - 0.5) * 2.2)
@@ -1118,7 +1173,8 @@ def cardboard():
 
 def scene_08(rover):
     """Obstacle avoidance: read distance, compare, stop before the obstacle."""
-    studio(floor_radius=0.7)
+    lights = studio(floor_radius=0.7)
+    lights["accent"].data.energy = 4  # from this side it would mirror in the roof
     cam = Camera(lens=70, fstop=8)
     box_y = -0.43
     obstacle = box("Cardboard box", (0.0, box_y, 0.055), (0.2, 0.11, 0.11), cardboard(), bevel=0.0025)
@@ -1134,13 +1190,13 @@ def scene_08(rover):
     out_rings = sonar(3, (0.55, 0.85, 1.0), "Outgoing ping")
     back_rings = sonar(3, CORAL, "Returning echo")
     sensor, s_lo, _ = rover.centre("UltrasonicSensor")
-    start_y, end_y = 0.05, stop_y - (s_lo.y - 0.003)
+    start_y, end_y = 0.0, stop_y - (s_lo.y - 0.003)
 
     def animate(t):
         go = span(t, 0.0, 0.68)
         y = lerp(start_y, end_y, 1 - (1 - go) ** 2)
         rover.asset.location = (0, y, 0)
-        roll = (y - start_y) / 0.036
+        roll = (y - start_y) / WHEEL
         rover.spin_wheels({k: roll for k in ("FL", "FR", "RL", "RR")})
         origin = Vector((sensor.x, s_lo.y + y - 0.002, sensor.z))
         gap = origin.y - face
@@ -1148,8 +1204,11 @@ def scene_08(rover):
         place_rings(out_rings, origin, u, gap, 1.0 if t < 0.97 else 0.0)
         echo = Vector((sensor.x, face + 0.004, sensor.z))
         place_rings(back_rings, echo, u + 0.5, gap, 0.8 if 0.06 < t < 0.97 else 0.0, direction=1)
-        set_strength(stop_mat, 6.0 * span(t, 0.25, 0.4))
-        cam.place((0.0, -0.16, 0.05), 1.37, -22 + 6 * smooth(t), 18)
+        lit = span(t, 0.25, 0.4)
+        set_strength(stop_mat, 6.0 * lit)
+        for d in dashes:
+            d.hide_render = lit < 0.05
+        cam.place((0.0, -0.205, 0.05), 1.27, -22 + 6 * smooth(t), 18)
 
     return animate
 
@@ -1227,7 +1286,7 @@ def scene_09(rover):
                 set_strength(m, 0.6)
         move = span(t, 0.5, 0.75)
         rover.asset.location = (0, -0.03 * move, 0)
-        rover.spin_wheels({k: 0.03 * move / 0.036 for k in ("FL", "FR", "RL", "RR")})
+        rover.spin_wheels({k: 0.03 * move / WHEEL for k in ("FL", "FR", "RL", "RR")})
         cam.place((-0.05, -0.045, 0.07), 1.28, -58 + 6 * smooth(t), 18)
 
     return animate
@@ -1239,7 +1298,7 @@ def scene_10(rover):
     cam = Camera(lens=75, fstop=11)
 
     def animate(t):
-        cam.place((0.0, -0.005, 0.052), 0.9 - 0.025 * smooth(t), -62 + 12 * smooth(t), 27)
+        cam.place((0.0, -0.008, 0.050), 0.76 - 0.025 * smooth(t), -62 + 12 * smooth(t), 27)
 
     return animate
 
@@ -1247,10 +1306,38 @@ def scene_10(rover):
 SCENES = [scene_01, scene_02, scene_03, scene_04, scene_05, scene_06, scene_07, scene_08, scene_09, scene_10]
 
 
-def render(session):
+def finish(part, path):
+    """A frame counts only once it is on disk in full: flush it, then give it its name."""
+    with open(part, "rb") as f:
+        os.fsync(f.fileno())
+    os.replace(part, path)
+
+
+def render_frame(path):
+    part = path.with_suffix(".part.png")
+    bpy.context.scene.render.filepath = str(part)
+    began = time.time()
+    bpy.ops.render.render(write_still=True)
+    finish(part, path)
+    return time.time() - began
+
+
+def continue_with(out, sources, label):
+    """Keep the frames of an interrupted run, unless the scripts or the model changed since."""
+    out.mkdir(parents=True, exist_ok=True)
+    record = out / "sources.json"
+    if not record.exists() or json.loads(record.read_text(encoding="utf-8")) != sources:
+        old = [f for f in out.iterdir() if f.suffix == ".png" and f.stem.isdigit()]
+        for f in old:
+            f.unlink()
+        if old:
+            print(f"{label}: {len(old)} frames of an earlier version removed", flush=True)
+        record.write_text(json.dumps(sources), encoding="utf-8")
+
+
+def render(session, only=None):
     rover = Rover()
     animate = SCENES[session - 1](rover)
-    scene = bpy.context.scene
     if args.validate:
         for t in (0.0, 0.5, 1.0):
             rover.reset()
@@ -1259,29 +1346,41 @@ def render(session):
         print(f"VALIDATED SCENE {session:02}", flush=True)
         return
     out = args.out / f"{session:02}"
-    out.mkdir(parents=True, exist_ok=True)
+    sources = {
+        "width": round(WIDTH * args.scale / 100),
+        "height": round(HEIGHT * args.scale / 100),
+        "samples": args.samples,
+        "renderer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "model_sha256": hashlib.sha256(MODEL.read_bytes()).hexdigest(),
+        "blender": bpy.app.version_string,
+    }
+    continue_with(out, sources, f"{session:02}")
     frames = range(args.frames)
     if args.preview:
         frames = [args.frames - 1]
     if args.frame >= 0:
         frames = [args.frame]
+    if only is not None:
+        frames = only
     for frame in frames:
+        if (out / f"{frame:03}.png").exists():
+            continue
         rover.reset()
         animate(frame / (args.frames - 1))
         bpy.context.view_layer.update()
-        scene.render.filepath = str(out / f"{frame:03}.png")
-        bpy.ops.render.render(write_still=True)
-        print(f"CURRICULUM {session:02} frame {frame + 1}/{args.frames}", flush=True)
-    (out / "manifest.json").write_text(json.dumps({
-        "session": session,
-        "frames": list(frames),
-        "width": round(WIDTH * args.scale / 100),
-        "height": round(HEIGHT * args.scale / 100),
-        "renderer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        "model_sha256": hashlib.sha256((ROOT / "rover-blender/chronos_rover.blend").read_bytes()).hexdigest(),
-        "blender": bpy.app.version_string,
-    }, indent=2), encoding="utf-8")
+        seconds = render_frame(out / f"{frame:03}.png")
+        print(f"CURRICULUM {session:02} frame {frame + 1}/{args.frames} {seconds:.1f} s", flush=True)
+    done = [f for f in range(args.frames) if (out / f"{f:03}.png").exists()]
+    (out / "manifest.json").write_text(json.dumps({"session": session, "frames": done, **sources}, indent=2), encoding="utf-8")
 
 
-for session in [args.session] if args.session else range(1, 11):
-    render(session)
+if args.shots:
+    wanted = {}
+    for shot in args.shots.split(","):
+        n, f = shot.split(":")
+        wanted.setdefault(int(n), []).append(int(f))
+    for session, frames in wanted.items():
+        render(session, frames)
+else:
+    for session in [args.session] if args.session else range(1, 11):
+        render(session)

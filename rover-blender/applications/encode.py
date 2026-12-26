@@ -9,6 +9,7 @@ import bpy
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 parser.add_argument("--masters", type=Path, default=ROOT / ".cache/application-rover/masters")
+parser.add_argument("--width", type=int, default=800)  # the masters are larger, for sharper films
 parser.add_argument("--tracks", nargs="+", choices=("line", "avoid", "env"), default=("line", "avoid", "env"))
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 masters = args.masters.resolve()
@@ -19,8 +20,8 @@ for name in args.tracks:
     assert all((folder / f"{i + 1:04}.png").is_file() for i in range(frames))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    scene.render.resolution_x = manifest["width"]
-    scene.render.resolution_y = manifest["height"]
+    scene.render.resolution_x = args.width
+    scene.render.resolution_y = round(args.width * manifest["height"] / manifest["width"])
     scene.render.resolution_percentage = 100
     scene.render.fps = manifest["fps"]
     scene.frame_start, scene.frame_end = 1, frames
@@ -31,7 +32,7 @@ for name in args.tracks:
     scene.view_settings.exposure = 0
     scene.view_settings.gamma = 1
     strip = scene.sequence_editor_create().strips.new_image(
-        name, filepath=str(folder / "0001.png"), channel=1, frame_start=1,
+        name, filepath=str(folder / "0001.png"), channel=1, frame_start=1, fit_method="FIT",
     )
     strip.colorspace_settings.name = "sRGB"
     for i in range(1, frames):

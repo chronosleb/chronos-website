@@ -1,5 +1,5 @@
 // Encode a verified full Blender render into the website's 800 x 560 contract.
-// node rover-blender/curriculum/encode.mjs --masters .cache/curriculum-redo/frames
+// CHRONOS_ROVER_BLEND=... node rover-blender/curriculum/encode.mjs --masters .cache/curriculum-rover/frames
 // Prepare every asset in the cache before replacing the site's previous set.
 import fs from "node:fs";
 import path from "node:path";
@@ -26,7 +26,9 @@ const hash = (file) =>
 const rendererHash = hash(
   path.join(root, "rover-blender/curriculum/render_scenes.py"),
 );
-const modelHash = hash(path.join(root, "rover-blender/chronos_rover.blend"));
+if (!process.env.CHRONOS_ROVER_BLEND)
+  throw new Error("Set CHRONOS_ROVER_BLEND to the rover the frames show");
+const modelHash = hash(process.env.CHRONOS_ROVER_BLEND);
 const scenes = [];
 
 for (let session = 1; session <= 10; session++) {
@@ -66,18 +68,38 @@ for (let session = 1; session <= 10; session++) {
   }
   scenes.push({ n, folder, files });
 }
+// The studio floor reaches the edges of a picture: fade them out, so that it
+// has no visible border on the page.
+const EDGE = 0.07 * WIDTH;
+const ramp = (i, size) => {
+  const t = Math.min(1, (Math.min(i, size - 1 - i) + 0.5) / EDGE);
+  return t * t * (3 - 2 * t);
+};
+const mask = Buffer.alloc(WIDTH * HEIGHT * 4);
+for (let y = 0; y < HEIGHT; y++)
+  for (let x = 0; x < WIDTH; x++)
+    mask[(y * WIDTH + x) * 4 + 3] = Math.round(
+      255 * ramp(x, WIDTH) * ramp(y, HEIGHT),
+    );
+const fade = {
+  input: mask,
+  raw: { width: WIDTH, height: HEIGHT, channels: 4 },
+  blend: "dest-in",
+};
 fs.mkdirSync(staged, { recursive: true });
 for (const { n, folder, files } of scenes) {
   const frames = [];
-  for (const file of files)
+  for (const file of files) {
+    const faded = await sharp(path.join(folder, file))
+      .resize(WIDTH, HEIGHT, { kernel: "lanczos3" })
+      .composite([fade])
+      .toColourspace("srgb")
+      .png()
+      .toBuffer();
     frames.push(
-      await sharp(path.join(folder, file))
-        .resize(WIDTH, HEIGHT, { kernel: "lanczos3" })
-        .flatten({ background: BACKGROUND })
-        .toColourspace("srgb")
-        .png()
-        .toBuffer(),
+      await sharp(faded).flatten({ background: BACKGROUND }).png().toBuffer(),
     );
+  }
   await sharp({
     create: {
       width: WIDTH * COLUMNS,

@@ -21,14 +21,14 @@ class ApplicationMotionTests(unittest.TestCase):
         self.assertAlmostEqual(left, -right)
 
     def test_entire_avoidance_route_clears_block_including_pivots(self):
-        # Separating-axis test for a conservative 260 x 250 mm rover footprint
+        # Separating-axis test for a conservative 180 x 230 mm rover footprint
         # against the actual 100 x 130 mm block, at 1/240-second intervals.
         ox, oy, width, depth, _ = motion.OBSTACLE
         obstacle = [(ox + x * width / 2, oy + y * depth / 2) for x, y in ((-1,-1),(1,-1),(1,1),(-1,1))]
         for i in range(round(motion.DURATION * 240) + 1):
             s = motion.sample("avoid", i / 240)
             c, d = math.cos(s["yaw"]), math.sin(s["yaw"])
-            rover = [(s["x"] + c * x - d * y, s["y"] + d * x + c * y) for x,y in ((-.13,-.125),(.13,-.125),(.13,.125),(-.13,.125))]
+            rover = [(s["x"] + c * x - d * y, s["y"] + d * x + c * y) for x,y in ((-.09,-.115),(.09,-.115),(.09,.115),(-.09,.115))]
             separate = False
             for ax, ay in ((1,0),(0,1),(c,d),(-d,c)):
                 r = [x * ax + y * ay for x,y in rover]
