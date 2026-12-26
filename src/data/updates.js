@@ -81,7 +81,7 @@ const POSTS = [
     network: "X",
     date: "2026-12-18",
     href: "https://x.com/chronosleb/status/2134020435033362773",
-    picture: "rover-in-hands",
+    picture: "at-the-laptop",
     title: "Build this rover",
     text: "High school students design it, assemble it and program it, step by step.",
   },
