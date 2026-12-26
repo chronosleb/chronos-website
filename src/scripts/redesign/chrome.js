@@ -70,7 +70,9 @@ function startMenu() {
   addEventListener("keydown", (e) => {
     if (e.key === "Escape" && isOpen()) {
       set(false);
-      button.focus();
+      // Safari would scroll the page to clear the button of the navbar's own
+      // scroll-padding.
+      button.focus({ preventScroll: true });
     }
   });
 }
