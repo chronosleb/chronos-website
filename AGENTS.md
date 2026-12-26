@@ -224,8 +224,10 @@ docs/              architecture, the refactor plan, official content, decisions 
   1.x itself.
 - Never edit the rover story's pictures or `places.json`
   (`src/assets/rover-story/`) by hand: change `rover-blender/story/`, render,
-  and encode again (`rover-blender/README.md`). The labels follow the parts by
-  the names in `ANNOTATIONS` (`src/data/rover.js`). The rover's own file holds
+  and encode again (`rover-blender/README.md`). The labels' lines follow the
+  parts by the names in `ANNOTATIONS` (`src/data/rover.js`), and `spot` there
+  is the empty ground each label stands on: choose it again if the pictures
+  change. The rover's own file holds
   the exact printed shapes: **never add it, or any CAD, print or Blender file
   of the lab's parts, to this public repo.**
 - Never edit the films' frames (`src/assets/journey/`, `src/assets/exhibits/`)

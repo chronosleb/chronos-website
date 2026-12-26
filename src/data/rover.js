@@ -45,11 +45,51 @@ export const PART_COPY = {
   ],
 };
 
-/** Labels on the model: [part, start, end (story progress), name, detail]. */
+/**
+ * The labels beside the rover, each with a line to its part.
+ * start, end: the story progress while it shows. spot: where it stands, on
+ * ground that stays empty all that time, as shares of the picture: left or
+ * right is that edge of the label, top or bottom too.
+ */
 export const ANNOTATIONS = [
-  ["chassis", 0.23, 0.34, "CHASSIS", "STRUCTURAL DESIGN"],
-  ["motor", 0.37, 0.48, "DC MOTORS", "MOTION"],
-  ["wheel", 0.51, 0.63, "WHEEL HUBS", "AXLE ALIGNMENT"],
-  ["controller", 0.69, 0.78, "CONTROLLER", "ELECTRONICS"],
-  ["sensor", 0.79, 0.85, "SENSORS", "INPUT"],
+  {
+    part: "chassis",
+    start: 0.23,
+    end: 0.34,
+    name: "CHASSIS",
+    detail: "STRUCTURAL DESIGN",
+    spot: { right: 0.41, top: 0.77 },
+  },
+  {
+    part: "motor",
+    start: 0.37,
+    end: 0.48,
+    name: "DC MOTORS",
+    detail: "MOTION",
+    spot: { right: 0.41, top: 0.77 },
+  },
+  {
+    part: "wheel",
+    start: 0.51,
+    end: 0.63,
+    name: "WHEEL HUBS",
+    detail: "AXLE ALIGNMENT",
+    spot: { left: 0.69, top: 0.86 },
+  },
+  {
+    part: "controller",
+    start: 0.69,
+    end: 0.78,
+    name: "CONTROLLER",
+    detail: "ELECTRONICS",
+    spot: { left: 0.72, bottom: 0.17 },
+  },
+  {
+    part: "sensor",
+    start: 0.79,
+    end: 0.85,
+    name: "SENSORS",
+    detail: "INPUT",
+    spot: { right: 0.22, bottom: 0.26 },
+  },
 ];

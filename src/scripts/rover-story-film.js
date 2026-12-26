@@ -3,7 +3,7 @@
 // and is put together again as its section scrolls past. At the end the
 // finished rover can be turned: 36 pictures around it. The same player as the
 // site's other films draws them (redesign/pictures.js, glide.js).
-import { PART_COPY } from "../data/rover.js";
+import { ANNOTATIONS, PART_COPY } from "../data/rover.js";
 import { GLIDE, GLIDE_LIGHT, SETTLE, glide } from "./redesign/glide.js";
 import { Pictures, draw, light, pace } from "./redesign/pictures.js";
 import { places, story, turntable } from "./rover-story-frames.js";
@@ -331,41 +331,71 @@ export class RoverStoryFilm {
     }
   }
 
-  // The labels follow their parts from picture to picture.
+  /** Where a labelled part is on the canvas now, in px. */
+  partAt(part) {
+    const { x, y, w, h } = this.picture;
+    const i = Math.min(LAST, Math.floor(this.at));
+    const a = places.story[i].parts[part];
+    const b = places.story[Math.min(LAST, i + 1)].parts[part];
+    const [fx, fy] = between(a, b, this.at - i);
+    return [x + fx * w, y + fy * h];
+  }
+
+  // Each label stands on the empty ground beside the rover, and its line
+  // follows the part from picture to picture.
   updateAnnotations() {
     if (!this.picture) return;
     const holder = this.holder.getBoundingClientRect();
     const panel = this.panels[this.stage].getBoundingClientRect();
-    const i = Math.min(LAST, Math.floor(this.at));
-    const a = places.story[i].parts;
-    const b = places.story[Math.min(LAST, i + 1)].parts;
-    this.annotations.forEach((label) => {
-      const part = label.dataset.roverPart;
-      const start = Number(label.dataset.start);
-      const end = Number(label.dataset.end);
+    const sizes = this.annotations.map((label) => [
+      label.offsetWidth,
+      label.offsetHeight,
+    ]);
+    const { x, y, w, h } = this.picture;
+    this.annotations.forEach((label, n) => {
+      const { part, start, end, spot } = ANNOTATIONS[n];
+      const [width, height] = sizes[n];
+      const left = clamp(
+        x + (spot.left ?? spot.right) * w - (spot.right ? width : 0),
+        4,
+        holder.width - width - 4,
+      );
+      const top =
+        y + (spot.top ?? spot.bottom) * h - (spot.bottom ? height : 0);
       let alpha = this.motion.matches
         ? 0
         : smoother((this.progress - start) / 0.015) *
           (1 - smoother((this.progress - (end - 0.015)) / 0.015));
-      const [fx, fy] = between(a[part], b[part], this.at - i);
-      const x = this.picture.x + fx * this.picture.w;
-      const y = this.picture.y + fy * this.picture.h;
+      // No room for it in this window: rather no label than one on the words.
       if (
         !this.loaded ||
-        x < 5 ||
-        x > holder.width - 25 ||
-        y < holder.height * 0.12 ||
-        y > holder.height * 0.88 ||
-        (holder.left + x > panel.left - 90 &&
-          holder.left + x < panel.right + 20 &&
-          holder.top + y < panel.bottom + 30)
+        top < 0 ||
+        top + height > holder.height ||
+        (holder.left + left < panel.right &&
+          holder.left + left + width > panel.left &&
+          holder.top + top < panel.bottom &&
+          holder.top + top + height > panel.top)
       )
         alpha = 0;
+      // Its card goes with it, before another label comes.
+      if (!alpha && this.select.value === part && !this.inspectionEnabled)
+        this.showPart(null);
       label.style.opacity = alpha;
       label.style.visibility = alpha > 0.05 ? "visible" : "hidden";
-      label.style.left = `${Math.min(holder.width - 135, x + 12)}px`;
-      label.style.top = `${Math.max(this.slot.top + 10, y - 10)}px`;
+      label.style.left = `${left}px`;
+      label.style.top = `${top}px`;
       label.tabIndex = alpha > 0.5 ? 0 : -1;
+      // The line starts at the edge of the label nearest to the part.
+      const [partX, partY] = this.partAt(part);
+      const toX = partX - left;
+      const toY = partY - top;
+      const fromX = clamp(toX, 0, width);
+      const fromY = clamp(toY, 0, height);
+      const line = label.firstElementChild.style;
+      line.left = `${fromX}px`;
+      line.top = `${fromY}px`;
+      line.width = `${Math.hypot(toX - fromX, toY - fromY)}px`;
+      line.transform = `rotate(${Math.atan2(toY - fromY, toX - fromX)}rad)`;
     });
   }
 
@@ -393,6 +423,7 @@ export class RoverStoryFilm {
       this.selection.querySelector("p").textContent = text;
     }
     this.select.value = part || "";
+    this.selection.dataset.part = part || "";
   }
 
   overContent(target) {
