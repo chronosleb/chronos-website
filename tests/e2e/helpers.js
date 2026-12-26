@@ -4,23 +4,25 @@ import { hrefFor, urlFor } from "../site.js";
 
 export { expect, hrefFor, urlFor };
 
-// --- 3D and the two lanes ----------------------------------------------------
+// --- WebGL and the two lanes --------------------------------------------------
 //
-// The browsers draw WebGL on the processor (no GPU), so two tests drawing 3D
-// at once slow each other down until one times out, on CI and on small
-// laptops. So the browser tests run in two lanes (playwright.config.js):
+// The site draws no 3D, but a graphics chip draws the motion between a film's
+// pictures (src/scripts/redesign/pictures.js). The test browsers draw WebGL on
+// the processor (no GPU), so two such tests at once slow each other down until
+// one times out, on CI and on small laptops. So the browser tests run in two
+// lanes (playwright.config.js):
 //
 // - e2e: every test without a tag, in parallel, with WebGL turned off. Pages
-//   show what a browser without WebGL gets.
+//   show what a device without a graphics chip gets.
 // - e2e-webgl: tests with "@webgl" at the end of their title, one at a
 //   time, with WebGL on.
 //
-// Tag a test @webgl only when it checks the 3D itself. Both lanes check the
-// tag: a failing untagged test whose page tried to draw 3D says to tag it,
-// and a tagged test that draws no 3D fails, so the one-at-a-time lane stays
+// Tag a test @webgl only when it checks that drawing itself. Both lanes check
+// the tag: a failing untagged test whose page asked for WebGL says to tag it,
+// and a tagged test that draws none fails, so the one-at-a-time lane stays
 // short.
 
-/** The tag, at the end of the title, of a test that needs the 3D. */
+/** The tag, at the end of the title, of a test that needs WebGL. */
 const WEBGL = "@webgl";
 
 /** Whether the current test's lane draws WebGL. */
@@ -62,12 +64,12 @@ export const test = base.extend({
       if (webglOn())
         expect(
           webgl.drawn,
-          `"${info.title}" is tagged ${WEBGL} but drew no 3D: remove the tag, so it runs in parallel.`,
+          `"${info.title}" is tagged ${WEBGL} but drew no WebGL: remove the tag, so it runs in parallel.`,
         ).toBeGreaterThan(0);
       else if (info.status !== info.expectedStatus && webgl.asked)
         throw new Error(
-          `"${info.title}" failed, and its page tried to draw 3D, which is off for untagged tests. ` +
-            `If the test checks the 3D, end its title with ${WEBGL} (tests/e2e/helpers.js).`,
+          `"${info.title}" failed, and its page asked for WebGL, which is off for untagged tests. ` +
+            `If the test checks the WebGL drawing, end its title with ${WEBGL} (tests/e2e/helpers.js).`,
         );
     },
     { auto: true },
@@ -87,14 +89,6 @@ export const test = base.extend({
     { auto: true },
   ],
 });
-
-/** Fail at once, with the fix, when a test that needs the 3D isn't tagged. */
-export function needsWebgl(what) {
-  if (!webglOn())
-    throw new Error(
-      `${what} needs the 3D, which is off for untagged tests: end the test's title with ${WEBGL}.`,
-    );
-}
 
 /** A new browser context with the project's settings (base URL and so on). */
 export async function newContext(browser, options = {}) {
@@ -152,25 +146,28 @@ export async function layout(page) {
 // --- The rover ---------------------------------------------------------------
 
 export async function roverReady(page) {
-  needsWebgl("The rover story");
   await page.waitForFunction(
-    () => document.querySelector(".rover-narrative")?.roverExperience?.loaded,
+    () => document.querySelector(".rover-narrative")?.roverStory?.loaded,
     null,
     { timeout: 60_000 },
   );
 }
-
 /** Scroll the rover story to progress p (0 to 1) and wait until it's drawn there. */
 export async function roverScroll(page, p) {
   await page.evaluate((p) => {
-    const e = document.querySelector(".rover-narrative").roverExperience;
+    const e = document.querySelector(".rover-narrative").roverStory;
     const top =
       scrollY + e.section.getBoundingClientRect().top - e.top + e.travel * p;
     window.scrollTo({ top, behavior: "instant" });
   }, p);
+  // At rest, on the picture that belongs there (or turned by the reader).
   await page.waitForFunction((p) => {
-    const e = document.querySelector(".rover-narrative").roverExperience;
-    return !e.frame && Math.abs(e.progress - p) < 0.002;
+    const e = document.querySelector(".rover-narrative").roverStory;
+    return (
+      !e.frame &&
+      Math.abs(e.progress - p) < 0.002 &&
+      (e.shown === null || e.shown === e.goal)
+    );
   }, p);
   // Two more frames, so captions and annotations have caught up.
   await page.evaluate(
@@ -178,75 +175,103 @@ export async function roverScroll(page, p) {
       new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
   );
 }
-
-/** The rover's state, as the old browser checks measured it. */
+/**
+ * The labels beside the rover now: how bright the picture is under each (0 to
+ * 255; the ground stays under 40, the rover's parts are lighter), how far its
+ * line ends from its part (px), and whether it's clear of the words and edges.
+ */
+export function roverLabels(page) {
+  return page.evaluate(() => {
+    const e = document.querySelector(".rover-narrative").roverStory;
+    const holder = e.holder.getBoundingClientRect();
+    const words = e.panels[e.stage].getBoundingClientRect();
+    const k = e.canvas.width / holder.width;
+    return e.annotations
+      .filter((label) => label.style.visibility === "visible")
+      .map((label) => {
+        const r = label.getBoundingClientRect();
+        const w = Math.round(r.width);
+        const h = Math.round(r.height);
+        const copy = new OffscreenCanvas(w, h).getContext("2d");
+        const from = [r.left - holder.left, r.top - holder.top, w, h];
+        copy.drawImage(e.canvas, ...from.map((v) => v * k), 0, 0, w, h);
+        const { data } = copy.getImageData(0, 0, w, h);
+        let brightest = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const light = Math.max(data[i], data[i + 1], data[i + 2]);
+          brightest = Math.max(brightest, (light * data[i + 3]) / 255);
+        }
+        // The line is a thin box, turned: its middle and length give its ends.
+        const line = label.querySelector("i");
+        const { a, b } = new DOMMatrix(getComputedStyle(line).transform);
+        const length = line.offsetWidth;
+        const part = e.partAt(label.dataset.roverPart);
+        const end = [
+          r.left - holder.left + parseFloat(line.style.left) + a * length,
+          r.top - holder.top + parseFloat(line.style.top) + b * length,
+        ];
+        return {
+          part: label.dataset.roverPart,
+          brightest: Math.round(brightest),
+          lineMisses: Math.hypot(end[0] - part[0], end[1] - part[1]),
+          clear:
+            r.left >= 0 &&
+            r.right <= innerWidth &&
+            r.bottom <= holder.bottom &&
+            (r.left >= words.right || r.top >= words.bottom),
+        };
+      });
+  });
+}
+/** What the story shows: its chapter, picture and text. */
 export function roverState(page) {
   return page.evaluate(() => {
-    const e = document.querySelector(".rover-narrative").roverExperience;
-    const points = [];
-    for (const part of e.model.parts)
-      if (part.group.visible)
-        for (const point of part.cameraHull)
-          points.push(
-            point
-              .clone()
-              .applyMatrix4(part.group.matrixWorld)
-              .project(e.camera)
-              .toArray(),
-          );
-    let worldError = 0;
-    e.model.root.traverse((o) => {
-      const original = e.model.originalWorld.get(o.uuid);
-      if (original)
-        o.matrixWorld.elements.forEach(
-          (v, i) =>
-            (worldError = Math.max(
-              worldError,
-              Math.abs(v - original.elements[i]),
-            )),
-        );
-    });
+    const e = document.querySelector(".rover-narrative").roverStory;
+    const holder = e.holder.getBoundingClientRect();
+    const [left, top, right, bottom] = e.box;
+    const { x, y, w, h } = e.picture;
     const panel = e.panels[e.stage];
     const r = panel.getBoundingClientRect();
+    // The rover is really on the canvas: count its solid pixels, on a small
+    // copy. After a few reads of a canvas itself, Chrome draws it another way,
+    // and roverPicture would differ.
+    const copy = new OffscreenCanvas(200, 200).getContext("2d");
+    copy.drawImage(e.canvas, 0, 0, 200, 200);
+    const pixels = copy.getImageData(0, 0, 200, 200).data;
+    let solid = 0;
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 200) solid++;
     return {
       progress: e.progress,
       stage: e.stage,
-      worldError,
-      framed: points.every(
-        (p) =>
-          p[0] >= -1.001 &&
-          p[0] <= 1.001 &&
-          p[1] >= -1.001 &&
-          p[1] <= 1.001 &&
-          p[2] >= -1 &&
-          p[2] <= 1,
-      ),
+      picture: e.at,
+      last: e.film.last,
+      drawn: solid / (200 * 200) > 0.02,
+      framed:
+        x + left * w >= -1 &&
+        x + right * w <= holder.width + 1 &&
+        y + top * h >= -1 &&
+        y + bottom * h <= holder.height + 1,
       opacity: Number(panel.style.opacity),
       textFits:
-        r.left >= 0 &&
-        r.right <= innerWidth &&
-        r.bottom < e.holder.getBoundingClientRect().bottom,
+        r.left >= 0 && r.right <= innerWidth && r.bottom < holder.bottom,
       overflow: document.documentElement.scrollWidth > innerWidth,
       view: { ...e.view },
       inspection: e.inspectionEnabled,
-      meshes: e.model.stats.meshObjects,
     };
   });
 }
-
-export const roverPose = (page) =>
+/** Every pixel of the rover, to compare two moments. */
+export const roverPicture = (page) =>
   page.evaluate(() =>
-    document
-      .querySelector(".rover-narrative")
-      .roverExperience.model.parts.map((p) => p.group.matrixWorld.toArray()),
+    document.querySelector(".rover-narrative").roverStory.canvas.toDataURL(),
   );
 
 /** A point on screen that hits the rover, not text over it. */
 export function roverHitPoint(page) {
   return page.evaluate(() => {
-    const e = document.querySelector(".rover-narrative").roverExperience;
+    const e = document.querySelector(".rover-narrative").roverStory;
     const r = e.holder.getBoundingClientRect();
-    const s = e.cameraSlot;
+    const s = e.slot;
     for (let y = s.top + 20; y < s.top + s.height - 20; y += 10)
       for (let x = s.left + 20; x < s.left + s.width - 20; x += 10) {
         const node = document.elementFromPoint(r.left + x, r.top + y);

@@ -17,6 +17,11 @@ for (const file of fs.globSync("{journey,exhibits}/*/*.avif", {
   const film = set === "journey" ? `${kind}-${name.split("-")[0]}` : kind;
   (films[film] ??= []).push(file);
 }
+// The rover story, and its turntable, whose last picture leads to its first.
+const rover = (kind) =>
+  fs.globSync(`rover-story/${kind}/*.avif`, { cwd: assets }).sort();
+films["rover-story"] = rover("story");
+films["rover-turn"] = [...rover("turn"), rover("turn")[0]];
 
 test("every film has a map of its motion, for all its pictures", async () => {
   const maps = fs.readdirSync(path.join(assets, "motion")).sort();

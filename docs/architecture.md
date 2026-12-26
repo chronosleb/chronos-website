@@ -2,7 +2,7 @@
 
 The site is static: Astro builds plain HTML, CSS and JavaScript into `dist/`,
 and Cloudflare serves those files with no server code. Each page is real HTML
-that reads without JavaScript; scripts add the interactions and the 3D.
+that reads without JavaScript; scripts add the interactions and the films.
 
 ## Pages
 
@@ -87,31 +87,39 @@ per page that uses the component, so a page only loads what it shows.
   page.
 - `toast.js`: short status messages.
 
-## 3D
+## The rover story
 
 - The rover (Program 01): `src/components/rover/RoverStory.astro` is its
   markup, with `RoverChapter` and `RoverFacts`; its data is `src/data/rover.js`.
-  `src/three/rover-experience.js` combines the full-width canvas and the
-  narrative; `rover-story-math.js` maps scroll to five deterministic stages;
-  `chronos-rover-model.js` loads the GLB, records the original transforms and
-  animates the 19 assembly parents; `rover-camera.js` frames the parts;
-  `rover-environment.js` lights them.
+  `src/scripts/rover-story.js` starts it, and `rover-story-film.js`
+  (`RoverStoryFilm`) plays it: the pictures on a canvas as wide as the page,
+  fetched from one screen away, the labels, and the turntable at the end.
+  `rover-story-math.js` maps scroll to the five chapters and to a picture;
+  `rover-story-frames.js` lists the pictures.
 
-The model has 399 meshes and 151,882 triangles, with real tread geometry and
-PBR materials. Brackets seat before motors; wheels align, rotate and seat
-independently; electronics follow, and the wiring appears last. The final
-transforms match the Blender export, and scrolling back reproduces the same
-states. The unit tests check all of this.
+It is the lab's own rover, rendered ahead of time in Blender with Cycles, on a
+transparent ground (`rover-blender/story/render_story.py`): 88 pictures take
+it from a drawing, through its separate parts, to the built rover under its
+cover, and 36 more turn it all the way round. The rover's file holds the exact
+printed shapes, so it isn't in this public repo; only the pictures are.
+`encode.mjs` in the same folder turns the renders into small AVIF files
+(`src/assets/rover-story/`), and `scripts/make-motion.mjs` writes how things
+move between them, so a graphics chip can draw the pictures in between.
 
-`src/assets/models/chronos/chronos_rover.glb` is what the site loads (with a
-hashed name): the Blender export in `rover-blender/`, compressed with meshopt
-by `npm run model:optimize` (0.96 MB instead of 5.4 MB). The script keeps
-every node's name, parent, extras and transform, and refuses to write the file
-otherwise; the browser decodes it with three.js's meshopt decoder.
+With the pictures comes `places.json`: where the rover and each labelled part
+are in every picture. It keeps the rover beside the chapter's text whatever the
+screen's shape, and the labels' lines follow the parts with it. The labels
+themselves stand still beside the rover, on ground that stays empty while they
+show (`spot` in `src/data/rover.js`); a browser test checks that ground.
 
-Rendering keeps natural scrolling, honours reduced motion, shows a readable
-transcript if the model can't load, supports keyboard inspection, and disposes
-of renderers when they're no longer needed.
+At the end the visitor can turn the rover: dragging it, or the arrow keys,
+moves it through the 36 pictures, and + and - zoom. "Explore the rover" opens
+the list of its parts.
+
+The story keeps natural scrolling and works from the keyboard. With reduced
+motion it is a readable transcript under a still picture of the finished
+rover; if the pictures can't load, the transcript alone. It draws only while
+something moves, and stops off screen.
 
 ### The redesigned homepage
 
@@ -211,7 +219,7 @@ address (`/services/#<service>`), where the homepage's reel leads. `Exhibit.astr
 of the lab's objects, turning, in a page's head, as on the program pages;
 Programs names its four beside the title (`.page-toc`, as Services does its
 six) and shows them as cards. Every page uses it now: the rover
-page keeps its 3D story (`RoverStory.astro`, with its own `tokens.css`,
+page keeps its rover story (`RoverStory.astro`, with its own `tokens.css`,
 `rover-experience.css` and `redesign/rover.css`) between its head and the
 program's details; Coming soon and the 404 too. `Head` takes `theme`, `fonts` and
 `inPageHashes` so a page can pick its first look, preload its own fonts and
@@ -278,8 +286,8 @@ film: five scenes rendered ahead of time in Blender with Cycles
 (`chronos-journey-blender/film/`, one Python file per scene) and played back
 by scrolling. `src/scripts/journey-film.js` maps native scroll to a position
 in the film, draws the frame for it on a 2D canvas and dissolves between
-scenes; the chapters' text is real HTML (`src/data/journey.js`). No three.js
-and no WebGL: a visitor's device only draws pictures.
+scenes; the chapters' text is real HTML (`src/data/journey.js`). No live 3D:
+a visitor's device only draws pictures.
 
 The frames are small AVIF files in `src/assets/journey/` (`wide/` for
 landscape screens, `tall/` composed for a phone held upright), written by
@@ -303,8 +311,7 @@ rendered ahead of time in Blender on a transparent ground
 (`chronos-journey-blender/film/shots/exhibit_*.py`) and played by
 `src/scripts/exhibit-film.js` as its scene scrolls past. A still of each is in
 the page itself, so it shows at once and without JavaScript; where the scenes
-are ordinary sections, that one frame is all an exhibit loads. No three.js on
-this page.
+are ordinary sections, that one frame is all an exhibit loads.
 
 - 01 the rover: the lab's own model (`rover-blender/`), rolling forward as
   the camera walks round it.
@@ -358,10 +365,8 @@ name's other spellings (ishara., e-shara.) to it with a 301.
   loaded by `src/styles/fonts.css` and preloaded.
 - Headers: `public/_headers`. After the build, `scripts/postbuild.mjs` puts the
   hashes of the site's inline scripts (only the old-link redirect on the home
-  page) into the Content-Security-Policy. `blob:` is allowed for
-  `connect-src` and `worker-src` only, for three.js (textures packed in a
-  model). The only outside host allowed is Cloudflare Web Analytics, which
-  Cloudflare adds to the live pages: its script
+  page) into the Content-Security-Policy. The only outside host allowed is
+  Cloudflare Web Analytics, which Cloudflare adds to the live pages: its script
   (`static.cloudflareinsights.com`) and its reports
   (`cloudflareinsights.com`).
 

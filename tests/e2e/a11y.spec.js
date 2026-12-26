@@ -5,7 +5,7 @@
 // Pages are checked as a reader finally sees them: with reduced motion, with
 // every <details> open, and with the 3D exhibits loaded.
 import AxeBuilder from "@axe-core/playwright";
-import { ROUTES, pageHas3D } from "../site.js";
+import { ROUTES } from "../site.js";
 import {
   expect,
   go,
@@ -108,8 +108,7 @@ test.describe("with reduced motion", () => {
   for (const theme of THEMES)
     for (const [size, viewport] of Object.entries(SIZES))
       for (const { name, path } of PAGES)
-        // A page with 3D is checked with it drawn: its controls and labels too.
-        test(`axe: ${name} (${size}${theme === "light" ? ", light" : ""})${pageHas3D(name) ? " @webgl" : ""}`, async ({
+        test(`axe: ${name} (${size}${theme === "light" ? ", light" : ""})`, async ({
           page,
           errors,
         }) => {
@@ -154,12 +153,10 @@ test("the skip link is the first stop and only shows with focus", async ({
   ).toBe(true);
 });
 
-// The end of the rover story, where the model can be inspected: the canvas,
+// The end of the rover story, where the rover can be turned: the canvas,
 // the part labels and the "Explore the rover" panel take keyboard focus.
 for (const [size, viewport] of Object.entries(SIZES))
-  test(`axe: the rover's inspection mode (${size}) @webgl`, async ({
-    page,
-  }) => {
+  test(`axe: the rover's inspection mode (${size})`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto(urlFor("program-01"));
     await roverReady(page);

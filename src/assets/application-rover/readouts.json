@@ -1,0 +1,167 @@
+{
+  "line": {
+    "fps": 16,
+    "frames": 96,
+    "duration": 6,
+    "cues": [
+      {
+        "time": 0,
+        "text": "Simulated IR 0 1 1 0 · following the marked line"
+      }
+    ]
+  },
+  "avoid": {
+    "fps": 16,
+    "frames": 128,
+    "duration": 8,
+    "cues": [
+      {
+        "time": 0,
+        "text": "Simulated ultrasonic 19 cm · approaching obstacle"
+      },
+      {
+        "time": 0.1875,
+        "text": "Simulated ultrasonic 18 cm · approaching obstacle"
+      },
+      {
+        "time": 0.25,
+        "text": "Simulated ultrasonic 17 cm · approaching obstacle"
+      },
+      {
+        "time": 0.3125,
+        "text": "Simulated ultrasonic 16 cm · approaching obstacle"
+      },
+      {
+        "time": 0.375,
+        "text": "Simulated ultrasonic 15 cm · approaching obstacle"
+      },
+      {
+        "time": 0.4375,
+        "text": "Simulated ultrasonic 13 cm · approaching obstacle"
+      },
+      {
+        "time": 0.5,
+        "text": "Simulated ultrasonic 12 cm · approaching obstacle"
+      },
+      {
+        "time": 0.5625,
+        "text": "Simulated ultrasonic 11 cm · approaching obstacle"
+      },
+      {
+        "time": 0.625,
+        "text": "Simulated ultrasonic 10 cm · approaching obstacle"
+      },
+      {
+        "time": 0.6875,
+        "text": "Simulated ultrasonic 9 cm · approaching obstacle"
+      },
+      {
+        "time": 0.75,
+        "text": "Simulated ultrasonic 8 cm · approaching obstacle"
+      },
+      {
+        "time": 0.875,
+        "text": "Simulated ultrasonic 8 cm · STOP · obstacle detected"
+      },
+      {
+        "time": 1.4375,
+        "text": "Simulated avoidance · turn left · choosing a clear route"
+      },
+      {
+        "time": 1.875,
+        "text": "Simulated avoidance · detour · driving around obstacle"
+      },
+      {
+        "time": 2.5625,
+        "text": "Simulated avoidance · turn right · aligning with clear route"
+      },
+      {
+        "time": 2.875,
+        "text": "Simulated avoidance · obstacle cleared · continue forward"
+      },
+      {
+        "time": 4.0625,
+        "text": "Simulated avoidance · turn right · aligning with clear route"
+      },
+      {
+        "time": 4.375,
+        "text": "Simulated avoidance · route clear · continue forward"
+      },
+      {
+        "time": 5.3125,
+        "text": "Simulated avoidance · turn right · aligning with clear route"
+      },
+      {
+        "time": 5.625,
+        "text": "Simulated avoidance · returning outside the blocked corridor"
+      },
+      {
+        "time": 6.75,
+        "text": "Simulated avoidance · turn right · aligning with clear route"
+      },
+      {
+        "time": 7.0625,
+        "text": "Simulated avoidance · returning outside the blocked corridor"
+      },
+      {
+        "time": 7.6875,
+        "text": "Simulated avoidance · turn right · aligning with clear route"
+      }
+    ]
+  },
+  "env": {
+    "fps": 16,
+    "frames": 128,
+    "duration": 8,
+    "cues": [
+      {
+        "time": 0,
+        "text": "Simulated station 01 · STOP · acquiring readings"
+      },
+      {
+        "time": 0.875,
+        "text": "Simulated CSV 01: 22.4 °C, 48 % RH, 410 ppm gas, 320 lx"
+      },
+      {
+        "time": 1.25,
+        "text": "Simulated survey · travelling to station 02"
+      },
+      {
+        "time": 2.3125,
+        "text": "Simulated station 02 · STOP · acquiring readings"
+      },
+      {
+        "time": 3.1875,
+        "text": "Simulated CSV 02: 23.1 °C, 46 % RH, 426 ppm gas, 365 lx"
+      },
+      {
+        "time": 3.5625,
+        "text": "Simulated survey · turning toward station 03"
+      },
+      {
+        "time": 4,
+        "text": "Simulated survey · travelling to station 03"
+      },
+      {
+        "time": 5.0625,
+        "text": "Simulated station 03 · STOP · acquiring readings"
+      },
+      {
+        "time": 5.9375,
+        "text": "Simulated CSV 03: 22.8 °C, 47 % RH, 418 ppm gas, 540 lx"
+      },
+      {
+        "time": 6.3125,
+        "text": "Simulated survey · turning toward station 01"
+      },
+      {
+        "time": 6.75,
+        "text": "Simulated survey complete · 3 readings recorded in CSV"
+      },
+      {
+        "time": 7.6875,
+        "text": "Simulated survey · turning toward station 01"
+      }
+    ]
+  }
+}

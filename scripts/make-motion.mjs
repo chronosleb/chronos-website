@@ -24,23 +24,32 @@ const CELL = 20; // one arrow for every 20 x 20 pixels of the picture
 
 // Every film: { name: [its pictures, in order] }.
 const films = {};
-for (const file of fs.globSync("{journey,exhibits}/*/*.avif", {
-  cwd: assets,
-})) {
+for (const file of fs
+  .globSync("{journey,exhibits}/*/*.avif", { cwd: assets })
+  .sort()) {
   const [set, kind, name] = file.split(path.sep);
   const film = set === "journey" ? `${kind}-${name.split("-")[0]}` : kind;
   (films[film] ??= []).push(path.join(assets, file));
+}
+// The rover story, and its turntable, whose last picture leads to its first.
+for (const kind of ["story", "turn"]) {
+  const files = fs
+    .globSync(`rover-story/${kind}/*.avif`, { cwd: assets })
+    .sort()
+    .map((file) => path.join(assets, file));
+  if (files.length)
+    films[`rover-${kind}`] = kind === "turn" ? [...files, files[0]] : files;
 }
 
 fs.mkdirSync(out, { recursive: true });
 const make = async (name) => {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), `motion-${name}-`));
   const { width, height } = await sharp(films[name][0]).metadata();
-  for (const file of films[name].sort())
+  for (const [i, file] of films[name].entries())
     await sharp(file)
       .resize(width / 2)
       .png({ compressionLevel: 1 })
-      .toFile(path.join(folder, `${path.basename(file, ".avif")}.png`));
+      .toFile(path.join(folder, `${String(i).padStart(3, "0")}.png`));
   const map = path.join(folder, "map.png-out");
   const cells = [width / CELL, height / CELL].map((n) => String(Math.round(n)));
   await promisify(execFile)("python3", [

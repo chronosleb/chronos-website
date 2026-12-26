@@ -350,13 +350,14 @@
   inset: 0;
   z-index: 3;
   pointer-events: none;
+
+  /* A window resized away from the story keeps the old lines until it's back:
+     they must not widen the page. */
+  overflow: clip;
 }
 
 .story-label {
   position: absolute;
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
   border: 0;
   background: transparent;
   color: var(--color-story-label);
@@ -367,15 +368,37 @@
   visibility: hidden;
   max-width: 140px;
 
-  /* One-off shadow. */
-  text-shadow: 0 1px 12px #000;
+  /* One-off shadows: readable even where a small window leaves less room. */
+  text-shadow:
+    0 0 2px #0b161d,
+    0 0 4px #0b161d,
+    0 0 8px #0b161d,
+    0 1px 14px #000;
 }
 
+.story-label-end {
+  text-align: right;
+}
+
+/* The line to the part, and the dot on it. The film places and turns it. */
 .story-label i {
-  margin-top: 5px;
-  display: block;
-  height: 4px;
-  width: 4px;
+  position: absolute;
+  height: 1px;
+  background: var(--color-story-label-dot);
+  transform-origin: 0 50%;
+  pointer-events: none;
+
+  /* One-off shadow. */
+  box-shadow: 0 0 0 1px #0b161d88;
+}
+
+.story-label i::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  height: 5px;
+  width: 5px;
   border-radius: 50%;
   background: var(--color-story-label-dot);
 
@@ -384,6 +407,7 @@
 }
 
 .story-label > span {
+  display: block;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -531,10 +555,12 @@
   visibility: hidden;
 }
 
-.rover-narrative[data-chapter="1"] .story-selection,
-.rover-narrative[data-chapter="3"] .story-selection {
+/* While the labels show, their card opens under the words, clear of them. In
+   the last chapter, or with reduced motion, it opens above the parts list. */
+.rover-narrative:not(.story-can-inspect, [data-chapter="4"]) .story-selection {
   left: var(--page-gutter);
   right: auto;
+  bottom: 63px;
 }
 
 .story-loading {
@@ -951,6 +977,21 @@
     padding-left: 13px;
   }
 
+  /* Beside its label: that one is on the left, the wheel hubs' on the right. */
+  .rover-narrative:not(.story-can-inspect, [data-chapter="4"])
+    .story-selection {
+    left: auto;
+    right: 22px;
+    bottom: 24px;
+    width: min(220px, 100vw - 180px);
+  }
+
+  .rover-narrative:not(.story-can-inspect, [data-chapter="4"])
+    .story-selection[data-part="wheel"] {
+    left: 22px;
+    right: auto;
+  }
+
   .story-selection strong {
     font-size: 12px;
   }
@@ -966,11 +1007,6 @@
 
   .story-label small {
     font-size: 12px;
-  }
-
-  .story-label {
-    gap: 7px;
-    max-width: 110px;
   }
 
   .story-loading {
@@ -1363,16 +1399,6 @@
 .rover-program-page .story-label {
   letter-spacing: 0.055em;
   max-width: 150px;
-}
-
-.rover-program-page .story-label::before {
-  content: "";
-  position: absolute;
-  width: 20px;
-  height: 1px;
-  left: -18px;
-  top: 10px;
-  background: var(--color-rule-strong);
 }
 
 .rover-program-page .story-label > span {

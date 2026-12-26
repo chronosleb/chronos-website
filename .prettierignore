@@ -8,6 +8,8 @@ glove-blender/preview.html
 glove-blender/verify_browser.cjs
 # Written by scripts/encode-film.mjs from the Blender render.
 src/assets/exhibits/*.json
+# Written by rover-blender/story/encode.mjs.
+src/assets/rover-story/places.json
 package-lock.json
 .cache/
 test-results/

@@ -1,10 +1,28 @@
 ---
+// The Pre-University curriculum as a scroll story: ten chapters down the
+// page. A pinned stage shows the rover, beside them on wide screens and above
+// them on upright phones, and scrolling through a chapter plays that session's
+// Blender film; elsewhere each chapter carries its own figure under a slim
+// sticky progress bar.
+// Without JavaScript, or with reduced motion, every chapter shows its poster.
 import Slate from "../redesign/Slate.astro";
 import CurriculumVisual from "./CurriculumVisual.astro";
+import firstPoster from "../../assets/curriculum-rover/01-poster.webp?url";
+import lineFilm from "../../assets/application-rover/application-line.mp4?url";
+import avoidFilm from "../../assets/application-rover/application-avoid.mp4?url";
+import envFilm from "../../assets/application-rover/application-env.mp4?url";
+import linePoster from "../../assets/application-rover/line-poster.webp?url";
+import avoidPoster from "../../assets/application-rover/avoid-poster.webp?url";
+import envPoster from "../../assets/application-rover/env-poster.webp?url";
 import {
   sessions,
   applicationTracks,
 } from "../../data/pre-university-curriculum.js";
+const applicationMedia = [
+  { key: "line", film: lineFilm, poster: linePoster },
+  { key: "avoid", film: avoidFilm, poster: avoidPoster },
+  { key: "env", film: envFilm, poster: envPoster },
+];
 ---
 
 <section
@@ -27,67 +45,103 @@ import {
       </p>
     </div>
 
-    <p class="curriculum-hint">Choose a session to explore the journey.</p>
-    <nav class="curriculum-nav" aria-label="Learning sessions">
-      <ol data-session-list>
-        {sessions.map((session) => (
-          <li>
-            <a
-              class="curriculum-tab"
-              id={`curriculum-tab-${session.n}`}
-              href={`#curriculum-session-${session.n}`}
-              aria-label={`${session.n} ${session.stage}: ${session.title}`}
-              data-session-link
-            >
-              <b aria-hidden="true">{session.n}</b> <span>{session.stage}</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-
-    <div class="curriculum-panels">
-      {sessions.map((session, index) => (
-        <div
-          class="curriculum-panel"
-          id={`curriculum-session-${session.n}`}
-          data-session-panel
+    <div class="curriculum-story" data-curriculum-story>
+      <div class="curriculum-aside" hidden data-curriculum-aside>
+        <figure
+          class="curriculum-stage"
+          aria-hidden="true"
+          data-curriculum-stage
         >
-          <details open={index === 0}>
-            <summary>
-              <b>{session.n}</b>
-              <span>{session.title}</span>
-            </summary>
-            <div class="curriculum-panel-body">
-              <div class="curriculum-copy">
-                <p class="curriculum-kicker">{session.stage}</p>
-                <div class="curriculum-session-heading">
-                  <span class="curriculum-number" aria-hidden="true">
+          <div class="curriculum-frame">
+            <img
+              src={firstPoster}
+              width="800"
+              height="560"
+              loading="lazy"
+              decoding="async"
+              alt=""
+              data-film-poster
+            />
+            <canvas width="800" height="560" hidden data-film-canvas></canvas>
+          </div>
+          <figcaption class="curriculum-figcaption">
+            <span class="curriculum-fig">
+              Fig. <span data-stage-n>01</span>
+              <span class="curriculum-phase" data-film-phase></span>
+            </span>
+            <span class="curriculum-caption" data-stage-caption></span>
+          </figcaption>
+        </figure>
+        <nav class="curriculum-progress" aria-label="Jump to a session">
+          <p class="curriculum-progress-label" aria-hidden="true">
+            <span class="curriculum-progress-count">
+              <span data-progress-n>01</span> / {sessions.length}
+            </span>
+            <span data-progress-stage>{sessions[0].stage}</span>
+          </p>
+          <ol>
+            {sessions.map((session) => (
+              <li>
+                <a
+                  href={`#curriculum-session-${session.n}`}
+                  aria-label={`Session ${session.n}: ${session.title}`}
+                  data-progress-link
+                >
+                  <span data-progress-fill />
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+
+      <ol class="curriculum-chapters" aria-label="The ten sessions">
+        {sessions.map((session) => (
+          <li
+            class="curriculum-chapter"
+            id={`curriculum-session-${session.n}`}
+            data-curriculum-chapter
+            data-n={session.n}
+            data-stage={session.stage}
+          >
+            <article
+              aria-labelledby={`curriculum-session-${session.n}-h`}
+              tabindex="-1"
+            >
+              <header class="curriculum-chapter-head">
+                <p class="curriculum-chapter-meta">
+                  <span class="curriculum-chapter-n" aria-hidden="true">
                     {session.n}
                   </span>
-                  <div>
-                    <p class="curriculum-count">Session {session.n} / 10</p>
-                    <h3>{session.title}</h3>
-                  </div>
-                </div>
-                <h4 class="curriculum-topics-label">What you’ll explore</h4>
+                  <span class="curriculum-kicker">
+                    Session {session.n} &middot; {session.stage}
+                  </span>
+                </p>
+                <h3 id={`curriculum-session-${session.n}-h`}>
+                  {session.title}
+                </h3>
+              </header>
+              <CurriculumVisual n={session.n} />
+              <div class="curriculum-chapter-body">
+                <p class="curriculum-purpose">{session.purpose}</p>
+                <p class="curriculum-kicker curriculum-topics-label">
+                  Session topics
+                </p>
                 <ul class="curriculum-topics">
                   {session.topics.map((topic) => (
                     <li>{topic}</li>
                   ))}
                 </ul>
-                <p class="curriculum-purpose">{session.purpose}</p>
                 {session.n === "07" && (
                   <a class="more" href="#application-tracks">
                     Explore the three application tracks
                   </a>
                 )}
               </div>
-              <CurriculumVisual kind={session.visual} />
-            </div>
-          </details>
-        </div>
-      ))}
+            </article>
+          </li>
+        ))}
+      </ol>
     </div>
 
     <section
@@ -103,13 +157,41 @@ import {
         During the later part of the program, students choose one of three
         applications.
       </p>
+      <button
+        type="button"
+        class="curriculum-sims-toggle"
+        data-sims-toggle
+        hidden
+      >
+        Pause simulations
+      </button>
       <div class="curriculum-track-grid">
-        {applicationTracks.map((track) => (
-          <article>
-            <span class="curriculum-track-number" aria-hidden="true">
-              {track.n}
-            </span>
-            <h4>{track.title}</h4>
+        {applicationTracks.map((track, index) => (
+          <article class="curriculum-track">
+            <div class="curriculum-sim">
+              <video
+                width="800"
+                height="560"
+                data-track-sim={applicationMedia[index].key}
+                data-src={applicationMedia[index].film}
+                poster={applicationMedia[index].poster}
+                preload="none"
+                muted
+                loop
+                playsinline
+                role="img"
+                aria-label={`Blender-rendered illustration: ${track.application}`}
+              >
+                {track.application}
+              </video>
+              <p class="curriculum-sim-readout" data-sim-readout />
+            </div>
+            <h4>
+              <span class="curriculum-track-number" aria-hidden="true">
+                {track.n}
+              </span>
+              {track.title}
+            </h4>
             <p class="curriculum-track-sensors">
               <strong>Sensors</strong>
               {track.sensors}
@@ -118,6 +200,16 @@ import {
           </article>
         ))}
       </div>
+      <p class="curriculum-demo-note">
+        Blender-rendered illustrations with simulated readings, not validated
+        hardware demonstrations. The line sensors and the environmental sensor
+        module show illustrative configurations; they are not fitted to the
+        program page&rsquo;s main rover model.
+      </p>
+      <p class="curriculum-phone-note">
+        The pictures and films are illustrations, not recordings of a real
+        rover.
+      </p>
     </section>
   </div>
 </section>

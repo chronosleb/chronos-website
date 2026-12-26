@@ -38,7 +38,7 @@ const launchOptions = {
 
 // How many browsers run at once: Playwright's default (half the processor's
 // threads), or E2E_WORKERS (a number, or a percentage like "25%"). Only the
-// e2e lane uses them all: the 3D runs one test at a time (projects, below).
+// e2e lane uses them all: WebGL runs one test at a time (projects, below).
 const workersEnv = process.env.E2E_WORKERS;
 const workers = /^\d+$/.test(workersEnv ?? "")
   ? Number(workersEnv)
@@ -47,11 +47,10 @@ const workers = /^\d+$/.test(workersEnv ?? "")
 // The browser tests run in two lanes (tests/e2e/helpers.js says how to choose):
 // - e2e: tests without the @webgl tag, in parallel, with WebGL turned off, so
 //   they never wait for a slow software renderer.
-// - e2e-webgl: tests tagged @webgl, one at a time, so each 3D page has the
-//   processor to itself, with timeouts that allow for drawing on it.
-// Two browsers drawing WebGL at once is what made the 3D tests time out on CI
-// and on small laptops; this keeps it from happening, however many 3D tests
-// there are.
+// - e2e-webgl: tests tagged @webgl, one at a time, so each has the processor
+//   to itself, with timeouts that allow for drawing on it.
+// Two browsers drawing WebGL at once is what made tests time out on CI and on
+// small laptops; this keeps it from happening, however many there are.
 const WEBGL = /@webgl/;
 const e2e = { testDir: "tests/e2e", fullyParallel: true };
 

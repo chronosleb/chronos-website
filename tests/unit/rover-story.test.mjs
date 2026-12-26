@@ -1,66 +1,93 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import {
-  storyState,
+  CHAPTERS,
+  INSPECT,
   captionOpacity,
-  STORY_KEYS,
-} from "../../src/three/rover-story-math.js";
+  chapterAt,
+  pictureAt,
+  shortWay,
+} from "../../src/scripts/rover-story-math.js";
+import { ANNOTATIONS, PART_COPY } from "../../src/data/rover.js";
 
-test("the story opens complete, fully explodes, and returns to the original assembly", () => {
-  assert.equal(storyState(0).assembly, 1);
-  assert.equal(storyState(0.05).assembly, 1);
-  assert.equal(storyState(0.16).assembly, 0);
-  assert.equal(storyState(0.86).assembly, 1);
-  assert.equal(storyState(1).assembly, 1);
-  assert(storyState(0.53).assembly > 0.4 && storyState(0.53).assembly < 0.7);
-  assert(storyState(0.69).assembly > 0.65 && storyState(0.69).assembly < 1);
+const folder = new URL("../../src/assets/rover-story/", import.meta.url);
+const places = JSON.parse(fs.readFileSync(new URL("places.json", folder)));
+const { progress, story, turn } = places;
+const last = progress.length - 1;
+
+test("every picture is there, with its place in the scroll", () => {
+  const count = (kind) =>
+    fs
+      .readdirSync(new URL(`${kind}/`, folder))
+      .filter((f) => /^\d{3}\.avif$/.test(f)).length;
+  assert.equal(count("story"), progress.length);
+  assert.equal(story.length, progress.length);
+  assert.equal(count("turn"), turn.length);
+  assert.equal(turn.length, 36);
+  assert.equal(progress[0], 0);
+  assert(
+    progress[last] < INSPECT,
+    "the rover is finished before it can be turned",
+  );
+  for (let i = 1; i <= last; i++) assert(progress[i] > progress[i - 1]);
 });
-test("poses and camera states are deterministic when revisiting scroll positions", () => {
-  const progress = [0, 0.08, 0.19, 0.27, 0.31, 0.43, 0.56, 0.69, 0.8, 0.93, 1];
-  const forward = progress.map(storyState),
-    backward = [...progress].reverse().map(storyState).reverse();
-  assert.deepEqual(forward, backward);
-  for (let i = 0; i < progress.length; i++) {
-    storyState(0.99);
-    storyState(0.01);
-    assert.deepEqual(storyState(progress[i]), forward[i]);
+
+test("the scroll plays the pictures in order, and backwards the same", () => {
+  progress.forEach((mark, i) => assert.equal(pictureAt(mark, progress), i));
+  assert.equal(pictureAt(-1, progress), 0);
+  assert.equal(pictureAt(1, progress), last);
+  const steps = Array.from({ length: 2001 }, (_, i) => i / 2000);
+  const forward = steps.map((p) => pictureAt(p, progress));
+  forward.forEach((at, i) => {
+    if (!i) return;
+    assert(at >= forward[i - 1]);
+    // No jump: a two-thousandth of the story is less than a tenth of a picture.
+    assert(at - forward[i - 1] < 0.1);
+  });
+  const backward = steps.toReversed().map((p) => pictureAt(p, progress));
+  assert.deepEqual(backward.toReversed(), forward);
+});
+
+test("the rover is whole in every picture, and the turntable starts where the story ends", () => {
+  for (const { box } of [...story, ...turn]) {
+    assert(box.every((v) => v >= 0 && v <= 1));
+    assert(box[2] - box[0] > 0.4 && box[3] - box[1] > 0.4, "it's large enough");
   }
+  assert.deepEqual(turn[0].box, story[last].box);
 });
-test("every camera and assembly channel remains continuous at all narrative keys", () => {
-  for (const { at } of STORY_KEYS) {
-    const before = storyState(at - 1e-6),
-      after = storyState(at + 1e-6);
-    for (const key of [
-      "assembly",
-      "yaw",
-      "elevation",
-      "framing",
-      "x",
-      "mechanics",
-      "blueprint",
-      "electronics",
-      "fov",
-      "materialReveal",
-    ])
+
+test("every label names a known part, and is on the rover while it shows", () => {
+  for (const { part, start, end } of ANNOTATIONS) {
+    assert(PART_COPY[part], part);
+    progress.forEach((p, i) => {
+      if (p < start || p > end) return;
+      const [x, y] = story[i].parts[part];
+      const [left, top, right, bottom] = story[i].box;
       assert(
-        Math.abs(before[key] - after[key]) < 0.001,
-        `${key} jumps at ${at}`,
+        x >= left && x <= right && y >= top && y <= bottom,
+        `${part} at ${p}`,
       );
-  }
-  for (let p = 0; p <= 1; p += 0.002) {
-    const state = storyState(p);
-    for (const [key, value] of Object.entries(state))
-      assert(Number.isFinite(value), `${key} is not finite`);
-    assert(state.assembly >= 0 && state.assembly <= 1);
+    });
   }
 });
+
 test("chapter captions are readable in the middle and inactive outside their segment", () => {
-  for (const [i, p] of [0, 0.28, 0.53, 0.76, 0.95].entries()) {
-    assert.equal(storyState(p).chapter, i);
+  for (const [i, { start, end }] of CHAPTERS.entries()) {
+    const p = (start + end) / 2;
+    assert.equal(chapterAt(p), i);
     assert.equal(captionOpacity(p, i), 1);
-    for (let j = 0; j < 5; j++)
+    for (let j = 0; j < CHAPTERS.length; j++)
       if (j !== i) assert.equal(captionOpacity(p, j), 0);
   }
   assert.equal(captionOpacity(0, 0), 1);
   assert.equal(captionOpacity(1, 4), 1);
+  assert.equal(chapterAt(1), 4);
+});
+
+test("a turned rover goes back the short way", () => {
+  assert.equal(shortWay(0), 0);
+  assert.equal(shortWay(350), -10);
+  assert.equal(shortWay(-350), 10);
+  assert.equal(shortWay(730), 10);
 });
