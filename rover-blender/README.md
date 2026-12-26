@@ -1,5 +1,11 @@
 # Chronos rover source
 
+This folder's own model is the first, invented rover. The website still loads it
+for the rover story at the top of the Pre-University page. The curriculum's
+pictures and the application films (`curriculum/`, `applications/`) show the
+lab's own printed rover instead, whose file isn't in this public repo
+(`curriculum/README.md`).
+
 Authored assets are retained here so the website model can be edited and regenerated:
 
 - `chronos_rover.blend`: editable Blender scene.

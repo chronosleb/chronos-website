@@ -1,30 +1,34 @@
 # Application-track rover films
 
-Three editable Blender scenes replace the flat canvas application drawings:
-line following, obstacle avoidance and environmental monitoring. They use the
-original `../chronos_rover.blend`, its actual wheels, motors, electronics and
-wiring. The source Blender project, raw GLB, website GLB, main live rover and
-ten curriculum films are not overwritten.
+Three editable Blender scenes show the applications: line following, obstacle
+avoidance and environmental monitoring. They use the lab's own rover, read from
+`$CHRONOS_ROVER_BLEND` like the curriculum's scenes
+(`../curriculum/README.md` says what it is and why it isn't in this repo).
 
-The generator adds a physical test mat, black tape, rounded cast obstacles,
-an illustrative IR array and an environmental sensor module with mounting
-posts, ventilated housing, gas-sensor mesh, light-sensor package and loom.
-Materials use the Chronos palette, bevels, procedural surface roughness and
-soft studio lighting. Routes and readings are illustrative, not validated
-hardware behaviour. They are not new curriculum facts or hardware claims.
+The generator adds a physical test mat, black tape, rounded cast obstacles, and
+two illustrative configurations: four line sensors on a simplified holder in
+the empty servo opening (the line follower has no servo and no ultrasonic
+sensor), and an environmental sensor board on the roof of the top cover, with a
+ventilated housing, gas-sensor mesh, light-sensor package and loom. Routes and
+readings are illustrative, not validated hardware behaviour. They are not new
+curriculum facts or hardware claims.
 
-## Reproduce (Blender 5.2.4 LTS)
+## Reproduce
 
-From the repository root in PowerShell:
+Blender 5.1 or newer (Cycles, on an NVIDIA card), from the repository root:
 
-```powershell
-$blender = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
-& $blender --background --python-exit-code 1 --python rover-blender/applications/render_scenes.py -- --preview
-& $blender --background --python-exit-code 1 --python rover-blender/applications/render_scenes.py
-& $blender --background --python-exit-code 1 --python rover-blender/applications/verify.py
-& $blender --background --python-exit-code 1 --python rover-blender/applications/encode.py
-node rover-blender/applications/publish.mjs
+```bash
+export CHRONOS_ROVER_BLEND=/path/to/our_rover.blend
+R=rover-blender/applications
+blender --background --python-exit-code 1 --python $R/render_scenes.py -- --shots 1,34
+blender --background --python-exit-code 1 --python $R/render_scenes.py
+blender --background --python-exit-code 1 --python $R/verify.py
+blender --background --python-exit-code 1 --python $R/encode.py
+node $R/publish.mjs
 ```
+
+The second command renders all 352 frames in about 25 minutes; run it again to
+continue after a stop.
 
 Use the repository's pinned Node version. No extra packages, external models,
 textures or standalone ffmpeg installation are required. `encode.py` uses
@@ -52,7 +56,10 @@ three stationary measurements before CSV logging, and closed routes. The Blender
 verifier also checks that actual keyed positions and wheel rotations match the
 motion records. `--validate` prepares a project for these checks without rendering.
 
-The 24-sample EEVEE render uses the existing curriculum studio helpers.
+The render uses the curriculum's studio helpers, at 1200 x 840; the films are
+reduced to 800 x 560. Colours are plain ("Standard"), since AgX turns a white
+mat grey.
+
 `--track line|avoid|env` renders one application; `--out` changes the local
 masters directory. Final output defaults to `.cache/application-rover/masters/`.
 That directory contains each editable `.blend`, PNG masters and a provenance
@@ -71,19 +78,16 @@ offscreen/in background tabs, and starts with posters only for reduced motion.
 The existing shared Play/Pause button is retained. Without JavaScript, each
 poster and all application text remain visible.
 
-To update only obstacle avoidance and environmental monitoring while preserving
-the existing line-following film and poster byte-for-byte:
+To update one film and keep the others byte for byte, name it in each step:
 
-```powershell
-& $blender --background --python-exit-code 1 --python rover-blender/applications/render_scenes.py -- --track avoid --out .cache/application-behavior/masters
-& $blender --background --python-exit-code 1 --python rover-blender/applications/render_scenes.py -- --track env --out .cache/application-behavior/masters
-& $blender --background --python-exit-code 1 --python rover-blender/applications/encode.py -- --masters .cache/application-behavior/masters --tracks avoid env
-node rover-blender/applications/publish.mjs .cache/application-behavior/masters avoid env
+```bash
+blender --background --python-exit-code 1 --python $R/render_scenes.py -- --track avoid
+blender --background --python-exit-code 1 --python $R/encode.py -- --tracks avoid
+node $R/publish.mjs .cache/application-rover/masters avoid
 ```
 
 Selective publishing checks every selected film before writing any, and retains
-unselected films, posters and their readout data. The revised editable projects
-are in `.cache/application-behavior/masters/{avoid,env}/`.
+unselected films, posters and their readout data.
 
 Wait for the encoder to exit successfully before publishing. The MP4 check
 rejects unfinished files (missing/truncated `moov` or `mdat` atoms). The local

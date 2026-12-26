@@ -19,14 +19,15 @@ const chapter = (root, n) => root.locator(`#curriculum-session-${n}`);
 const active = (root) =>
   root.locator('[data-curriculum-chapter][data-active="true"]');
 
-// Scroll so that the reading line (half-way down wide screens, 40% on
-// phones) is `progress` of the way through the chapter's film range, as the
+// Scroll so that the reading line (half-way down wide screens, 60% on phones,
+// 40% on tablets) is `progress` of the way through the chapter's film range, as the
 // curriculum script measures it. A vertical scroll only, as a reader makes.
 async function place(page, n, progress) {
   await page.evaluate(
     ([n, progress]) => {
       const el = document.getElementById(`curriculum-session-${n}`);
-      const line = innerHeight * (innerWidth >= 1000 ? 0.5 : 0.4);
+      const line =
+        innerHeight * (innerWidth >= 1000 ? 0.5 : innerWidth < 700 ? 0.6 : 0.4);
       const r = el.getBoundingClientRect();
       scrollTo({
         top: scrollY + r.top - line + r.height * 0.7 * progress,
@@ -57,6 +58,7 @@ test("curriculum tells the ten sessions as a scroll story at every width", async
   for (const width of [1440, 820, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     const wide = width >= 1000;
+    const phone = width < 700;
     for (const [i, session] of sessions.entries()) {
       const slide = chapter(root, session.n);
       await expect(slide.getByRole("heading", { level: 3 })).toHaveText(
@@ -77,8 +79,8 @@ test("curriculum tells the ten sessions as a scroll story at every width", async
       );
       await expect(aside).toBeInViewport();
       // One picture per session on screen: the pinned stage on wide
-      // screens, the chapter's own figure on narrower ones.
-      if (wide) {
+      // screens and phones, the chapter's own figure on tablets.
+      if (wide || phone) {
         await expect(slide.locator("[data-film-poster]")).toBeHidden();
         // Its caption stays for screen readers, which skip the stage.
         await expect(slide.getByRole("figure")).toHaveCount(1);
@@ -98,7 +100,24 @@ test("curriculum tells the ten sessions as a scroll story at every width", async
         await expect(aside.locator("[data-curriculum-stage]")).toBeHidden();
       }
       await expect(slide.locator("canvas")).toBeHidden();
+      // Phones keep the number, title, picture and topics. The caption is
+      // there for screen readers only, and the sentence is left out.
+      await expect(slide.locator(".curriculum-topics")).toBeVisible();
+      await expect(slide.locator(".curriculum-purpose")).toBeVisible({
+        visible: !phone,
+      });
+      if (phone)
+        expect(
+          (await slide.locator(".curriculum-figcaption").boundingBox()).width,
+        ).toBeLessThanOrEqual(1);
     }
+    // One line says for all the pictures what the captions say one by one.
+    await expect(root.locator(".curriculum-phone-note")).toBeVisible({
+      visible: phone,
+    });
+    await expect(root.locator(".curriculum-demo-note")).toBeVisible({
+      visible: !phone,
+    });
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -126,6 +145,13 @@ test("curriculum tells the ten sessions as a scroll story at every width", async
     );
     expect(heading.y).toBeLessThan(844 / 2);
   }
+
+  // A phone held sideways: the pinned picture would fill the screen, so each
+  // session shows its own.
+  await page.setViewportSize({ width: 667, height: 375 });
+  await expect(aside.locator("[data-curriculum-stage]")).toBeHidden();
+  await expect(chapter(root, "04").locator("[data-film-poster]")).toBeVisible();
+  expect((await aside.boundingBox()).height).toBeLessThan(375 / 4);
 
   for (const track of applicationTracks)
     await expect(root.locator(".curriculum-track-grid")).toContainText(
@@ -231,8 +257,16 @@ test("rover films load on demand and play forwards and backwards with scrolling"
     serious(await new AxeBuilder({ page }).include("#curriculum").analyze()),
   ).toEqual([]);
 
-  // Phones: each chapter's own figure plays as it rises up the screen.
+  // Phones: the picture above the sessions plays, as on wide screens.
   await page.setViewportSize({ width: 390, height: 844 });
+  await place(page, "06", 0.02);
+  await expect(canvas).toBeVisible();
+  const start = await frame();
+  await place(page, "06", 1);
+  await expect.poll(frame).not.toBe(start);
+
+  // Tablets: each chapter's own figure plays as it rises up the screen.
+  await page.setViewportSize({ width: 820, height: 1100 });
   await place(page, "07", 0.3);
   const figure = root.locator("#curriculum-session-07 [data-rover-film]");
   await figure.evaluate((el) =>
@@ -345,7 +379,7 @@ test("the three Blender application films load on screen, play and pause", async
   await expect(sims.first()).toBeVisible();
   await page.waitForLoadState("networkidle"); // the session films above
   await expect(readouts.nth(0)).toContainText(
-    /^Simulated IR [01] [01] [01] [01] [01]/,
+    /^Simulated IR [01] [01] [01] [01] /,
   );
   await expect(readouts.nth(1)).toContainText(/\d+ cm/);
   const frames = () =>
@@ -465,13 +499,24 @@ test("the three Blender application films load on screen, play and pause", async
   await page.waitForTimeout(300);
   expect(await frames()).toEqual(still);
 
-  // On a phone they stack, one full-width simulation per track.
+  // On a phone they stack: a small simulation beside each track's name and
+  // one sentence, without the sensors and the readings.
   await page.setViewportSize({ width: 390, height: 844 });
   const boxes = await sims.evaluateAll((all) =>
     all.map((c) => c.getBoundingClientRect().toJSON()),
   );
   expect(boxes[1].top).toBeGreaterThan(boxes[0].bottom);
-  expect(boxes[0].width).toBeGreaterThan(300);
+  expect(boxes[0].width).toBeGreaterThan(130);
+  expect(boxes[0].width).toBeLessThan(200);
+  for (const [i, track] of applicationTracks.entries()) {
+    const card = tracks.locator(".curriculum-track").nth(i);
+    const name = await card.getByRole("heading", { level: 4 }).boundingBox();
+    expect(name.x).toBeGreaterThan(boxes[i].right);
+    expect(name.y).toBeLessThan(boxes[i].bottom);
+    await expect(card.getByText(track.application).last()).toBeVisible();
+    await expect(card.locator(".curriculum-track-sensors")).toBeHidden();
+    await expect(readouts.nth(i)).toBeHidden();
+  }
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

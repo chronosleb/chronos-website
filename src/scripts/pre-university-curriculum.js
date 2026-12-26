@@ -1,6 +1,6 @@
 // The curriculum's scroll story. The chapters are ordinary document content
 // that reads the same without JavaScript; this adds the pinned stage (wide
-// screens), the progress bar, scroll-played rover films and the application
+// screens and phones), the progress bar, scroll-played rover films and the application
 // simulations (curriculum-track-sims.js). Native scrolling
 // only: no scroll hijacking and no new dependencies.
 import {
@@ -24,7 +24,13 @@ export function startCurriculum() {
   const chapters = [...story.querySelectorAll("[data-curriculum-chapter]")];
   const links = [...aside.querySelectorAll("[data-progress-link]")];
   const fills = links.map((link) => link.querySelector("[data-progress-fill]"));
-  const desktop = matchMedia("(min-width: 1000px)");
+  const wide = matchMedia("(min-width: 1000px)");
+  // One picture that stays on screen: beside the chapters on wide screens,
+  // above them on upright phones. Tablets, and phones held sideways, keep a
+  // picture in every chapter.
+  const pinned = matchMedia(
+    "(min-width: 1000px), (max-width: 699px) and (orientation: portrait)",
+  );
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const saveData = navigator.connection?.saveData === true;
   const filmsOn = () => !reduced.matches && !saveData;
@@ -113,7 +119,8 @@ export function startCurriculum() {
     const height = innerHeight;
     const box = story.getBoundingClientRect();
     if (box.bottom < -height || box.top > height * 1.5) return;
-    const line = height * (desktop.matches ? 0.5 : 0.4);
+    // Below the pinned picture on phones, half-way down wide screens.
+    const line = height * (wide.matches ? 0.5 : pinned.matches ? 0.6 : 0.4);
     let index = 0;
     chapters.forEach((chapter, i) => {
       if (chapter.getBoundingClientRect().top <= line) index = i;
@@ -121,11 +128,11 @@ export function startCurriculum() {
     const rect = chapters[index].getBoundingClientRect();
     const progress = clamp((line - rect.top) / (rect.height * 0.7));
     select(index, progress);
-    if (desktop.matches) {
+    if (pinned.matches) {
       showStage(index, progress);
       return;
     }
-    // Phones: each figure plays as it rises from the bottom of the screen
+    // Elsewhere each figure plays as it rises from the bottom of the screen
     // to its upper quarter, and runs backwards on the way down.
     // Only the figures nearest the middle, as many as the cache keeps: on a
     // tall screen the others would push each other's films out, endlessly.
@@ -168,7 +175,7 @@ export function startCurriculum() {
   );
   addEventListener("scroll", schedule, { passive: true });
   addEventListener("resize", schedule);
-  desktop.addEventListener("change", reset);
+  pinned.addEventListener("change", reset);
   reduced.addEventListener("change", reset);
 
   startTrackSims(root, reduced, saveData);

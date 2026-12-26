@@ -1,8 +1,9 @@
 ---
 // The Pre-University curriculum as a scroll story: ten chapters down the
-// page. On wide screens a pinned stage beside them shows the rover, and
-// scrolling through a chapter plays that session's Blender film; on phones
-// each chapter carries its own figure under a slim sticky progress bar.
+// page. A pinned stage shows the rover, beside them on wide screens and above
+// them on upright phones, and scrolling through a chapter plays that session's
+// Blender film; elsewhere each chapter carries its own figure under a slim
+// sticky progress bar.
 // Without JavaScript, or with reduced motion, every chapter shows its poster.
 import Slate from "../redesign/Slate.astro";
 import CurriculumVisual from "./CurriculumVisual.astro";
@@ -201,9 +202,13 @@ const applicationMedia = [
       </div>
       <p class="curriculum-demo-note">
         Blender-rendered illustrations with simulated readings, not validated
-        hardware demonstrations. The IR array and environmental sensor module
-        show illustrative add-on configurations; they are not fitted to the
+        hardware demonstrations. The line sensors and the environmental sensor
+        module show illustrative configurations; they are not fitted to the
         program page&rsquo;s main rover model.
+      </p>
+      <p class="curriculum-phone-note">
+        The pictures and films are illustrations, not recordings of a real
+        rover.
       </p>
     </section>
   </div>

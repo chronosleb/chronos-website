@@ -18,12 +18,14 @@ if (names.some((name) => !["line", "avoid", "env"].includes(name)))
   throw new Error("Unknown application track");
 const hash = async (name) =>
   createHash("sha256")
-    .update(await fs.readFile(path.join(root, name)))
+    .update(await fs.readFile(path.resolve(root, name)))
     .digest("hex");
+if (!process.env.CHRONOS_ROVER_BLEND)
+  throw new Error("Set CHRONOS_ROVER_BLEND to the rover the films show");
 const sources = {
   renderer_sha256: await hash("rover-blender/applications/render_scenes.py"),
   helpers_sha256: await hash("rover-blender/curriculum/render_scenes.py"),
-  model_sha256: await hash("rover-blender/chronos_rover.blend"),
+  model_sha256: await hash(process.env.CHRONOS_ROVER_BLEND),
   motion_sha256: await hash("rover-blender/applications/motion.py"),
 };
 const files = [];
@@ -51,13 +53,14 @@ for (const name of names) {
     const meta = await sharp(
       path.join(folder, `${String(i + 1).padStart(4, "0")}.png`),
     ).metadata();
-    if (meta.width !== 800 || meta.height !== 560)
+    if (meta.width < 800 || meta.width * 560 !== meta.height * 800)
       throw new Error(`${name}: wrong master dimensions at frame ${i}`);
   }
   const movie = await fs.readFile(path.join(folder, `application-${name}.mp4`));
   if (!completeMovie(movie) || movie.length > 2_000_000)
     throw new Error(`${name}: invalid or oversized movie`);
   const poster = await sharp(path.join(folder, "0001.png"))
+    .resize(800, 560, { kernel: "lanczos3" })
     .webp({ quality: 88 })
     .toBuffer();
   files.push(

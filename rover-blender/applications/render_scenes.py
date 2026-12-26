@@ -1,8 +1,10 @@
-"""Blender 5.2: three educational application films using the original rover.
+"""Blender 5.1 or newer: three educational application films with the lab's rover.
 
-Run from the repository root; see README.md here. Sources are read, never saved
-over. The generated .blend files contain editable geometry and keyed motion.
-These are illustrative configurations, not hardware validation or telemetry.
+Run from the repository root; see README.md here. The rover is
+$CHRONOS_ROVER_BLEND, as for the curriculum's scenes. Sources are read, never
+saved over. The generated .blend files contain editable geometry and keyed
+motion. These are illustrative configurations, not hardware validation or
+telemetry.
 """
 import argparse
 import hashlib
@@ -22,8 +24,9 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--track", choices=("line", "avoid", "env", "all"), default="all")
 parser.add_argument("--preview", action="store_true")
 parser.add_argument("--validate", action="store_true")
-parser.add_argument("--samples", type=int, default=24)
-parser.add_argument("--width", type=int, default=800)
+parser.add_argument("--shots", default="", help="only these frames, comma-separated")
+parser.add_argument("--samples", type=int, default=96)
+parser.add_argument("--width", type=int, default=1200)
 parser.add_argument("--out", type=Path, default=ROOT / ".cache/application-rover/masters")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 args.out = args.out.resolve()
@@ -34,7 +37,7 @@ saved_argv = sys.argv
 sys.argv = [__file__, "--", "--session", "10", "--validate"]
 helpers = runpy.run_path(str(ROOT / "rover-blender/curriculum/render_scenes.py"))
 sys.argv = saved_argv
-for name in ("Rover", "Camera", "studio", "box", "cylinder", "line", "material", "srgb"):
+for name in ("Rover", "Camera", "studio", "box", "cylinder", "line", "material", "srgb", "render_frame", "continue_with"):
     globals()[name] = helpers[name]
 
 FRAMES, FPS = 96, 16
@@ -65,9 +68,7 @@ def setup():
     scene.render.resolution_x = args.width
     scene.render.resolution_y = round(args.width * 0.7)
     scene.render.resolution_percentage = 100
-    scene.eevee.taa_render_samples = args.samples
-    scene.eevee.shadow_ray_count = 1
-    scene.eevee.shadow_step_count = 8
+    scene.cycles.samples = args.samples
     scene.render.film_transparent = False
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.color_depth = "8"
@@ -77,24 +78,31 @@ def setup():
     mats = {
         "night": material("Midnight powder coat", srgb("243b49"), 0.3, 0.48),
         "floor": material("Dark laboratory worktop", srgb("0b161d"), 0.05, 0.64),
-        "mat": material("Off-white rubber test mat", srgb("e3ecef"), 0.0, 0.72),
+        "mat": material("Off-white rubber test mat", srgb("cbcdce"), 0.0, 0.8),
         "tape": material("Matte black track tape", srgb("0b161d"), 0.0, 0.85),
         "metal": material("Brushed aluminium", srgb("71787d"), 0.85, 0.29),
-        "red": material("Chronos red paint", srgb("9c3231"), 0.25, 0.38),
+        "red": material("Chronos red paint", srgb("8c1512"), 0.0, 0.5),
         "pcb": material("Blue solder mask", srgb("243b49"), 0.18, 0.48),
         "plastic": material("Sensor package", srgb("e3ecef"), 0.0, 0.5),
+        "holder": bpy.data.materials["PLA black (parts)"],
     }
     for key in ("floor", "mat", "metal"):
         noise_finish(mats[key])
+    next(n for n in mats["floor"].node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Specular IOR Level"].default_value = 0.15
     box("Laboratory worktop", (0, 0, -0.024), (4, 4, 0.04), mats["floor"], 0.005)
     box("Physical test mat", (0, 0, -0.002), (1.08, 0.76, 0.004), mats["mat"], 0.012, 5)
-    # The source rig illuminates a tabletop rover. Broaden the key to light
-    # the surrounding test area while retaining readable tyres and electronics.
-    lights["key"].data.energy = 36
-    lights["top"].data.energy = 18
+    # The curriculum's rig lights one dark rover. Here the key stands further
+    # back, so that it lights the whole mat evenly, and the rims step back.
+    lights["key"].location *= 1.8
+    lights["key"].data.energy = 150
+    lights["top"].data.energy = 24
     lights["fill"].data.energy = 7
-    lights["rim"].data.energy = 32
-    lights["accent"].data.energy = 12
+    lights["rim"].data.energy = 9
+    lights["accent"].data.energy = 3
+    # A white mat needs plain colours: AgX would turn it grey and the paint pale.
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = -1.1
     camera = Camera(lens=65)
     return rover, camera, mats
 
@@ -107,43 +115,51 @@ def mounted_board(rover, mats, name, loc, size):
     return board
 
 
-def ir_array(rover, mats):
-    # An illustrative five-channel IR reflectance array below the nose, with
-    # its optical faces close to the mat. It is not added to the source rover.
-    for x in (-0.026, 0.026):
-        parent(box("IR vertical bracket", (x, -0.105, 0.040), (0.009, 0.004, 0.038), mats["metal"]), rover)
-        parent(box("IR nose bracket", (x, -0.126, 0.021), (0.009, 0.049, 0.004), mats["metal"]), rover)
-        parent(cylinder("IR bracket spacer", (x, -0.144, 0.015), 0.003, 0.014, mats["metal"], 24), rover)
-    mounted_board(rover, mats, "Illustrative IR array", (0, -0.145, 0.008), (0.073, 0.018, 0.0016))
-    for i in range(5):
-        x = (i - 2) * 0.012
-        parent(box("IR emitter receiver package", (x, -0.145, 0.0056), (0.006, 0.007, 0.003), mats["tape"], 0.0005), rover)
-        parent(box("IR channel resistor", (x, -0.143, 0.0092), (0.003, 0.0015, 0.001), mats["metal"], 0.0001), rover)
-    parent(line("IR signal harness", [(0.025, -0.142, 0.010), (0.04, -0.115, 0.025), (0.04, -0.075, 0.09), (0.02, -0.015, 0.11)], mats["night"], 0.0012), rover)
+def line_sensors(rover, mats):
+    """The line follower: four reflectance sensors in front, no servo and no distance sensor."""
+    rover.show(False, "SensorMount", "UltrasonicSensor", "WiringCovered")
+    # An illustrative, simplified holder in the empty servo opening: a cap on
+    # the deck, an arm forward under it, and a bar just above the mat.
+    parent(box("Line sensor cap", (0, -0.086, 0.0515), (0.018, 0.032, 0.0035), mats["holder"], 0.0008), rover)
+    parent(cylinder("Line sensor cap screw", (0, -0.086, 0.0542), 0.0028, 0.0022, mats["metal"], 24), rover)
+    parent(box("Line sensor arm", (0, -0.100, 0.0435), (0.014, 0.052, 0.006), mats["holder"], 0.0008), rover)
+    parent(box("Line sensor upright", (0, -0.1265, 0.0315), (0.014, 0.006, 0.030), mats["holder"], 0.0008), rover)
+    parent(box("Line sensor bar", (0, -0.1265, 0.0175), (0.062, 0.011, 0.005), mats["holder"], 0.0008), rover)
+    for i, x in enumerate((-0.0225, -0.0075, 0.0075, 0.0225)):
+        parent(box("Line sensor board", (x, -0.1255, 0.0142), (0.0125, 0.032, 0.0016), mats["pcb"], 0.0003), rover)
+        parent(cylinder("Line sensor screw", (x, -0.1265, 0.0206), 0.0024, 0.0018, mats["metal"], 24), rover)
+        parent(box("Line sensor package", (x, -0.1375, 0.0098), (0.0102, 0.0058, 0.007), mats["tape"], 0.0005), rover)
+        lit = helpers["emissive"](f"Line sensor light {i}", srgb("ff3b30"), 1.6 if i in (1, 2) else 0.12)
+        parent(box("Line sensor light", (x + 0.003, -0.1385, 0.0155), (0.0018, 0.0012, 0.0009), lit, 0.0002), rover)
+        parent(line("Line sensor lead", [(x, -0.111, 0.0155), (x * 0.9, -0.104, 0.026), (x * 0.7, -0.092, 0.041), (x * 0.6, -0.070, 0.0445)], mats["tape"], 0.0009), rover)
 
 
 def environment_module(rover, mats):
-    for x in (-0.032, 0.032):
-        for y in (0.041, 0.073):
-            parent(cylinder("Environmental module standoff", (x, y, 0.095), 0.0025, 0.072, mats["metal"], 24), rover)
-    mounted_board(rover, mats, "Illustrative environmental sensor board", (0, 0.057, 0.132), (0.073, 0.044, 0.0016))
-    parent(box("Temperature humidity ventilated housing", (-0.02, 0.055, 0.141), (0.014, 0.021, 0.015), mats["plastic"], 0.001), rover)
+    """An illustrative sensor board on short posts, on the roof of the rover's cover."""
+    top = 0.1090  # the roof
+    y0, z0 = 0.045, top + 0.0128
+    for x in (-0.029, 0.029):
+        for y in (-0.0165, 0.0165):
+            parent(cylinder("Environmental module standoff", (x, y0 + y, top + 0.006), 0.0025, 0.012, mats["metal"], 24), rover)
+    mounted_board(rover, mats, "Illustrative environmental sensor board", (0, y0, z0), (0.068, 0.042, 0.0016))
+    parent(box("Temperature humidity ventilated housing", (-0.02, y0 - 0.002, z0 + 0.009), (0.014, 0.021, 0.015), mats["plastic"], 0.001), rover)
     for i in range(6):
-        parent(box("Temperature humidity vent", (-0.02, 0.047 + i * 0.003, 0.149), (0.010, 0.0013, 0.0005), mats["tape"], 0.0002), rover)
-    parent(cylinder("Gas sensor metal can", (0.006, 0.057, 0.139), 0.0085, 0.012, mats["metal"], 48), rover)
-    parent(cylinder("Gas sensor dark mesh backing", (0.006, 0.057, 0.1452), 0.007, 0.0006, mats["tape"], 40), rover)
+        parent(box("Temperature humidity vent", (-0.02, y0 - 0.0095 + i * 0.003, z0 + 0.017), (0.010, 0.0013, 0.0005), mats["tape"], 0.0002), rover)
+    parent(cylinder("Gas sensor metal can", (0.006, y0, z0 + 0.007), 0.0085, 0.012, mats["metal"], 48), rover)
+    parent(cylinder("Gas sensor dark mesh backing", (0.006, y0, z0 + 0.0132), 0.007, 0.0006, mats["tape"], 40), rover)
     for i in range(-5, 6):
-        x = i * 0.0011
-        half = math.sqrt(max(0, 0.0065 ** 2 - x ** 2))
-        parent(line("Gas sensor woven grille", [(0.006 + x, 0.057 - half, 0.1457), (0.006 + x, 0.057 + half, 0.1457)], mats["metal"], 0.00018), rover)
-        parent(line("Gas sensor woven grille", [(0.006 - half, 0.057 + x, 0.1459), (0.006 + half, 0.057 + x, 0.1459)], mats["metal"], 0.00018), rover)
-    parent(box("Light sensor optical package", (0.025, 0.052, 0.135), (0.008, 0.008, 0.004), mats["tape"], 0.0008), rover)
-    parent(box("Light sensor window", (0.025, 0.052, 0.1373), (0.0045, 0.0045, 0.0007), mats["metal"], 0.0004), rover)
+        d = i * 0.0011
+        half = math.sqrt(max(0, 0.0065 ** 2 - d ** 2))
+        parent(line("Gas sensor woven grille", [(0.006 + d, y0 - half, z0 + 0.0137), (0.006 + d, y0 + half, z0 + 0.0137)], mats["metal"], 0.00018), rover)
+        parent(line("Gas sensor woven grille", [(0.006 - half, y0 + d, z0 + 0.0139), (0.006 + half, y0 + d, z0 + 0.0139)], mats["metal"], 0.00018), rover)
+    parent(box("Light sensor optical package", (0.025, y0 - 0.005, z0 + 0.003), (0.008, 0.008, 0.004), mats["tape"], 0.0008), rover)
+    parent(box("Light sensor window", (0.025, y0 - 0.005, z0 + 0.0053), (0.0045, 0.0045, 0.0007), mats["metal"], 0.0004), rover)
     for x in (-0.01, -0.004, 0.002, 0.008):
-        parent(box("Environmental signal connector", (x, 0.076, 0.136), (0.004, 0.005, 0.006), mats["tape"], 0.0005), rover)
-    parent(line("Environmental module loom", [(0, 0.076, 0.14), (-0.025, 0.09, 0.12), (-0.04, 0.055, 0.095), (-0.02, 0, 0.11)], mats["red"], 0.0011), rover)
+        parent(box("Environmental signal connector", (x, y0 + 0.0175, z0 + 0.004), (0.004, 0.005, 0.006), mats["tape"], 0.0005), rover)
+    # The leads run down the back of the cover, to the plate.
+    parent(line("Environmental module loom", [(-0.001, y0 + 0.020, z0 + 0.004), (-0.001, 0.074, z0 + 0.003), (-0.001, 0.083, 0.112), (-0.001, 0.0905, 0.095), (-0.001, 0.0925, 0.084)], mats["red"], 0.0013), rover)
     led = helpers["emissive"]("Environmental acquisition LED", srgb("9c3231"), 0)
-    parent(cylinder("Environmental acquisition LED", (0.025, 0.067, 0.134), 0.0013, 0.001, led, 20), rover)
+    parent(cylinder("Environmental acquisition LED", (0.025, y0 + 0.010, z0 + 0.0015), 0.0013, 0.001, led, 20), rover)
     return led
 
 
@@ -161,7 +177,7 @@ def tape_path(mats):
     points = []
     for i in range(256):
         p, _, forward = line_pose(i / 256)
-        points.append(p + forward * 0.145)
+        points.append(p + forward * 0.1375)  # under the sensors
     verts, faces = [], []
     for i, p in enumerate(points):
         tangent = (points[(i + 1) % len(points)] - points[(i - 1) % len(points)]).normalized()
@@ -184,7 +200,7 @@ def build(kind):
     scene.frame_end = frames
     led = None
     if kind == "line":
-        ir_array(rover, mats)
+        line_sensors(rover, mats)
         tape_path(mats)
     elif kind == "avoid":
         mat = bpy.data.objects["Physical test mat"]
@@ -225,13 +241,13 @@ def build(kind):
         rover.asset.rotation_euler.z = yaw
         rover.asset.keyframe_insert("location")
         rover.asset.keyframe_insert("rotation_euler")
-        angles = {k: travel / 0.036 if kind == "line" else (left if k.endswith("L") else right) for k in ("FL", "FR", "RL", "RR")}
+        angles = {k: travel / helpers["WHEEL"] if kind == "line" else (left if k.endswith("L") else right) for k in ("FL", "FR", "RL", "RR")}
         rover.spin_wheels(angles)
         for group in rover.groups.values():
             if group.name.startswith("Wheel_"):
                 group.keyframe_insert("rotation_euler")
         target = p * (0.70 if kind == "avoid" else 0.45) + Vector((0, 0, 0.055))
-        camera.place(target, 1.50 if kind == "avoid" else 1.38, -58, 38)
+        camera.place(target, 1.34 if kind == "avoid" else 1.24, -58, 38)
         camera.obj.keyframe_insert("location")
         camera.obj.keyframe_insert("rotation_euler")
         if led:
@@ -239,7 +255,7 @@ def build(kind):
             strength.default_value = (3.0 if (frame // 3) % 2 else 0.2) if state["phase"] == "sampling" else 0.0
             strength.keyframe_insert("default_value")
         if kind == "line":
-            readout = "Simulated IR 0 0 1 0 0 \u00b7 following the marked line"
+            readout = "Simulated IR 0 1 1 0 \u00b7 following the marked line"
         else:
             readout = motion.readout(kind, state)
             if frame < frames:
@@ -250,28 +266,31 @@ def build(kind):
     out = args.out / kind
     out.mkdir(parents=True, exist_ok=True)
     scene.render.filepath = str(out) + "/"
-    if args.preview:
-        for frame in (1, 20, 54, 88):
-            scene.frame_set(frame)
-            scene.render.filepath = str(out / f"preview-{frame:04}.png")
-            bpy.ops.render.render(write_still=True)
-    elif args.validate:
+    if args.validate or not (args.preview or args.shots):
         bpy.ops.wm.save_as_mainfile(filepath=str(out / f"{kind}.blend"))
-    else:
-        bpy.ops.wm.save_as_mainfile(filepath=str(out / f"{kind}.blend"))
-        bpy.ops.render.render(animation=True)
-    print(f"APPLICATION {kind} {'prepared' if args.validate else 'rendered'}", flush=True)
-    if not args.preview:
-        (out / "manifest.json").write_text(json.dumps({
-            "track": kind, "frames": frames, "fps": FPS,
-            "rendered": not args.validate,
-            "width": args.width, "height": round(args.width * 0.7),
-            "renderer_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-            "motion_sha256": hashlib.sha256((Path(__file__).parent / "motion.py").read_bytes()).hexdigest(),
-            "helpers_sha256": hashlib.sha256((ROOT / "rover-blender/curriculum/render_scenes.py").read_bytes()).hexdigest(),
-            "model_sha256": hashlib.sha256((ROOT / "rover-blender/chronos_rover.blend").read_bytes()).hexdigest(),
-            "blender": bpy.app.version_string, "readouts": readouts, "states": states,
-        }, indent=2, ensure_ascii=False), encoding="utf-8")
+    sha = lambda path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    sources = {
+        "width": args.width, "height": round(args.width * 0.7), "samples": args.samples,
+        "renderer_sha256": sha(__file__),
+        "motion_sha256": sha(Path(__file__).parent / "motion.py"),
+        "helpers_sha256": sha(ROOT / "rover-blender/curriculum/render_scenes.py"),
+        "model_sha256": sha(helpers["MODEL"]),
+        "blender": bpy.app.version_string,
+    }
+    if not args.validate:
+        continue_with(out, sources, kind)
+        wanted = [int(f) for f in args.shots.split(",")] if args.shots else (1, 20, 54, 88) if args.preview else range(1, frames + 1)
+        for frame in wanted:
+            path = out / f"{frame:04}.png"
+            if not path.exists():
+                scene.frame_set(frame)
+                print(f"APPLICATION {kind} frame {frame}/{frames} {render_frame(path):.1f} s", flush=True)
+    rendered = all((out / f"{i:04}.png").exists() for i in range(1, frames + 1))
+    print(f"APPLICATION {kind} {'rendered' if rendered else 'prepared'}", flush=True)
+    (out / "manifest.json").write_text(json.dumps({
+        "track": kind, "frames": frames, "fps": FPS, "rendered": rendered, **sources,
+        "readouts": readouts, "states": states,
+    }, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 for track in ("line", "avoid", "env") if args.track == "all" else (args.track,):

@@ -63,7 +63,9 @@ The Pre-University curriculum is a native scroll story in
 `src/components/rover/Curriculum.astro`, with scroll-played Blender atlases in
 `src/assets/curriculum-rover/` and native-video application demonstrations in
 `src/assets/application-rover/`. Their generators and reproduction instructions
-live in `rover-blender/curriculum/` and `rover-blender/applications/`. Keep raw
+live in `rover-blender/curriculum/` and `rover-blender/applications/`; they render
+the lab's own rover, whose file holds the exact printed shapes and stays out of
+this public repo (`$CHRONOS_ROVER_BLEND`). Keep raw
 renders and generated inspection projects in `.cache/`; ship the optimized
 assets and generator sources. These sections add no live WebGL renderer.
 
