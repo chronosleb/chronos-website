@@ -1,8 +1,8 @@
 # Chronos website
 
 The website of Chronos, an independent engineering laboratory in Lebanon: a
-static site with exhibits rendered in Blender and a scroll-controlled 3D
-rover.
+static site with exhibits rendered in Blender, among them a rover that comes
+apart and goes back together as you scroll.
 
 The site is moving to Astro and Cloudflare in small steps, without changing
 how it looks. See [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
@@ -62,12 +62,13 @@ failure, fix it before you ask for a review: the pull request's checks will
 fail the same way. Don't skip the hooks: that skips the org's guardrails too.
 
 The browser tests run in two lanes, so they pass on a small laptop as well
-as on CI. Tests that check the 3D end their title with `@webgl`. They run
-one at a time (Playwright project `e2e-webgl`), because two browsers drawing
-WebGL without a GPU starve each other. Every other test runs in parallel
-with WebGL turned off (project `e2e`). A new test that needs the 3D but
-isn't tagged fails and says to tag it. A tagged test that draws no 3D fails
-too, which keeps the one-at-a-time lane short. `E2E_WORKERS` sets how many
+as on CI. Tests that check what a graphics chip draws (the motion between a
+film's pictures) end their title with `@webgl`. They run one at a time
+(Playwright project `e2e-webgl`), because two browsers drawing WebGL without
+a GPU starve each other. Every other test runs in parallel with WebGL turned
+off (project `e2e`). A failing test that asked for WebGL but isn't tagged says
+to tag it. A tagged test that draws none fails too, which keeps the
+one-at-a-time lane short. `E2E_WORKERS` sets how many
 browsers run at once (a number or a percentage, such as
 `E2E_WORKERS=1 npm run test:e2e`).
 
@@ -93,7 +94,7 @@ Running the checks in two checkouts at once? Give one of them other ports:
 | `npm run serve`        | Serve the built site at http://127.0.0.1:4173/                                              |
 | `npm run format`       | Format everything with Prettier                                                             |
 | `npm run lint`         | ESLint (JavaScript), Stylelint (CSS) and `astro check`                                      |
-| `npm run test:unit`    | Unit tests for the rover model and story (`node --test`)                                    |
+| `npm run test:unit`    | Unit tests: the rover story, the films and the facts (`node --test`)                        |
 | `npm run test:links`   | Every local link and asset in the HTML exists                                               |
 | `npm run test:budgets` | Every page stays within its size budgets (see Performance)                                  |
 | `npm run test:e2e`     | Browser tests: every page, menu, form, the rover and accessibility (axe)                    |
@@ -131,7 +132,7 @@ demand if you want to confirm a change didn't alter how pages look.
 `npm run test:visual` screenshots the approved UI (the git tag `ui-baseline`)
 and this version the same way, in the same browser, and compares them: 13
 pages at desktop and phone sizes, plus the rover at three points of its story.
-Everything outside the 3D canvases must match exactly; each 3D canvas may
+Everything outside the canvases must match exactly; each canvas may
 differ by under 1% of its pixels, because software WebGL leaves a few stray
 pixels that change from run to run. Differences are in
 `playwright-report/` (`npx playwright show-report`).
@@ -170,19 +171,19 @@ src/scripts/        browser code the components start: chrome.js, lab-controls.j
                     films.js (exhibit films), journey.js and
                     journey-film.js (the homepage film), programs-explorer.js and
                     exhibit-film.js (the Programs exhibits), toast.js
-src/three/          the rover story (three.js)
 src/data/           the facts: programs, people, equipment, services, rover, journey; every page's
                     URL (routes.js); titles and structured data (seo.js)
 src/styles/         fonts.css, tokens.css (colours, type sizes, layout constants) and the
                     global stylesheets, in the order BaseLayout imports them
-src/assets/         logo, fonts, the rover model and the pre-rendered films' frames
-                    (journey/ and exhibits/; hashed file names when built); on
+src/assets/         logo, fonts and the pre-rendered films' frames (journey/, exhibits/
+                    and rover-story/; hashed file names when built); on
                     feature/redesign also brand/ (SVG marks) and people/ (portraits)
 public/             files served as they are: favicon and touch icon, _headers, og/ preview image
 tests/              unit/, e2e/ (Playwright), visual/, and site.js (the list of pages)
-scripts/            test server, link check, budgets, model compression, test runners,
+scripts/            test server, link check, budgets, film encoding, test runners,
                     and the git hooks (git-hooks/, installed by npm ci)
-rover-blender/      the editable Blender rover, its generator and the raw GLB export
+rover-blender/      the lab's rover in Blender: the rover story's, the curriculum's and the
+                    applications' renders, and the earlier rover with its generator
 *-blender/          the other Blender projects: the journey (chronos-journey-blender/,
                     whose film/ renders the homepage film and the exhibits of
                     Services, Programs and The space), the glove, and the earlier
@@ -209,14 +210,15 @@ Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.m
 
 ## Performance
 
-- Pages load 1 to 6 KB of JavaScript (gzip); the exhibits are pre-rendered
-  films. Only the Pre-University page has live 3D (the rover story): it loads
-  three.js after the page (171 KB gzip, within the 200 KB budget).
-- One stylesheet (14 KB gzip). Fonts are self-hosted and preloaded: no
+- Pages load 4 to 14 KB of JavaScript (gzip), and the Pre-University page, with
+  its rover story and curriculum, 33 KB. The films, the rover story included,
+  are pre-rendered pictures: no page has live 3D.
+- One stylesheet (24 KB gzip). Fonts are self-hosted and preloaded: no
   requests to Google. The only outside request is Cloudflare Web Analytics
   (below).
-- The rover model is meshopt-compressed: 0.96 MB instead of 5.4 MB, with the
-  same nodes, names and transforms (`npm run model:optimize`).
+- The rover story's pictures are 4.2 MB in all. They load as the visitor
+  scrolls, the turntable's only near the end; with reduced motion, only one
+  loads until the visitor turns the rover.
 - `public/_headers`: hashed files are cached for a year; every response gets
   a strict Content-Security-Policy and other security headers. The test
   server applies the same file, so browser tests catch policy violations.
@@ -322,7 +324,7 @@ cinematic 3D, still the old site), v2.0.0 (the new foundation) and v2.1.0
   are in `.coderabbit.yaml`.
 - Dependabot opens update pull requests on Mondays
   (`.github/dependabot.yml`): one for all minor and patch updates, one per
-  major update. three.js and Playwright are upgraded by hand (`AGENTS.md`).
+  major update. Playwright is upgraded by hand (`AGENTS.md`).
 - Fill in the pull request template. An admin of this repo approves.
 - AI agents follow [`AGENTS.md`](AGENTS.md).
 - The org's guide: https://github.com/chronosleb/.github/blob/main/CONTRIBUTING.md
@@ -362,6 +364,5 @@ and its date.
 
 ## Third-party code
 
-three.js 0.187.0 (MIT) comes from npm and is bundled by Astro. The homepage
-film is rendered from CC0 assets (Poly Haven skies, textures and scanned
+The homepage film is rendered from CC0 assets (Poly Haven skies, textures and scanned
 props; MakeHuman people); see `chronos-journey-blender/film/SOURCES.md`.

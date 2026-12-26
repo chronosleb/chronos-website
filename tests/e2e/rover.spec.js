@@ -5,7 +5,7 @@ import {
   hrefFor,
   newContext,
   roverHitPoint,
-  roverPose,
+  roverPicture,
   roverReady,
   roverScroll,
   roverState,
@@ -21,7 +21,7 @@ async function openRover(page) {
   await roverReady(page);
 }
 
-test("all five stages are framed and readable, and scrolling back is exact @webgl", async ({
+test("all five stages are framed and readable, and scrolling back is exact", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -35,25 +35,28 @@ test("all five stages are framed and readable, and scrolling back is exact @webg
       framed: true,
       textFits: true,
       overflow: false,
+      drawn: true,
     });
   }
   const end = await roverState(page);
-  expect(end.worldError).toBeLessThan(1e-12);
+  expect(end.picture).toBe(end.last);
   expect(end.inspection).toBe(true);
-  expect(end.meshes).toBe(399);
 
-  const pose = await roverPose(page);
+  const picture = await roverPicture(page);
   await roverScroll(page, 0.16);
+  expect(await roverPicture(page)).not.toBe(picture);
   await roverScroll(page, 0.95);
-  expect(await roverPose(page)).toEqual(pose);
+  // Every pixel is the same again.
+  expect((await roverPicture(page)) === picture).toBe(true);
 });
 
-test("mouse and keyboard inspection, and choosing a component @webgl", async ({
+test("mouse and keyboard inspection, and choosing a component", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await openRover(page);
   await roverScroll(page, 0.95);
+  const before = await roverPicture(page);
   const point = await roverHitPoint(page);
   expect(point).not.toBeNull();
   await page.mouse.move(point.x, point.y);
@@ -61,6 +64,11 @@ test("mouse and keyboard inspection, and choosing a component @webgl", async ({
   await page.mouse.move(point.x + 70, point.y + 5, { steps: 8 });
   await page.mouse.up();
   expect((await roverState(page)).view.yaw).not.toBe(0);
+  await expect
+    .poll(async () => (await roverPicture(page)) === before)
+    .toBe(false);
+  // Turned, it's still whole and in its place.
+  expect(await roverState(page)).toMatchObject({ framed: true, drawn: true });
 
   await page.locator(".rover-canvas canvas").focus();
   await page.keyboard.press("ArrowRight");
@@ -71,6 +79,9 @@ test("mouse and keyboard inspection, and choosing a component @webgl", async ({
   expect((await roverState(page)).framed).toBe(true);
   await page.keyboard.press("0");
   expect((await roverState(page)).view.yaw).toBe(0);
+  await expect
+    .poll(async () => (await roverPicture(page)) === before)
+    .toBe(true);
 
   await page.locator(".story-inspection summary").click();
   await page.selectOption(".story-inspection select", "controller");
@@ -87,7 +98,7 @@ test("mouse and keyboard inspection, and choosing a component @webgl", async ({
   );
 });
 
-test("a reload starts at the beginning, and other pages have no rover @webgl", async ({
+test("a reload starts at the beginning, and other pages have no rover", async ({
   page,
 }) => {
   await openRover(page);
@@ -108,7 +119,7 @@ test("a reload starts at the beginning, and other pages have no rover @webgl", a
   }
 });
 
-test("the programs page links to the rover, and the wheel scrolls past it @webgl", async ({
+test("the programs page links to the rover, and the wheel scrolls past it", async ({
   page,
 }) => {
   await go(page, "programs");
@@ -125,21 +136,26 @@ test("the programs page links to the rover, and the wheel scrolls past it @webgl
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before);
 });
 
-test("the Chronos model loads once and the old NASA model never does @webgl", async ({
+test("the turntable's pictures load near the end, and no 3D model ever does", async ({
   page,
 }) => {
-  const models = [];
-  page.on(
-    "request",
-    (r) => /\.glb(\?|$)/.test(r.url()) && models.push(r.url()),
-  );
+  const asked = [];
+  page.on("request", (r) => asked.push(r.url()));
   await openRover(page);
-  expect(models).toHaveLength(1);
-  expect(models[0]).toMatch(/chronos_rover[^/]*\.glb/);
-  expect(models[0]).not.toContain("perseverance");
+  await roverScroll(page, 0.3);
+  const turning = () =>
+    page.evaluate(() =>
+      Boolean(document.querySelector(".rover-narrative").roverStory.turn),
+    );
+  expect(await turning()).toBe(false);
+  await roverScroll(page, 0.8);
+  expect(await turning()).toBe(true);
+  expect(
+    asked.filter((url) => /\.(glb|gltf|stl|wasm)(\?|$)/.test(url)),
+  ).toEqual([]);
 });
 
-test("on a phone: framed stages, touch orbit, and vertical swipes still scroll @webgl", async ({
+test("on a phone: framed stages, touch orbit, and vertical swipes still scroll", async ({
   browser,
 }) => {
   const context = await newContext(browser, {
@@ -158,8 +174,6 @@ test("on a phone: framed stages, touch orbit, and vertical swipes still scroll @
       overflow: false,
     });
   }
-  expect((await roverState(page)).worldError).toBe(0);
-
   const point = await roverHitPoint(page);
   expect(point).not.toBeNull();
   await touchDrag(page, point, 64, 0);
@@ -178,11 +192,12 @@ for (const [width, height] of [
   [844, 390],
   [1024, 768],
 ]) {
-  test(`every stage is framed at ${width}×${height} @webgl`, async ({
-    page,
-  }) => {
+  test(`every stage is framed at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await openRover(page);
+    await go(page, "program-01");
+    // Its pictures load once it's near; on a low screen it starts further down.
+    await page.locator(".rover-canvas").scrollIntoViewIfNeeded();
+    await roverReady(page);
     for (const p of STAGES) {
       await roverScroll(page, p);
       expect(await roverState(page), `progress ${p}`).toMatchObject({
@@ -194,7 +209,7 @@ for (const [width, height] of [
   });
 }
 
-test("with reduced motion the story is a readable transcript @webgl", async ({
+test("with reduced motion the story is a readable transcript", async ({
   browser,
 }) => {
   const context = await newContext(browser, {
@@ -203,42 +218,40 @@ test("with reduced motion the story is a readable transcript @webgl", async ({
   });
   const page = await context.newPage();
   await openRover(page);
-  expect((await roverState(page)).worldError).toBe(0);
+  // One picture stands above it: the finished rover.
+  expect(await roverState(page)).toMatchObject({ drawn: true, framed: true });
+  // It can still be turned.
+  const before = await roverPicture(page);
+  await page.locator(".rover-canvas canvas").focus();
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(async () => (await roverPicture(page)) === before)
+    .toBe(false);
   await expect(page.locator(".story-transcript")).toBeVisible();
   await expect(page.locator(".story-transcript section")).toHaveCount(4);
   await context.close();
 });
 
-test("when the model can't load, the transcript is shown @webgl", async ({
+test("when the pictures can't load, the transcript is shown", async ({
   browser,
 }) => {
   const context = await newContext(browser);
   const page = await context.newPage();
-  await page.route(/\.glb(\?|$)/, (r) => r.abort());
+  await page.route(/\.avif(\?|$)/, (r) => r.abort());
   await page.goto(urlFor("program-01"));
   await page.waitForSelector(".rover-unavailable");
   await expect(page.locator(".story-transcript")).toBeVisible();
   await context.close();
 });
 
-test("the assembled rover matches the Blender export exactly @webgl", async ({
-  page,
-}) => {
-  await openRover(page);
-  const state = await page.evaluate(() => {
-    const e = document.querySelector(".rover-narrative").roverExperience;
-    e.model.apply(1);
-    let error = 0;
-    e.model.root.traverse((o) => {
-      const original = e.model.originalWorld.get(o.uuid);
-      if (original)
-        o.matrixWorld.elements.forEach(
-          (v, i) =>
-            (error = Math.max(error, Math.abs(v - original.elements[i]))),
-        );
-    });
-    e.invalidate();
-    return { error, meshes: e.model.stats.meshObjects };
-  });
-  expect(state).toEqual({ error: 0, meshes: 399 });
+test("one lost picture doesn't stop the story", async ({ browser }) => {
+  const context = await newContext(browser);
+  const page = await context.newPage();
+  await page.route(/\/000\.[^/]*avif(\?|$)/, (r) => r.abort());
+  await page.goto(urlFor("program-01"));
+  await roverReady(page);
+  await expect(page.locator(".rover-unavailable")).toHaveCount(0);
+  await roverScroll(page, 0.5);
+  expect(await roverState(page)).toMatchObject({ stage: 2, drawn: true });
+  await context.close();
 });

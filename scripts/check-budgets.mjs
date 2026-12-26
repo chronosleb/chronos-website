@@ -2,16 +2,15 @@
 // Size budgets for the built site (refactor plan, section 8). Run after a
 // build: `npm run test:budgets`. Sizes are gzip, as browsers download them.
 //
-// - JavaScript on pages without 3D: 20 KB or less.
-// - JavaScript on pages with 3D, three.js included: 200 KB or less.
+// - JavaScript: 20 KB or less; on the page with the rover story, with what
+//   the story loads: 40 KB or less.
 // - CSS: one stylesheet per page, 25 KB or less.
-// - The rover model: 1 MB or less.
+// - The rover story's pictures: 4.5 MB or less, turntable included.
 // - The logo: 15 KB or less. Not enforced yet: getting there needs an SVG or
 //   an approved re-encode (docs/GO-LIVE.md), so it only warns.
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { HAS_3D } from "../tests/site.js";
 
 const DIST = "dist";
 const KB = 1000;
@@ -24,7 +23,7 @@ const warnings = [];
 const rows = [];
 
 // The JavaScript a page loads: its module scripts and everything they import.
-// Dynamic imports count on pages with 3D (that's what they load).
+// Dynamic imports count on the page with the rover story (that's what it loads).
 function chunks(entry, withDynamic, seen = new Set()) {
   if (seen.has(entry)) return seen;
   seen.add(entry);
@@ -52,12 +51,12 @@ const pages = fs
   .sort();
 for (const page of pages) {
   const html = fs.readFileSync(path.join(DIST, page), "utf8");
-  const has3D = HAS_3D.test(html);
+  const hasStory = html.includes("rover-narrative");
   const scripts = [...html.matchAll(/<script[^>]*\bsrc="\/([^"]+)"/g)].map(
     (m) => m[1],
   );
   const js = new Set();
-  for (const s of scripts) for (const c of chunks(s, has3D)) js.add(c);
+  for (const s of scripts) for (const c of chunks(s, hasStory)) js.add(c);
   // Scripts Astro inlined into the page count too (not JSON-LD data).
   const inline = [
     ...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi),
@@ -70,10 +69,10 @@ for (const page of pages) {
     ...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="\/([^"]+)"/g),
   ].map((m) => m[1]);
   const cssBytes = css.reduce((sum, f) => sum + gz(path.join(DIST, f)), 0);
-  const jsLimit = has3D ? 200 * KB : 20 * KB;
+  const jsLimit = hasStory ? 40 * KB : 20 * KB;
   rows.push([
     `/${page.replace(/index\.html$/, "")}`,
-    has3D ? "yes" : "",
+    hasStory ? "yes" : "",
     fmt(jsBytes),
     fmt(cssBytes),
   ]);
@@ -88,8 +87,16 @@ for (const page of pages) {
 }
 
 const assets = fs.readdirSync(path.join(DIST, "_astro"));
+
+// The rover story's pictures: the build ships them as they are.
+const story = fs
+  .globSync("src/assets/rover-story/{story,turn}/*.avif")
+  .reduce((sum, file) => sum + fs.statSync(file).size, 0);
+rows.push(["src/assets/rover-story/", "yes", fmt(story), ""]);
+if (story > 4500 * KB)
+  problems.push(`rover story: ${fmt(story)} of pictures (budget 4500 KB)`);
+
 for (const [pattern, limit, label, enforced] of [
-  [/^chronos_rover\..+\.glb$/, 1000 * KB, "rover model", true],
   [/^chronos-logo\./, 15 * KB, "logo", false],
 ]) {
   for (const file of assets.filter((f) => pattern.test(f))) {
@@ -102,7 +109,7 @@ for (const [pattern, limit, label, enforced] of [
   }
 }
 
-console.log(["Page or file", "3D", "JS (gzip)", "CSS (gzip)"].join("\t"));
+console.log(["Page or file", "Story", "JS (gzip)", "CSS (gzip)"].join("\t"));
 for (const row of rows) console.log(row.join("\t"));
 for (const w of warnings) console.warn(`warning: ${w}`);
 if (problems.length) {

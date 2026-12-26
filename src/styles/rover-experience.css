@@ -367,8 +367,12 @@
   visibility: hidden;
   max-width: 140px;
 
-  /* One-off shadow. */
-  text-shadow: 0 1px 12px #000;
+  /* One-off shadows: the letters stay readable over the rover's lines. */
+  text-shadow:
+    0 0 2px #0b161d,
+    0 0 4px #0b161d,
+    0 0 8px #0b161d,
+    0 1px 14px #000;
 }
 
 .story-label i {

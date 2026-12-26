@@ -10,9 +10,9 @@ import {
   go,
   newContext,
   urlFor,
+  roverPicture,
   roverReady,
   roverScroll,
-  roverState,
 } from "./helpers.js";
 
 const chapter = (root, n) => root.locator(`#curriculum-session-${n}`);
@@ -555,27 +555,20 @@ test("the three Blender application films load on screen, play and pause", async
   expect(errors).toEqual([]);
 });
 
-test("curriculum scroll story preserves the live rover @webgl", async ({
+test("curriculum scroll story preserves the rover story above it", async ({
   page,
 }) => {
   await go(page, "program-01");
   await roverReady(page);
   await roverScroll(page, 0.95);
-  const uuid = await page
-    .locator(".rover-narrative")
-    .evaluate((el) => el.roverExperience.model.root.uuid);
+  const picture = await roverPicture(page);
   const root = page.locator("[data-curriculum]");
   await place(page, "10", 0.5);
   await expect(active(root)).toHaveAttribute("data-n", "10");
   await place(page, "01", 0.5);
   await expect(active(root)).toHaveAttribute("data-n", "01");
   await expect(page.locator(".rover-canvas canvas")).toHaveCount(1);
-  expect(
-    await page
-      .locator(".rover-narrative")
-      .evaluate((el) => el.roverExperience.model.root.uuid),
-  ).toBe(uuid);
   await roverScroll(page, 0.53);
   await roverScroll(page, 0.95);
-  expect((await roverState(page)).worldError).toBeLessThan(1e-12);
+  expect((await roverPicture(page)) === picture).toBe(true);
 });

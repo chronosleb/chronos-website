@@ -20,10 +20,6 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
     ignore:
-      # three.js is upgraded by hand, in its own pull request: check the
-      # migration guide for every release in between and report how much
-      # each 3D canvas differs in the visual tests (AGENTS.md).
-      - dependency-name: three
       # @playwright/test must match the Playwright image in ci.yml and
       # deploy.yml (its browsers), which Dependabot doesn't update. Upgrade
       # them together, by hand (AGENTS.md).

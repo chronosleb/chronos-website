@@ -60,10 +60,11 @@ reviews:
         Official facts about Chronos. Flag invented contact details, dates,
         prices or results, and structured data that states anything the pages
         don't show.
-    - path: "src/three/**"
+    - path: "rover-blender/**"
       instructions: >-
-        three.js exhibits and the scroll-driven rover. Keep the GLB's node
-        names and extras, dispose of renderers, and respect reduced motion.
+        Scripts that render the lab's own rover. Its file holds the exact
+        printed shapes: flag any CAD, print or Blender file of it, and any
+        private path, that a change would add to this public repo.
     - path: ".github/workflows/**"
       instructions: >-
         Actions must be pinned to full commit SHAs (org policy). Don't edit the

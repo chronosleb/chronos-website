@@ -8,7 +8,7 @@
 // coarse to fine; elsewhere one frame is all it needs.
 import { SETTLE, glide, onFrame } from "./redesign/glide.js";
 import { Pictures, draw } from "./redesign/pictures.js";
-import { watchVisibility } from "../three/visibility.js";
+import { watchVisibility } from "./visibility.js";
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 

@@ -38,8 +38,9 @@ The essentials:
 ## This project
 
 **What it is:** the Chronos website: a static engineering-laboratory site with
-pre-rendered films that scrolling plays (the homepage journey and the Programs
-exhibits), real three.js exhibits and a scroll-controlled 3D rover.
+pre-rendered films that scrolling plays: the homepage journey, the Programs
+exhibits, and the rover that comes apart and goes back together. No page draws
+live 3D.
 
 **The redesign:** the site is the redesigned website (released as v3.0.0;
 the `feature/redesign` branch was merged and deleted). The homepage is
@@ -51,9 +52,9 @@ page, the rover page, Coming soon and the 404 included, uses
 `docs/architecture.md`. `BaseLayout` and `src/components/lab/` are no longer
 used by any page, and are to be removed. Branch new work off `development`.
 
-**Stack:** Astro 7 (static output), plain JavaScript, three.js 0.187.0 from
-npm (and, on `feature/redesign` only, Lenis 1.3.30 for the homepage's smooth
-scrolling), Node from `.nvmrc`. Hosting: Cloudflare Workers static assets (not
+**Stack:** Astro 7 (static output), plain JavaScript (and, on
+`feature/redesign` only, Lenis 1.3.30 for the homepage's smooth scrolling),
+Node from `.nvmrc`. Hosting: Cloudflare Workers static assets (not
 switched on yet). The planned move to Astro and Cloudflare is in
 [`docs/REFACTOR-PLAN.md`](docs/REFACTOR-PLAN.md).
 
@@ -142,18 +143,18 @@ If a step fails, stop and tell the human what happened; don't work around it.
 ### Structure
 
 ```
-src/               the site: pages/, layouts/, components/ (lab/, rover/), scripts/, three/, data/, styles/, assets/
+src/               the site: pages/, layouts/, components/ (lab/, rover/), scripts/, data/, styles/, assets/
 public/            files served as they are
 eshara/            E-Shara's own site (https://eshara.chronosleb.com): a second Astro project, with its
                    Worker; its facts come from src/data/eshara.js, which the project's page here reads too
 tests/             unit/, e2e/, eshara/ (E-Shara's site), visual/, and site.js (every page and its URL)
 scripts/           static server, link check, visual-test and Lighthouse runners, git hooks (git-hooks/)
-rover-blender/     the editable Blender rover, its generator and the raw GLB export (the rover story);
-                   chassis/ builds the rover students build, on the lab's printed chassis (the first exhibit)
+rover-blender/     the lab's rover in Blender: story/ renders the rover story's pictures, curriculum/ and
+                   applications/ the lessons'; chassis/ builds the rover of the first exhibit, with
+                   parts of the earlier, invented rover (chronos_rover.blend, build_rover.py)
 *-blender/         the other Blender projects (journey, glove, earlier heroes); the site
-                   loads the rover from src/assets/models/, and the films' frames
-                   (src/assets/journey/, src/assets/exhibits/) are rendered by
-                   chronos-journey-blender/film/
+                   loads only pictures: the films' frames (src/assets/journey/,
+                   src/assets/exhibits/) are rendered by chronos-journey-blender/film/
 docs/              architecture, the refactor plan, official content, decisions (docs/adr/)
 ```
 
@@ -176,11 +177,13 @@ docs/              architecture, the refactor plan, official content, decisions 
   labelled `release`) changes `main`. After its deploy, tag it and publish
   the notes (README, Releases). Never push a tag or release without the
   owners asking.
-- **Tag 3D tests `@webgl`.** A browser test that checks the 3D (WebGL) ends
-  its title with `@webgl` and runs one at a time; every other test runs in
-  parallel with WebGL off (`tests/e2e/helpers.js` explains). Tag a test only
-  if it checks the 3D, and don't add retries or longer waits for one test
-  instead: two 3D tests at once is what made CI and small laptops time out.
+- **Tag WebGL tests `@webgl`.** The site draws no 3D, but a graphics chip
+  draws the motion between a film's pictures. A browser test that checks that
+  ends its title with `@webgl` and runs one at a time; every other test runs
+  in parallel with WebGL off (`tests/e2e/helpers.js` explains). Tag a test
+  only if it checks the WebGL drawing, and don't add retries or longer waits
+  for one test instead: two WebGL tests at once is what made CI and small
+  laptops time out.
 - Every page is listed once, in `src/data/routes.js`. The navigation, the
   old `#` redirects and every test read it from there.
 - **Follow Astro's structure.** One file per page in `src/pages/`, built from
@@ -195,7 +198,8 @@ docs/              architecture, the refactor plan, official content, decisions 
   Astro bundles each script once per page that uses the component.
 - Exhibits are pre-rendered films (`chronos-journey-blender/film/`), placed
   with `src/components/lab/Film.astro` (or the Programs page's own explorer).
-  The rover story is the only live 3D.
+  The rover story is a film too: its pictures and their places
+  (`src/assets/rover-story/`) come from `rover-blender/story/`.
 - Facts live in `src/data/` (`programs.js`, `people.js`, `equipment.js`,
   `services.js`, `rover.js`); titles, descriptions and structured data in
   `src/data/seo.js`. Structured
@@ -208,13 +212,6 @@ docs/              architecture, the refactor plan, official content, decisions 
   are written once, in `src/data/identity.js`: edit them there and run
   `npm run facts`, which copies them into ENTITY-FACTS.md (a unit test fails
   until you do).
-- Keep the rover GLB's node names and extras: `chronos-rover-model.js` needs
-  them, and the tests check them.
-- three.js is pinned to an exact version. Upgrade it in its own pull request:
-  check the three.js migration guide for every release in between, keep the
-  exhibits and the rover looking the same (set changed defaults back in code),
-  and check the 3D by eye (or with the deprecated `npm run test:visual`).
-  Dependabot skips it.
 - `@playwright/test` and the Playwright image in `ci.yml` and `deploy.yml`
   (`mcr.microsoft.com/playwright:v<version>-noble`) must be the same version:
   upgrade them together, by hand. Dependabot skips it.
@@ -225,8 +222,12 @@ docs/              architecture, the refactor plan, official content, decisions 
   works the same in 1.x. When Lighthouse moves to a newer `chrome-launcher`,
   move the override with it; drop it once a Lighthouse CI release asks for
   1.x itself.
-- Never edit `src/assets/models/chronos/chronos_rover.glb` by hand: change the
-  Blender export in `rover-blender/` and run `npm run model:optimize`.
+- Never edit the rover story's pictures or `places.json`
+  (`src/assets/rover-story/`) by hand: change `rover-blender/story/`, render,
+  and encode again (`rover-blender/README.md`). The labels follow the parts by
+  the names in `ANNOTATIONS` (`src/data/rover.js`). The rover's own file holds
+  the exact printed shapes: **never add it, or any CAD, print or Blender file
+  of the lab's parts, to this public repo.**
 - Never edit the films' frames (`src/assets/journey/`, `src/assets/exhibits/`)
   by hand: change the scene in `chronos-journey-blender/film/shots/`, render
   it and run `npm run film:encode` (`chronos-journey-blender/film/README.md`).
@@ -239,8 +240,8 @@ docs/              architecture, the refactor plan, official content, decisions 
   (shown on `/coming-soon/`). Pages don't show empty frames, "pending" notes
   or markers for it: the section is added when its content is real. State
   only what is true: no dates the team hasn't set.
-- Stay within the budgets (`npm run test:budgets`, `npm run lhci`): no
-  three.js on pages without 3D, one stylesheet, self-hosted fonts only.
+- Stay within the budgets (`npm run test:budgets`, `npm run lhci`): little
+  JavaScript, one stylesheet, self-hosted fonts only.
 - The Content-Security-Policy (`public/_headers`) allows no inline styles and
   only inline scripts whose hash the build adds. Don't add `style="..."`
   attributes or `<style>` tags; use the stylesheets.

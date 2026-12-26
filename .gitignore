@@ -10,6 +10,7 @@ __pycache__/
 *.blend2
 /rover-blender/previews/
 /rover-blender/*.json
+/rover-blender/chronos_rover.glb
 
 # Local environment and operating-system files
 .env
