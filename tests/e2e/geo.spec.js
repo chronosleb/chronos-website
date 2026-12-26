@@ -1,5 +1,5 @@
 // AI search: llms.txt summarises the site from the same data as the pages.
-import { EMAIL, PHONE } from "../../src/data/identity.js";
+import { EMAIL, PHONE, PROFILES } from "../../src/data/identity.js";
 import { programs } from "../../src/data/programs.js";
 import {
   BY_PROGRAM,
@@ -65,7 +65,11 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
   expect(text).not.toMatch(
     /launch(es)? gradually|will be published|to be confirmed/i,
   );
-  expect(text.replaceAll(EMAIL, "").replaceAll(PHONE, "")).not.toMatch(
-    /@|\+961|\bphone:/i,
-  );
+  // Our profiles are listed too, and TikTok's address has an @ in it.
+  let rest = text.replaceAll(EMAIL, "").replaceAll(PHONE, "");
+  for (const [, href] of PROFILES) {
+    expect(text).toContain(href);
+    rest = rest.replaceAll(href, "");
+  }
+  expect(rest).not.toMatch(/@|\+961|\bphone:/i);
 });

@@ -2507,6 +2507,18 @@ section:focus {
   margin: 0;
 }
 
+/* On a larger screen the long Follow list runs beside Team sign-in, so the
+   wordmark stays on the screen. */
+@media (min-width: 761px) {
+  .curtain .footer-contact > :nth-child(2) {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .curtain .footer-team {
+    grid-column: 1;
+  }
+}
+
 .curtain h2 {
   margin: 0 0 10px;
   color: var(--m);

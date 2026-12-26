@@ -62,7 +62,9 @@ export const LAUNCHED_AT = "2026-12-05T00:03:10Z";
  * The street address is public since 2026-12-08 (the owners chose to show it
  * on Google Maps). It is written exactly as the Google Business Profile shows
  * it, a plus code and the street, so the name, address and phone match
- * everywhere. MAP opens it on Google Maps. No opening hours yet.
+ * everywhere. MAP opens Chronos's own entry on Google Maps (`cid` is the
+ * entry's number; a search for the address opens Makdisi street instead,
+ * about 170 m away). No opening hours yet.
  */
 export const EMAIL = "team@chronosleb.com";
 export const PHONE = "+961 71 170 226";
@@ -70,8 +72,7 @@ export const WHATSAPP = "https://wa.me/96171170226";
 export const STREET = "VFWM+H44, Makdisi";
 export const CITY = "Beirut";
 export const COUNTRY = "Lebanon";
-export const MAP =
-  "https://www.google.com/maps/search/?api=1&query=VFWM%2BH44%2C%20Makdisi%2C%20Beirut";
+export const MAP = "https://www.google.com/maps?cid=13161749006173626947";
 
 /**
  * The lab's position: the plus code VFWM+H44 (Beirut, 8G5Q) decoded to five
@@ -108,12 +109,17 @@ export const LANGUAGES = [
  * Chronos's own profiles, one URL each, written exactly like this everywhere:
  * the footer links them and structured data lists them (`sameAs`), which is
  * how search engines tie the site and the profiles to one organisation.
+ * Facebook's address is the profile's number, which stays the same when it
+ * gets a name of its own. A new one goes in docs/ENTITY-FACTS.md too.
  */
 export const PROFILES = [
   ["LinkedIn", "https://www.linkedin.com/company/chronosleb/"],
   ["Instagram", "https://www.instagram.com/chronosleb/"],
   ["X", "https://x.com/chronosleb"],
+  ["TikTok", "https://www.tiktok.com/@chronosleb"],
+  ["Facebook", "https://www.facebook.com/profile.php?id=61597672170320"],
   ["GitHub", "https://github.com/chronosleb"],
+  ["Google Maps", MAP],
 ];
 export const X_HANDLE = "@chronosleb";
 
