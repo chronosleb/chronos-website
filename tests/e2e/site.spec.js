@@ -1103,6 +1103,54 @@ test("the homepage menu opens, closes with Escape, and closes on navigation", as
   await expectAt(page, "projects");
 });
 
+test("the menu opened further down a page keeps the navbar and its close button on screen", async ({
+  page,
+}) => {
+  const toggle = page.locator("#menu-btn");
+  const menu = page.locator("#sheet-menu");
+  const barTop = () =>
+    page
+      .locator(".bar")
+      .evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  const place = () => page.evaluate(() => Math.round(scrollY));
+  // As a finger does: where the button is. (Playwright's own click scrolls a
+  // target under the navbar to the middle of the screen first.)
+  const press = async () => {
+    const box = await toggle.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  for (const [name, width, height] of [
+    ["services", 390, 844],
+    ["updates", 375, 553],
+    ["home", 820, 1180],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await go(page, name);
+    // The middle of the page, then its end.
+    for (const part of [0.5, 1]) {
+      const at = `${name}, ${width} px, ${part}`;
+      await page.evaluate((part) => {
+        const room = document.documentElement.scrollHeight - innerHeight;
+        scrollTo({ top: room * part, behavior: "instant" });
+      }, part);
+      const before = await place();
+      expect(before, at).toBeGreaterThan(100);
+      for (const close of ["button", "Escape"]) {
+        await press();
+        await expect(menu).toHaveClass(/open/);
+        expect(await barTop(), `${at}: the navbar, menu open`).toBe(0);
+        await expect(toggle).toBeInViewport({ ratio: 1 });
+        expect(await place(), `${at}: the page, menu open`).toBe(before);
+        if (close === "button") await press();
+        else await page.keyboard.press("Escape");
+        await expect(menu).toBeHidden();
+        expect(await barTop(), `${at}: the navbar, ${close}`).toBe(0);
+        expect(await place(), `${at}: the page, ${close}`).toBe(before);
+      }
+    }
+  }
+});
+
 test("the homepage starts light; its switch turns dark on, it's kept, and the film and footer stay dark", async ({
   page,
 }) => {
