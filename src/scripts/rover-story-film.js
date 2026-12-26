@@ -107,8 +107,9 @@ export class RoverStoryFilm {
 
   changed() {
     if (!this.alive) return;
-    const first = this.film.files[this.motion.matches ? LAST : 0];
-    if (first.failed && !this.loaded) this.fail();
+    // One picture lost on the way is no reason to give up: a near one shows.
+    const lost = this.film.files.filter((file) => file.failed).length;
+    if (!this.loaded && lost >= (this.film.still ? 1 : 3)) this.fail();
     else this.invalidate();
   }
 

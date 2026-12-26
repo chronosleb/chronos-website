@@ -243,3 +243,15 @@ test("when the pictures can't load, the transcript is shown", async ({
   await expect(page.locator(".story-transcript")).toBeVisible();
   await context.close();
 });
+
+test("one lost picture doesn't stop the story", async ({ browser }) => {
+  const context = await newContext(browser);
+  const page = await context.newPage();
+  await page.route(/\/000\.[^/]*avif(\?|$)/, (r) => r.abort());
+  await page.goto(urlFor("program-01"));
+  await roverReady(page);
+  await expect(page.locator(".rover-unavailable")).toHaveCount(0);
+  await roverScroll(page, 0.5);
+  expect(await roverState(page)).toMatchObject({ stage: 2, drawn: true });
+  await context.close();
+});

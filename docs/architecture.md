@@ -91,9 +91,9 @@ per page that uses the component, so a page only loads what it shows.
 
 - The rover (Program 01): `src/components/rover/RoverStory.astro` is its
   markup, with `RoverChapter` and `RoverFacts`; its data is `src/data/rover.js`.
-  `src/scripts/rover-story.js` starts it when it's near the screen, and
-  `rover-story-film.js` (`RoverStoryFilm`) plays it: the pictures on a canvas
-  as wide as the page, the labels, and the turntable at the end.
+  `src/scripts/rover-story.js` starts it, and `rover-story-film.js`
+  (`RoverStoryFilm`) plays it: the pictures on a canvas as wide as the page,
+  fetched from one screen away, the labels, and the turntable at the end.
   `rover-story-math.js` maps scroll to the five chapters and to a picture;
   `rover-story-frames.js` lists the pictures.
 
@@ -110,13 +110,14 @@ With the pictures comes `places.json`: where the rover and each labelled part
 are in every picture. The labels follow the parts with it, and it keeps the
 rover beside the chapter's text whatever the screen's shape.
 
-At the end, "Explore the system" hands the rover over: dragging it, or the
-arrow keys, turns it round through the 36 pictures, and + and - zoom.
+At the end the visitor can turn the rover: dragging it, or the arrow keys,
+moves it through the 36 pictures, and + and - zoom. "Explore the rover" opens
+the list of its parts.
 
 The story keeps natural scrolling and works from the keyboard. With reduced
-motion, or if the pictures can't load, it is a readable transcript with a
-still picture instead. It draws only while something moves, and stops off
-screen.
+motion it is a readable transcript under a still picture of the finished
+rover; if the pictures can't load, the transcript alone. It draws only while
+something moves, and stops off screen.
 
 ### The redesigned homepage
 
