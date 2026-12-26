@@ -13,20 +13,15 @@
 // would move everything under it (a layout shift). A lead with markup in it
 // stays whole.
 import { sectionOf } from "../../data/redesign.js";
-import { breadcrumbs } from "../../data/seo.js";
 import { cutPoint } from "../../scripts/redesign/short.js";
+import Trail from "./Trail.astro";
 
 // Props: route, the page from src/data/routes.js; cover, to make the head a
-// cover: dark, with its picture out to the page's edge (the Work page).
-const { route, cover = false } = Astro.props;
+// cover: dark, with its picture out to the page's edge (the Work page); back,
+// { href, label }, to lead back to another page than the homepage.
+const { route, cover = false, back = null } = Astro.props;
 const section = sectionOf(route);
-const trail = breadcrumbs(route);
-const last = trail.length - 1;
-const crumbs = trail.map(([name, path], i) => ({
-  name,
-  path,
-  here: i === last,
-}));
+const way = back ?? { href: `/#${section.id}`, label: section.label };
 const hasVisual = Astro.slots.has("visual");
 // A lead of plain text: the slot's rendered words, with Astro's escapes
 // undone (a lead with markup in it renders as its slot, whole).
@@ -51,7 +46,7 @@ const cut = text === null ? null : cutPoint(text);
 >
   <div class:list={["wrap", "page-head-in", { "has-visual": hasVisual }]}>
     <div class="page-head-text">
-      <a class="page-back" href={`/#${section.id}`} data-back>
+      <a class="page-back" href={way.href} data-back={back ? undefined : ""}>
         <svg
           viewBox="0 0 24 24"
           width="18"
@@ -63,23 +58,9 @@ const cut = text === null ? null : cutPoint(text);
         >
           <path d="M19 12H5M11 6l-6 6 6 6"></path>
         </svg>
-        Back to {section.label}
+        Back to {way.label}
       </a>
-      {crumbs.length > 1 && (
-        <nav class="page-trail" aria-label="Breadcrumb">
-          <ol>
-            {crumbs.map((c) => (
-              <li>
-                {c.here ? (
-                  <span aria-current="page">{c.name}</span>
-                ) : (
-                  <a href={c.path}>{c.name}</a>
-                )}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
+      <Trail route={route} />
       <h1 class="display page-title">
         <slot name="title" />
       </h1>
