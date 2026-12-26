@@ -10,6 +10,7 @@ import {
   LEGAL_FORM,
   LEGAL_FORM_NATIVE,
   PHONE,
+  PROFILES,
   STREET,
   VISITS,
 } from "../data/identity.js";
@@ -50,6 +51,8 @@ export function GET({ site }) {
     DESCRIPTION.join("\n\n"),
     "",
     `Founded ${FOUNDED} in ${CITY}, ${COUNTRY}. Registered in Lebanon as a ${LEGAL_FORM} (${LEGAL_FORM_NATIVE.text}). Works in ${languages}. ${VISITS}. Contact: ${EMAIL}, WhatsApp ${PHONE}, or the contact page. Address: ${STREET}, ${CITY}, ${COUNTRY}.`,
+    "",
+    `Official profiles: ${PROFILES.map(([name, href]) => `${name} ${href}`).join(", ")}.`,
     "",
     `In the lab: ${equipment.map(([, name]) => name[0].toLowerCase() + name.slice(1)).join(", ")}.`,
     "",

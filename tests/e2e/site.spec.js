@@ -284,15 +284,16 @@ test("every page's footer gives the email, WhatsApp, the address and the profile
       name,
     ).toBeVisible();
     await expect(
-      page.locator(`.footer-contact a[href="${MAP}"]`),
+      page
+        .locator(`.footer-contact a[href="${MAP}"]`)
+        .filter({ hasText: "Beirut" }),
       name,
     ).toHaveText("VFWM+H44, Makdisi, Beirut");
     // The same URLs as structured data's sameAs, marked as Chronos's own.
     for (const [label, href] of PROFILES) {
-      const link = page.locator(`.footer-contact a[href="${href}"]`);
+      const link = page.locator(`.footer-contact a[rel="me"][href="${href}"]`);
       await expect(link, `${name}: ${label}`).toBeVisible();
       await expect(link).toHaveText(label);
-      await expect(link).toHaveAttribute("rel", "me");
     }
   }
 });
