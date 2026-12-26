@@ -555,8 +555,9 @@
   visibility: hidden;
 }
 
-/* A label's card opens under the words, clear of the labels. */
-.rover-narrative:not([data-chapter="4"]) .story-selection {
+/* While the labels show, their card opens under the words, clear of them. In
+   the last chapter, or with reduced motion, it opens above the parts list. */
+.rover-narrative:not(.story-can-inspect, [data-chapter="4"]) .story-selection {
   left: var(--page-gutter);
   right: auto;
   bottom: 63px;
@@ -977,14 +978,16 @@
   }
 
   /* Beside its label: that one is on the left, the wheel hubs' on the right. */
-  .rover-narrative:not([data-chapter="4"]) .story-selection {
+  .rover-narrative:not(.story-can-inspect, [data-chapter="4"])
+    .story-selection {
     left: auto;
     right: 22px;
     bottom: 24px;
     width: min(220px, 100vw - 180px);
   }
 
-  .rover-narrative:not([data-chapter="4"]) .story-selection[data-part="wheel"] {
+  .rover-narrative:not(.story-can-inspect, [data-chapter="4"])
+    .story-selection[data-part="wheel"] {
     left: 22px;
     right: auto;
   }
