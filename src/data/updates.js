@@ -1,7 +1,7 @@
-// The Updates page (/updates/): one row of cards, each our own picture and
-// words over one of our posts. The networks' own embeds stay off the site:
-// they would bring their scripts and cookies, and search engines can't read
-// them.
+// The Updates page (/updates/) and the homepage's Updates section: one row of
+// cards, each our own picture and words over one of our posts. The networks'
+// own embeds stay off the site: they would bring their scripts and cookies,
+// and search engines can't read them.
 //
 // To add a card: put a square picture of ours, 720 px, in
 // src/assets/updates/<picture>.webp and an entry in POSTS, with the date and
@@ -81,7 +81,7 @@ const POSTS = [
     network: "X",
     date: "2026-12-18",
     href: "https://x.com/chronosleb/status/2134020435033362773",
-    picture: "rover-in-hands",
+    picture: "at-the-laptop",
     title: "Build this rover",
     text: "High school students design it, assemble it and program it, step by step.",
   },

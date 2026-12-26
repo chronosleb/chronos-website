@@ -1,8 +1,8 @@
 ---
 // The homepage, redesigned (feature/redesign): the landing becomes the film,
 // the film ends in the name in dither dots, then the lab, the programs, the
-// products, the people, the time since launch and a way to get in touch. Its
-// sections are on the page; the old pages keep their own addresses.
+// products, the people, the time since launch, the updates and a way to get in
+// touch. Its sections are on the page; the old pages keep their own addresses.
 import Clock from "../components/redesign/Clock.astro";
 import Contact from "../components/redesign/Contact.astro";
 import Film from "../components/redesign/Film.astro";
@@ -11,6 +11,7 @@ import People from "../components/redesign/People.astro";
 import Products from "../components/redesign/Products.astro";
 import Programs from "../components/redesign/Programs.astro";
 import Ticker from "../components/redesign/Ticker.astro";
+import Updates from "../components/redesign/Updates.astro";
 import RedesignLayout from "../layouts/RedesignLayout.astro";
 import { HOME_SECTIONS } from "../data/redesign.js";
 import { route } from "../data/routes.js";
@@ -24,5 +25,6 @@ import { route } from "../data/routes.js";
   <Products />
   <People />
   <Clock />
+  <Updates />
   <Contact />
 </RedesignLayout>
