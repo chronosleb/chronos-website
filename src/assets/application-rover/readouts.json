@@ -6,7 +6,7 @@
     "cues": [
       {
         "time": 0,
-        "text": "Simulated IR 0 0 1 0 0 · following the marked line"
+        "text": "Simulated IR 0 1 1 0 · following the marked line"
       }
     ]
   },
@@ -17,23 +17,23 @@
     "cues": [
       {
         "time": 0,
+        "text": "Simulated ultrasonic 19 cm · approaching obstacle"
+      },
+      {
+        "time": 0.1875,
         "text": "Simulated ultrasonic 18 cm · approaching obstacle"
       },
       {
-        "time": 0.125,
+        "time": 0.25,
         "text": "Simulated ultrasonic 17 cm · approaching obstacle"
       },
       {
-        "time": 0.25,
+        "time": 0.3125,
         "text": "Simulated ultrasonic 16 cm · approaching obstacle"
       },
       {
-        "time": 0.3125,
-        "text": "Simulated ultrasonic 15 cm · approaching obstacle"
-      },
-      {
         "time": 0.375,
-        "text": "Simulated ultrasonic 14 cm · approaching obstacle"
+        "text": "Simulated ultrasonic 15 cm · approaching obstacle"
       },
       {
         "time": 0.4375,

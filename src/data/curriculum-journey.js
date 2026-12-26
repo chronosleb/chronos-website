@@ -1,5 +1,6 @@
 // Visual explanations only. The supplied curriculum stays in its own data file.
-// Every rendered stage uses the original Chronos rover, not a substitute model.
+// Every rendered stage uses the lab's own rover: its printed parts in their
+// real shape, with the top cover.
 export const journey = [
   {
     caption:
@@ -23,7 +24,7 @@ export const journey = [
   },
   {
     caption:
-      "An illustrative FDM print of a chassis-shaped part, deck down on the bed. The rover’s own aluminium chassis is not presented as printed.",
+      "An illustrative FDM print of the rover’s own chassis, deck down on the bed. Its motor brackets are part of the print.",
     phases: [
       "Begin at the first layer",
       "Build the component layer by layer",
@@ -33,7 +34,7 @@ export const journey = [
   },
   {
     caption:
-      "Follow the highlighted battery, controller, motor driver and wiring on the actual rover.",
+      "Follow the highlighted battery, controller, motor driver and wiring, without the top cover. The upper plate lifts to show the battery under it.",
     phases: [
       "Battery: supplies electrical power",
       "Controller: executes the program",
@@ -48,11 +49,11 @@ export const journey = [
   },
   {
     caption:
-      "Brackets, motors and wheels move onto their authored mounting positions. Scroll back to take the drive system apart again.",
+      "The chassis comes down onto the motors, then the screws and wheels follow. The motor brackets are part of the printed chassis. Scroll back to take the drive system apart again.",
     phases: [
       "Inspect the separated drive components",
-      "Seat the motor brackets",
-      "Align the motors with their mounts",
+      "Seat the chassis on the motors",
+      "Fasten the motors to their brackets",
       "Seat the wheels on the motor shafts",
     ],
   },

@@ -379,7 +379,7 @@ test("the three Blender application films load on screen, play and pause", async
   await expect(sims.first()).toBeVisible();
   await page.waitForLoadState("networkidle"); // the session films above
   await expect(readouts.nth(0)).toContainText(
-    /^Simulated IR [01] [01] [01] [01] [01]/,
+    /^Simulated IR [01] [01] [01] [01] /,
   );
   await expect(readouts.nth(1)).toContainText(/\d+ cm/);
   const frames = () =>
