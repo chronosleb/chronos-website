@@ -1,10 +1,12 @@
 // Behaviour of the scroll-controlled rover story (Program 01).
+import { ANNOTATIONS } from "../../src/data/rover.js";
 import {
   expect,
   go,
   hrefFor,
   newContext,
   roverHitPoint,
+  roverLabels,
   roverPicture,
   roverReady,
   roverScroll,
@@ -205,6 +207,53 @@ for (const [width, height] of [
         textFits: true,
         overflow: false,
       });
+    }
+  });
+}
+
+// Whether two boxes (Playwright's boundingBox) don't touch.
+const apart = (a, b) =>
+  a.x >= b.x + b.width ||
+  b.x >= a.x + a.width ||
+  a.y >= b.y + b.height ||
+  b.y >= a.y + a.height;
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+  [360, 740],
+]) {
+  test(`every label stands beside the rover at ${width}×${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openRover(page);
+    const card = page.locator(".story-selection");
+    for (const { part, start, end, name } of ANNOTATIONS) {
+      // When it has just come, and before it goes; the rover moves meanwhile.
+      for (const p of [start + 0.016, end - 0.016]) {
+        await roverScroll(page, p);
+        const labels = await roverLabels(page);
+        expect(labels, `${part} at ${p}`).toEqual([
+          {
+            part,
+            brightest: expect.any(Number),
+            lineMisses: expect.any(Number),
+            clear: true,
+          },
+        ]);
+        expect(labels[0].brightest, `${part} at ${p}`).toBeLessThan(40);
+        expect(labels[0].lineMisses, `${part} at ${p}`).toBeLessThan(1.5);
+      }
+      // The card of the label before has closed; its own opens beside it.
+      await expect(card).toBeHidden();
+      const label = page.getByRole("button", { name });
+      await label.click();
+      await expect(card).toBeVisible();
+      expect(
+        apart(await label.boundingBox(), await card.boundingBox()),
+        `the card of ${part}`,
+      ).toBe(true);
     }
   });
 }

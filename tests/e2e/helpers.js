@@ -175,6 +175,54 @@ export async function roverScroll(page, p) {
       new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
   );
 }
+/**
+ * The labels beside the rover now: how bright the picture is under each (0 to
+ * 255; the ground stays under 40, the rover's parts are lighter), how far its
+ * line ends from its part (px), and whether it's clear of the words and edges.
+ */
+export function roverLabels(page) {
+  return page.evaluate(() => {
+    const e = document.querySelector(".rover-narrative").roverStory;
+    const holder = e.holder.getBoundingClientRect();
+    const words = e.panels[e.stage].getBoundingClientRect();
+    const k = e.canvas.width / holder.width;
+    return e.annotations
+      .filter((label) => label.style.visibility === "visible")
+      .map((label) => {
+        const r = label.getBoundingClientRect();
+        const w = Math.round(r.width);
+        const h = Math.round(r.height);
+        const copy = new OffscreenCanvas(w, h).getContext("2d");
+        const from = [r.left - holder.left, r.top - holder.top, w, h];
+        copy.drawImage(e.canvas, ...from.map((v) => v * k), 0, 0, w, h);
+        const { data } = copy.getImageData(0, 0, w, h);
+        let brightest = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const light = Math.max(data[i], data[i + 1], data[i + 2]);
+          brightest = Math.max(brightest, (light * data[i + 3]) / 255);
+        }
+        // The line is a thin box, turned: its middle and length give its ends.
+        const line = label.querySelector("i");
+        const { a, b } = new DOMMatrix(getComputedStyle(line).transform);
+        const length = line.offsetWidth;
+        const part = e.partAt(label.dataset.roverPart);
+        const end = [
+          r.left - holder.left + parseFloat(line.style.left) + a * length,
+          r.top - holder.top + parseFloat(line.style.top) + b * length,
+        ];
+        return {
+          part: label.dataset.roverPart,
+          brightest: Math.round(brightest),
+          lineMisses: Math.hypot(end[0] - part[0], end[1] - part[1]),
+          clear:
+            r.left >= 0 &&
+            r.right <= innerWidth &&
+            r.bottom <= holder.bottom &&
+            (r.left >= words.right || r.top >= words.bottom),
+        };
+      });
+  });
+}
 /** What the story shows: its chapter, picture and text. */
 export function roverState(page) {
   return page.evaluate(() => {

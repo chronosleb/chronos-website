@@ -107,8 +107,10 @@ printed shapes, so it isn't in this public repo; only the pictures are.
 move between them, so a graphics chip can draw the pictures in between.
 
 With the pictures comes `places.json`: where the rover and each labelled part
-are in every picture. The labels follow the parts with it, and it keeps the
-rover beside the chapter's text whatever the screen's shape.
+are in every picture. It keeps the rover beside the chapter's text whatever the
+screen's shape, and the labels' lines follow the parts with it. The labels
+themselves stand still beside the rover, on ground that stays empty while they
+show (`spot` in `src/data/rover.js`); a browser test checks that ground.
 
 At the end the visitor can turn the rover: dragging it, or the arrow keys,
 moves it through the 36 pictures, and + and - zoom. "Explore the rover" opens

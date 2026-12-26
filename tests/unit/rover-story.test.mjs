@@ -58,7 +58,7 @@ test("the rover is whole in every picture, and the turntable starts where the st
 });
 
 test("every label names a known part, and is on the rover while it shows", () => {
-  for (const [part, start, end] of ANNOTATIONS) {
+  for (const { part, start, end } of ANNOTATIONS) {
     assert(PART_COPY[part], part);
     progress.forEach((p, i) => {
       if (p < start || p > end) return;

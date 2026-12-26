@@ -40,13 +40,11 @@ import { CHAPTERS } from "../../scripts/rover-story-math.js";
         role="group"
         aria-label="Rover system annotations"
       >
-        {ANNOTATIONS.map(([part, start, end, name, detail]) => (
+        {ANNOTATIONS.map(({ part, name, detail, spot }) => (
           <button
             type="button"
             data-rover-part={part}
-            data-start={start}
-            data-end={end}
-            class="story-label"
+            class:list={["story-label", { "story-label-end": spot.right }]}
             tabindex="-1"
           >
             <i />
