@@ -6487,7 +6487,8 @@ details[open] .qa-plus::after {
   height: 100%;
 }
 
-/* One button over the still, its sign under the face. */
+/* One button over the still, its sign under the face and the film's own
+   caption (at 58% to 62% of the height). */
 .post-play {
   padding: 0;
   border: 0;
@@ -6497,7 +6498,7 @@ details[open] .qa-plus::after {
 
 .post-play svg {
   position: absolute;
-  top: 60%;
+  top: 65%;
   left: calc(50% - 42px);
   width: 84px;
   padding: 18px;
