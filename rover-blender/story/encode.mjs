@@ -40,11 +40,18 @@ async function onPage(file) {
     throw new Error(`${file}: ${info.width} x ${info.height} pixels`);
   const noise = 9; // of 255
   const edge = 0.12; // of the picture
+  // The cover comes in from above: where the top edge cuts it, it fades too.
+  let cut = false;
+  for (let x = 0; x < width; x++) cut ||= data[x * 4 + 3] >= 250;
   for (let y = 0; y < height; y++) {
     const fy = Math.min(1, Math.min(y, height - 1 - y) / (height * edge));
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4 + 3;
-      if (data[i] >= 250) continue; // the rover itself is left alone
+      if (data[i] >= 250) {
+        // The rover itself is left alone.
+        if (cut && y < height * edge) data[i] *= fy;
+        continue;
+      }
       const fx = Math.min(1, Math.min(x, width - 1 - x) / (width * edge));
       data[i] =
         Math.max(0, ((data[i] - noise) * 255) / (255 - noise)) * fx * fy;
