@@ -13,6 +13,7 @@ import { programs } from "../../src/data/programs.js";
 import { questionsFor } from "../../src/data/questions.js";
 import { OFFERS } from "../../src/data/engineering.js";
 import { PROJECTS } from "../../src/data/projects.js";
+import { FILMS } from "../../src/data/updates.js";
 import { ROUTES, route } from "../site.js";
 import { expect, test } from "./helpers.js";
 
@@ -150,6 +151,7 @@ test("structured data describes the organisation, the site, each page, its progr
       contact: "ContactPage",
       programs: "CollectionPage",
       projects: "CollectionPage",
+      updates: "CollectionPage",
     }[route.name];
     expect(webpage["@type"], route.path).toBe(pageType ?? "WebPage");
 
@@ -316,6 +318,39 @@ test("each project is described as the work it is, and listed on Projects", asyn
   expect(webpage.mainEntity.itemListElement.map((i) => i.name)).toEqual(
     PROJECTS.map((p) => p.name),
   );
+});
+
+test("each film's page describes it as a video, for Google", async ({
+  page,
+  request,
+}) => {
+  for (const film of FILMS) {
+    await page.goto(route(`film-${film.slug}`).path);
+    const h = await head(page);
+    const graph = h.jsonLd[0]["@graph"];
+    const byId = new Map(graph.map((n) => [n["@id"], n]));
+    const webpage = byId.get(`${h.canonical}#webpage`);
+    const video = byId.get(webpage.mainEntity["@id"]);
+    expect(video["@type"]).toBe("VideoObject");
+    expect(video.name).toBe(film.title);
+    expect(video.uploadDate).toBe(film.published);
+    expect(video.duration).toMatch(/^PT\d+M\d+S$/);
+    expect(video.transcript).toBe(film.words.join(" "));
+    for (const [address, type] of [
+      [video.contentUrl, "video/mp4"],
+      [video.thumbnailUrl, "image/webp"],
+    ]) {
+      const file = await request.head(new URL(address).pathname);
+      expect(file.status(), address).toBe(200);
+      expect(file.headers()["content-type"]).toBe(type);
+    }
+    const crumbs = byId.get(webpage.breadcrumb["@id"]);
+    expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
+      "Home",
+      "Updates",
+      film.title,
+    ]);
+  }
 });
 
 test("indexed pages state facts instead of hedging", async ({ page }) => {

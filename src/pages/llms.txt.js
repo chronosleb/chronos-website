@@ -10,6 +10,7 @@ import {
   LEGAL_FORM,
   LEGAL_FORM_NATIVE,
   PHONE,
+  PROFILES,
   STREET,
   VISITS,
 } from "../data/identity.js";
@@ -18,6 +19,7 @@ import { PROJECTS } from "../data/projects.js";
 import { ROUTES } from "../data/routes.js";
 import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
+import { FILMS } from "../data/updates.js";
 import { PROJECT_QUESTIONS } from "../data/eshara.js";
 import {
   BY_PROGRAM,
@@ -51,6 +53,8 @@ export function GET({ site }) {
     "",
     `Founded ${FOUNDED} in ${CITY}, ${COUNTRY}. Registered in Lebanon as a ${LEGAL_FORM} (${LEGAL_FORM_NATIVE.text}). Works in ${languages}. ${VISITS}. Contact: ${EMAIL}, WhatsApp ${PHONE}, or the contact page. Address: ${STREET}, ${CITY}, ${COUNTRY}.`,
     "",
+    `Official profiles: ${PROFILES.map(([name, href]) => `${name} ${href}`).join(", ")}.`,
+    "",
     `In the lab: ${equipment.map(([, name]) => name[0].toLowerCase() + name.slice(1)).join(", ")}.`,
     "",
     "## Programs",
@@ -72,6 +76,8 @@ export function GET({ site }) {
       "space",
       "services",
       "final-year-projects",
+      "updates",
+      ...FILMS.map((film) => `film-${film.slug}`),
       "contact",
     ].map(page),
     "",

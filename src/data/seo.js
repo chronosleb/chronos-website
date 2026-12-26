@@ -34,6 +34,7 @@ import {
 } from "./final-year.js";
 import { url as pagePath } from "./routes.js";
 import { PROJECTS } from "./projects.js";
+import { CARDS, FILMS, filmFile } from "./updates.js";
 
 // The name and description come from identity.js, the one place they are
 // written (the owners' wording, 2026-12-07).
@@ -97,6 +98,11 @@ const PAGES = {
     description:
       "A program, a project, a technical question, or a collaboration. Tell the team what you have in mind.",
   },
+  updates: {
+    title: "Updates",
+    description:
+      "Short films and posts from the Chronos lab in Beirut: why Chronos exists, what we build and who can join.",
+  },
   privacy: {
     title: "Privacy policy",
     description:
@@ -127,6 +133,8 @@ export function pageMeta(route) {
       description: full.length <= 200 ? full : program.summary,
     };
   }
+  const film = FILMS.find((f) => f.slug === route?.film);
+  if (film) return { title: fullTitle(film.title), description: film.text };
   const page = PAGES[route?.name ?? "not-found"];
   return { title: fullTitle(page.title), description: page.description };
 }
@@ -144,6 +152,7 @@ const PAGE_TYPES = {
   contact: "ContactPage",
   programs: "CollectionPage",
   projects: "CollectionPage",
+  updates: "CollectionPage",
 };
 
 /** Pages that are about Chronos itself. */
@@ -298,6 +307,7 @@ export function structuredData({ route, site, logo }) {
   const program = programs.find((p) => p.n === route.program);
   const crumbs = breadcrumbs(route);
   const project = PROJECTS.find((p) => p.route === route.name);
+  const film = FILMS.find((f) => f.slug === route.film);
   const { title, description } = pageMeta(route);
   graph.push({
     "@type": PAGE_TYPES[route.name] ?? "WebPage",
@@ -313,6 +323,19 @@ export function structuredData({ route, site, logo }) {
       mainEntity: { "@id": `${pageUrl}#service` },
     }),
     ...(project && { mainEntity: { "@id": project.id } }),
+    ...(film && { mainEntity: { "@id": `${pageUrl}#film` } }),
+    // The Updates page's cards, in order.
+    ...(route.name === "updates" && {
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: CARDS.map((card, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: card.title,
+          url: url(card.href),
+        })),
+      },
+    }),
     // The Projects page lists the projects that have their own page.
     ...(route.name === "projects" && {
       mainEntity: {
@@ -440,6 +463,28 @@ export function structuredData({ route, site, logo }) {
       keywords: project.keywords.join(", "),
     });
 
+  // A film's own page: the film, for Google's video results. Its words are
+  // on the page, and its first showing was the post the page links to.
+  if (film)
+    graph.push({
+      "@type": "VideoObject",
+      "@id": `${pageUrl}#film`,
+      name: film.title,
+      description: film.text,
+      url: pageUrl,
+      mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+      contentUrl: url(filmFile(film.slug, "film.mp4")),
+      thumbnailUrl: url(filmFile(film.slug, "still.webp")),
+      uploadDate: film.published,
+      duration: `PT${Math.floor(film.seconds / 60)}M${film.seconds % 60}S`,
+      width: 720,
+      height: 1280,
+      inLanguage: "ar",
+      transcript: film.words.join(" "),
+      publisher: { "@id": orgId },
+      about: { "@id": orgId },
+    });
+
   // The questions the page shows (questions.js), as a FAQPage that is part
   // of the page. AI tools quote answers like these as they are.
   const questions = questionsFor(route.name);
@@ -499,5 +544,7 @@ export function breadcrumbs(route) {
   if (route.name === "e-shara")
     return [home, ["Projects", "/projects/"], ["E-Shara", route.path]];
   if (route.name === "services") return [home, ["Services", route.path]];
+  const film = FILMS.find((f) => f.slug === route.film);
+  if (film) return [home, ["Updates", "/updates/"], [film.title, route.path]];
   return [home, [PAGES[route.name].title, route.path]];
 }

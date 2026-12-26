@@ -2,6 +2,7 @@
 // old `#` address that redirects to it. The pages, the navigation, the
 // redirects and every test read this list.
 import { programs } from "./programs.js";
+import { FILMS, filmPath } from "./updates.js";
 
 /** The program whose page is the scroll-driven rover story. */
 export const ROVER_PROGRAM = "01";
@@ -39,6 +40,16 @@ export const ROUTES = [
   page("services", "/services/"),
   page("about", "/about/"),
   page("contact", "/contact/"),
+  // Our posts as cards, and the films about Chronos, each on its own page
+  // (updates.js). They belong to no navigation item; the footer links Updates.
+  page("updates", "/updates/", { nav: "" }),
+  ...FILMS.map(({ slug }) =>
+    page(`film-${slug}`, filmPath(slug), {
+      hash: `updates/${slug}`,
+      nav: "",
+      film: slug,
+    }),
+  ),
   // What the site and the team's tools collect (2026-12-19). Google asks for
   // it, on chronosleb.com, before the team's "Continue with Google" sign-in
   // can leave testing. It belongs to no navigation item; the footer links it.
