@@ -21,12 +21,12 @@ const whole = pictures.some(({ look }) => look?.includes("whole"));
 const uneven = pictures.some(({ look }) => look?.includes("wide"));
 // "Left: … Right: …": a before and an after, so a phone's tile shows both.
 const compare = project.caption?.startsWith("Left");
-const big = project.group === "highlights";
+const big = project.group === "highlights" || compare;
 const share = pair ? 2 : 1;
 const tile = big ? 620 : 300;
 const sizes = large
   ? `(max-width: 1100px) ${Math.round(88 / share)}vw, ${across ? 600 : Math.round(560 / share)}px`
-  : `(max-width: 1100px) ${Math.round(46 / share)}vw, ${Math.round(tile / share)}px`;
+  : `(max-width: 1100px) ${Math.round((compare ? 92 : 46) / share)}vw, ${Math.round(tile / share)}px`;
 ---
 
 <span

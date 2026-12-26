@@ -2,7 +2,7 @@
 // sends to partners, as a web page. The projects, their order, words and
 // pictures are the profile's own. This file and src/assets/work/ are written
 // by to_site.py in Rami's application folder
-// (~/chronos/applications/injaz-2026-12/), from the profile's sources: change
+// (~/chronos/applications/injaz-2026-12/.source/), from the profile's sources: change
 // them there. A picture's `look` says how its frame holds it (.work-vis in
 // redesign.css).
 
@@ -32,7 +32,7 @@ export const AREAS = [
   },
   {
     title: "Entrepreneurship, through making",
-    text: "Taking teams from an idea to a working prototype, as our incubator does.",
+    text: "Taking teams from an idea to a prototype, as our incubator does.",
     href: "#e-shara",
   },
   {
@@ -105,11 +105,11 @@ export const WORK = [
     id: "e-shara",
     group: "highlights",
     title: "E-Shara, a glove that translates Lebanese Sign Language",
-    card: "A wearable glove that translates Lebanese Sign Language.",
+    card: "A wearable glove designed to translate Lebanese Sign Language.",
     summary:
-      "A wearable glove that reads the hand’s movements and translates Lebanese Sign Language. It began as a university capstone and is now developed in our lab.",
+      "A wearable glove designed to read the hand’s movements and translate Lebanese Sign Language. It began as a university capstone and is now developed in our lab.",
     proof:
-      "Working prototype. We are looking for Deaf signers, schools and partners to develop it with.",
+      "In development: we are building the prototype now and still expanding our dataset of signs. We are looking for Deaf signers, schools and partners to develop it with.",
     part: "The product’s development, for Lebanese Sign Language.",
     for: "For Deaf and hard-of-hearing people in Lebanon, and those around them who don’t sign.",
     link: {
@@ -121,6 +121,7 @@ export const WORK = [
         file: "e-shara-1.jpg",
       },
     ],
+    caption: "The glove, as a 3D model.",
     alt: "The E-Shara glove from the palm and the back, with a close-up of its wrist unit showing the word Hello in Arabic and English",
   },
   {
@@ -320,6 +321,25 @@ export const WORK = [
     caption: "Left: the camera’s picture. Right: enhanced, ×2.",
   },
   {
+    id: "intrusion-detection",
+    group: "vision",
+    title: "Intrusion detection system with live monitoring",
+    card: "A small device that spots intruders and shows them live.",
+    summary:
+      "A small device that watches an area with a distance sensor and a camera. It recognises what moved, sounds an alarm, and sends live video, alerts and history to a web dashboard.",
+    proof:
+      "Built and tested from end to end: from movement to alarm, live picture and saved record.",
+    part: "The device and the setup of its dashboard, working with two other students.",
+    for: "For a university course.",
+    pictures: [
+      {
+        file: "intrusion-detection-1.jpg",
+      },
+    ],
+    caption: "As a 3D model, with a case design.",
+    alt: "The device as a 3D model: a webcam and a distance sensor on a small black case, with the computer board under a clear window",
+  },
+  {
     id: "chronos-website",
     group: "vision",
     title: "The Chronos website, an interactive 3D showcase",
@@ -423,34 +443,34 @@ export const RECORD_LEAD =
 export const FIGURES = [
   {
     n: "250–400",
-    lead: "participants a year",
-    text: "in technical bootcamps on NASA data, at NASA Space Apps Beirut, 2021–2024, as lead technical organiser and mentor.",
+    lead: "people a year at NASA Space Apps Beirut,",
+    text: "a weekend contest to solve real problems with NASA’s data. One of our members led its technical side and trained the teams, 2021–2024.",
   },
   {
     n: "6 times",
-    lead: "in the global top 10,",
-    text: "by teams mentored at NASA Space Apps Beirut.",
+    lead: "a team our members mentored there reached the world’s top\u00a010.",
+    text: "The contest runs in cities around the world.",
   },
   {
-    n: "2nd",
-    lead: "of more than 95 teams,",
-    text: "in Future Engineers at World Robot Olympiad Lebanon, 2023, with a self-driving car built in 20 days.",
+    n: "2nd place",
+    lead: "of more than 95 teams at World Robot Olympiad Lebanon, 2023,",
+    text: "a student robotics contest. The task was a car that drives itself; our members built theirs in 20 days.",
   },
 ];
 export const RECORD = [
   {
     when: "2026",
-    where: "CodewithSerah bootcamp and LAU Byblos.",
-    what: "Sessions on Git and GitHub and on “The Long Way into AI”, then a hands-on Git workshop for the LAU Byblos Software Engineering Club.",
+    where: "Workshops for student coders.",
+    what: "How to save and share code with Git and GitHub, and how to start in AI, at the CodewithSerah bootcamp and LAU Byblos.",
   },
   {
     when: "2025",
-    where: "GDG DevFest Tripoli.",
-    what: "A talk on running multimodal AI assistants on small hardware.",
+    where: "DevFest Tripoli, a Google Developer Groups event.",
+    what: "A talk on running AI on small computers.",
   },
   {
     when: "2021–2024",
     where: "National Physics Day.",
-    what: "Founded and led it across four universities: UOB, LAU, AUB and LU.",
+    what: "Founded at RHU and led at Balamand, LAU, AUB and the Lebanese University.",
   },
 ];
