@@ -1,5 +1,6 @@
 // The pictures of the site's films: the homepage's five chapters (film.js),
-// the lab's objects (turntable.js) and the exhibit films (exhibit-film.js).
+// the lab's objects (turntable.js), the exhibit films (exhibit-film.js) and
+// the rover story (rover-story-film.js).
 //
 // - A film has 30 to 50 pictures, too few to move smoothly on their own. The
 //   graphics chip draws the ones in between: each part of the picture slides
@@ -291,9 +292,13 @@ function letGo(file) {
   file.bitmap = null;
 }
 
-/** Draw a pick on a canvas: the whole picture, or filling it (`cover`). */
-export function draw(context, pick, { cover = false, alpha = 1 } = {}) {
-  const { width: w, height: h } = context.canvas;
+/**
+ * Draw a pick on a canvas: the whole picture, or filling it (`cover`); or in
+ * a part of it (`box`: x, y, width and height).
+ */
+export function draw(context, pick, { cover = false, alpha = 1, box } = {}) {
+  const { width, height } = context.canvas;
+  const [x, y, w, h] = box ?? [0, 0, width, height];
   const { a, b, set } = pick;
   const s = Math[cover ? "max" : "min"](w / a.width, h / a.height);
   const dw = a.width * s;
@@ -301,7 +306,7 @@ export function draw(context, pick, { cover = false, alpha = 1 } = {}) {
   set.width = Math.round(dw);
   const image = b && lens ? lens.between(pick, Math.min(dw, set.size[0])) : a;
   context.globalAlpha = alpha;
-  context.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  context.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   context.globalAlpha = 1;
 }
 

@@ -559,7 +559,7 @@ test("the program cards are tabs: one program at a time, by click or arrow keys,
   ).toHaveAttribute("href", `/programs/${programs[2].slug}/`);
 });
 
-test("without IntersectionObserver, the homepage film, the exhibit films and the rover still work @webgl", async ({
+test("without IntersectionObserver, the homepage film, the exhibit films and the rover still work", async ({
   page,
 }) => {
   await page.addInitScript(() => delete window.IntersectionObserver);

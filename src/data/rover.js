@@ -1,19 +1,19 @@
 // The rover story's data (Program 01): what each part is, and the labels
 // that point at parts while the story plays. Used by
-// src/components/rover/RoverStory.astro and src/three/rover-experience.js.
+// src/components/rover/RoverStory.astro and src/scripts/rover-story-film.js.
 
 export const PART_COPY = {
   chassis: [
     "Chassis & structure",
-    "A red aluminum deck supports the mechanical and electronic assemblies.",
+    "A 3D-printed deck supports the mechanical and electronic assemblies.",
   ],
   bracket: [
     "Motor mounts",
-    "Drilled metal brackets align the gearmotor shafts and carry loads into the chassis.",
+    "Brackets printed with the chassis align the gearmotor shafts and carry loads into it.",
   ],
   support: [
     "Sensor support",
-    "A formed bracket positions the distance sensor at the front of the platform.",
+    "A printed mount on a small servo motor holds the distance sensor at the front of the platform.",
   ],
   motor: [
     "DC geared motors",
@@ -25,7 +25,7 @@ export const PART_COPY = {
   ],
   battery: [
     "Battery pack",
-    "A rechargeable two-cell pack supplies the platform through its power connections.",
+    "A holder with three rechargeable cells supplies the platform through its power connections.",
   ],
   controller: [
     "Microcontroller",
@@ -33,7 +33,7 @@ export const PART_COPY = {
   ],
   driver: [
     "Motor driver",
-    "Driver electronics connect low-power control signals to the four motors.",
+    "A two-channel driver turns low-power control signals into power for the four motors.",
   ],
   sensor: [
     "Distance sensor",
@@ -48,8 +48,8 @@ export const PART_COPY = {
 /** Labels on the model: [part, start, end (story progress), name, detail]. */
 export const ANNOTATIONS = [
   ["chassis", 0.23, 0.34, "CHASSIS", "STRUCTURAL DESIGN"],
-  ["motor-1", 0.37, 0.48, "DC MOTORS", "MOTION"],
-  ["wheel-1", 0.51, 0.63, "WHEEL HUBS", "AXLE ALIGNMENT"],
+  ["motor", 0.37, 0.48, "DC MOTORS", "MOTION"],
+  ["wheel", 0.51, 0.63, "WHEEL HUBS", "AXLE ALIGNMENT"],
   ["controller", 0.69, 0.78, "CONTROLLER", "ELECTRONICS"],
   ["sensor", 0.79, 0.85, "SENSORS", "INPUT"],
 ];

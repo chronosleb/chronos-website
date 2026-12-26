@@ -1,16 +1,37 @@
 # Chronos rover source
 
-This folder's own model is the first, invented rover. The website still loads it
-for the rover story at the top of the Pre-University page. The curriculum's
-pictures and the application films (`curriculum/`, `applications/`) show the
-lab's own printed rover instead, whose file isn't in this public repo
-(`curriculum/README.md`).
+The website shows the lab's own printed rover: in the rover story at the top of
+the Pre-University page (`story/`), in the curriculum's pictures (`curriculum/`)
+and in the application films (`applications/`). Its file isn't in this public
+repo (`curriculum/README.md`); only rendered pictures of it are.
 
-Authored assets are retained here so the website model can be edited and regenerated:
+## The rover story (`story/`)
+
+`render_story.py` renders the 88 pictures that scrolling plays, from a drawing
+to the built rover, and the 36 that turn it round, 1280 x 1024 on a transparent
+ground (`$CHRONOS_ROVER_BLEND` names the rover's file). It writes where the
+rover and its labelled parts are in each to `story.json`. It uses the helpers of
+`curriculum/render_scenes.py`, continues where it stopped, and starts over when
+either script changes.
+
+```bash
+blender --background --python-exit-code 1 --python rover-blender/story/render_story.py
+node rover-blender/story/encode.mjs --masters .cache/rover-story/frames
+node scripts/make-motion.mjs rover-story rover-turn
+```
+
+`encode.mjs` writes `src/assets/rover-story/` (the pictures and `places.json`),
+`make-motion.mjs` the motion between the pictures (`src/assets/motion/`).
+`npm run test:budgets` keeps the pictures under 4.5 MB together.
+
+## The earlier rover
+
+This folder's own model is the first, invented rover. No page shows it any
+more, but the rover of the first exhibit takes its wheels and two boards from
+it (`chassis/`):
 
 - `chronos_rover.blend`: editable Blender scene.
 - `build_rover.py`: procedural bpy generator, verified with Blender 5.2.4 LTS.
-- `chronos_rover.glb`: original approved export. The website uses a meshopt-compressed copy of it under `../src/assets/models/chronos/`, made with `npm run model:optimize`, with the same nodes, names, extras and vertex positions.
 - `verify_rover.py`: structural/export validation after regeneration.
 
 Generated previews, reports, logs, and `.blend1` backups are not retained in the repository. The generator recreates its outputs; `.gitignore` excludes them.
@@ -37,7 +58,7 @@ After generation:
 & 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' --background '.\rover-blender\chronos_rover.blend' --python-exit-code 1 --python '.\rover-blender\verify_rover.py'
 ```
 
-The verifier uses the freshly generated `build_report.json`. After approving an updated export, run `npm run model:optimize` from the repository root to update the website's copy, then run the website tests. The original generated scene is not itself a website dependency.
+The verifier uses the freshly generated `build_report.json` and `chronos_rover.glb`, which `.gitignore` leaves out.
 
 ## Model limits
 

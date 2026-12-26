@@ -107,11 +107,11 @@ function hideGrain() {
   );
 }
 
-/** The live 3D canvases on the page. */
+/** The canvases on the page. */
 export const canvases = (page) => page.locator("canvas");
 
 /**
- * Screenshots that the capture itself can't disturb: the page with its 3D
+ * Screenshots that the capture itself can't disturb: the page with its
  * canvases masked (compared exactly), and each canvas on its own (compared
  * with a small tolerance, because software WebGL leaves a few stray pixels
  * that differ from run to run).
@@ -192,17 +192,17 @@ export async function open(page, url) {
   await page.waitForTimeout(200); // resize observers
 }
 
-/** Wait for the rover model, moving the clock in small steps. */
+/** Wait for the rover story's pictures, moving the clock in small steps. */
 export async function roverLoaded(page) {
   for (let i = 0; i < 600; i++) {
     const loaded = await page.evaluate(
-      () => document.querySelector(".rover-narrative")?.roverExperience?.loaded,
+      () => document.querySelector(".rover-narrative")?.roverStory?.loaded,
     );
     if (loaded) return;
     await page.clock.runFor(100);
     await page.waitForTimeout(50);
   }
-  throw new Error("The rover model didn't load.");
+  throw new Error("The rover's pictures didn't load.");
 }
 
 /** A full-page screenshot with every exhibit rendered and every block revealed. */
@@ -221,7 +221,7 @@ export async function captureRover(page, url, progress) {
   const captured = [];
   for (const p of progress) {
     await page.evaluate((p) => {
-      const e = document.querySelector(".rover-narrative").roverExperience;
+      const e = document.querySelector(".rover-narrative").roverStory;
       const top =
         scrollY + e.section.getBoundingClientRect().top - e.top + e.travel * p;
       window.scrollTo({ top, behavior: "instant" });

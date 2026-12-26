@@ -17,7 +17,7 @@ const exact =
   ratio > 0
     ? { threshold: 0, maxDiffPixelRatio: ratio }
     : { threshold: 0, maxDiffPixels: 0 };
-// Each 3D canvas: software WebGL leaves a few stray pixels that change from
+// Each canvas: software WebGL leaves a few stray pixels that change from
 // run to run (well under 1%). A real change to a scene moves far more.
 const scene = { threshold: 0.2, maxDiffPixelRatio: 0.01 };
 

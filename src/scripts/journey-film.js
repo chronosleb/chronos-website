@@ -8,7 +8,7 @@
 // metered connection gets one still per chapter instead.
 
 import { LAST, clamp, shotsAt, shotTime, smooth } from "./journey-timeline.js";
-import { watchVisibility } from "../three/visibility.js";
+import { watchVisibility } from "./visibility.js";
 
 // Where each kind of frame keeps its subject (0-1 across, 0-1 down): the part
 // that stays in view when the stage is a different shape from the frame.

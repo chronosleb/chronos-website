@@ -4,9 +4,6 @@
 # content hash in their name never change, so browsers keep them for a year.
 # Strict-Transport-Security: chronosleb.com is HTTPS-only (Cloudflare), so
 # browsers are told to use HTTPS for it and its subdomains for a year.
-# blob: in connect-src and worker-src is for three.js: its glTF loader reads
-# the textures packed inside a model from blob URLs, and the Draco decoder
-# (the homepage journey's compressed models) starts its workers from one.
 # cloudflareinsights.com is Cloudflare Web Analytics, which Cloudflare adds to
 # every page it serves: its script (static.cloudflareinsights.com) and the
 # visit reports it sends (cloudflareinsights.com). No cookies.
@@ -15,7 +12,7 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' __INLINE_SCRIPT_HASHES__ 'wasm-unsafe-eval' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: https://cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' __INLINE_SCRIPT_HASHES__ https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
