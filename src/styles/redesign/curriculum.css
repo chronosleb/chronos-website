@@ -90,10 +90,9 @@
 }
 
 .curriculum-chapter-n {
-  font-family: var(--serif);
+  font-family: var(--display);
   font-size: 48px;
-  font-style: italic;
-  font-weight: 400;
+  font-weight: 800;
   line-height: 0.9;
   color: var(--accent);
   font-variant-numeric: lining-nums;
@@ -193,7 +192,7 @@
 .curriculum-phase {
   margin-left: 10px;
   color: var(--muted);
-  font-weight: 400;
+  font-weight: 800;
 }
 
 .curriculum-caption {
@@ -451,8 +450,8 @@
 }
 
 .curriculum-tracks h3 em {
-  font-family: var(--serif);
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 800;
 }
 
 .curriculum-track-intro {
@@ -508,9 +507,8 @@
 
 .curriculum-track-number {
   margin-right: 10px;
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
+  font-family: var(--display);
+  font-weight: 800;
   color: var(--accent);
   font-size: 24px;
 }

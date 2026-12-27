@@ -1,9 +1,8 @@
 /*
- * The redesigned homepage's fonts, self-hosted (src/assets/fonts/LICENSE.md):
+ * The site's fonts, self-hosted (src/assets/fonts/LICENSE.md):
  * Bricolage Grotesque for headlines (its optical size axis draws it tighter
- * as it grows), Figtree for everything else, and Newsreader italic for the
- * one serif word in a headline. Latin subsets, cut down to the weights in
- * use.
+ * as it grows) and Figtree for everything else.
+ * Latin subsets, cut down to the weights in use.
  */
 @font-face {
   font-family: "Bricolage Grotesque";
@@ -19,12 +18,4 @@
   font-weight: 400 800;
   font-display: swap;
   src: url("../../assets/fonts/figtree-latin.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: Newsreader;
-  font-style: italic;
-  font-weight: 400 500;
-  font-display: swap;
-  src: url("../../assets/fonts/newsreader-italic-latin.woff2") format("woff2");
 }

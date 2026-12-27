@@ -1,7 +1,6 @@
 ---
 // The redesigned homepage's navbar: the wordmark, the page's sections in the
-// order they come, the light/dark switch and one call to action, "Talk to
-// us". Below 1100px the sections move into a menu. On the other pages
+// order they come and one call to action, "Talk to us". Below 1100px the sections move into a menu. On the other pages
 // (RedesignPage) the same navbar leads back to the homepage's sections. On a
 // phone the menu lists the site's pages instead (the mobile audit,
 // 2026-12-14): each section has its page, and the page says more.
@@ -51,38 +50,6 @@ const here = Astro.url.pathname;
     ))}
   </nav>
   <div class="bar-end">
-    <button
-      class="round mode"
-      id="mode"
-      type="button"
-      aria-pressed="false"
-      aria-label="Dark mode"
-      data-lock="Theme"
-    >
-      <svg
-        class="moon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
-      </svg>
-      <svg
-        class="sun"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="4"></circle>
-        <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
-      </svg>
-    </button>
     <a class="pill red" href={`${base}#contact`}>
       Talk to us
     </a>
@@ -124,37 +91,6 @@ const here = Astro.url.pathname;
     <a class="pill red" href={`${base}#contact`}>
       Talk to us
     </a>
-    <button
-      class="mode sheet-mode"
-      type="button"
-      data-mode
-      aria-pressed="false"
-    >
-      <svg
-        class="moon"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path>
-      </svg>
-      <svg
-        class="sun"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <circle cx="12" cy="12" r="4"></circle>
-        <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
-      </svg>
-      <span>Dark mode</span>
-    </button>
   </div>
 </nav>
 

@@ -1,12 +1,12 @@
 /*
- * The redesigned homepage (feature/redesign). Light first, dark with the
- * navbar's switch ([data-theme="dark"]). Bands alternate down the page; the
- * film, the contact band, the navbar and the footer stay dark in both looks.
+ * The whole site's look: the tokens, the type, the navbar, the footer, the cursor
+ * and the parts the pages share (the homepage's own sections are in home.css).
+ * One look: light and dark are the sections' own grounds (Rami, 2026-12-27).
  */
 
 /* Tokens */
 :root {
-  /* The team's palette (Day, and Night below): background, surface,
+  /* The team's palette: background, surface,
      surface 2, border, text, muted; Chronos Red for buttons and the logo,
      red text for links and red grounds; the poster blue. */
   --bg: #eef3f5;
@@ -19,7 +19,6 @@
   --line-2: #c4d1d7;
   --accent: #9c3231;
   --red: #9c3231;
-  --red-2: #7a2726;
   --brand: #b12129;
   --tint: rgb(156 50 49 / 10%);
   --deep: #0b161d;
@@ -30,40 +29,18 @@
   --pad: clamp(20px, 4vw, 56px);
   --display: "Bricolage Grotesque", system-ui, sans-serif;
   --text: figtree, system-ui, sans-serif;
-  --serif: newsreader, georgia, serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* The network render is drawn in light lines: on a light card it's printed in ink. */
-  --ink-filter: invert(1) hue-rotate(180deg) saturate(1.4);
 
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
-  --bg: #0b161d;
-  --bg-alt: #132430;
-  --card: #132430;
-  --ink: #e3ecef;
-  --ink-2: #e3ecef;
-  --muted: #9db0ba;
-  --line: #34505f;
-  --line-2: #34505f;
-  --accent: #ff6f6a;
-  --red-2: #b12129;
-  --tint: rgb(255 111 106 / 14%);
-  --deep: #0b161d;
-  --mat: #132430;
-  --ink-filter: none;
-
-  color-scheme: dark;
-}
-
-/* The parts that are dark in both looks */
+/* The dark grounds */
 .film,
 .b-deep,
 .bar,
-.sheet-menu,
-.reel-end {
+.sheet-menu {
   --ink: #e3ecef;
   --ink-2: #e3ecef;
   --muted: #9db0ba;
@@ -72,35 +49,8 @@
   --accent: #ff6f6a;
   --card: #132430;
   --tint: rgb(255 111 106 / 16%);
-  --ink-filter: none;
 
   color: var(--ink);
-}
-
-/* A light card on any ground (the program cards and panel) */
-.paper {
-  --ink: #243b49;
-  --ink-2: #243b49;
-  --muted: #56646d;
-  --accent: #9c3231;
-  --card: #fff;
-  --line: #c4d1d7;
-  --line-2: #c4d1d7;
-  --tint: rgb(156 50 49 / 10%);
-
-  background: var(--bg);
-  color: var(--ink);
-}
-
-:root[data-theme="dark"] .paper {
-  --ink: #e3ecef;
-  --ink-2: #e3ecef;
-  --muted: #9db0ba;
-  --accent: #ff6f6a;
-  --card: #132430;
-  --line: #34505f;
-  --line-2: #34505f;
-  --tint: rgb(255 111 106 / 14%);
 }
 
 /* Base */
@@ -214,11 +164,12 @@ section:focus {
   text-wrap: balance;
 }
 
+/* A stressed word is never italic (Rami, 2026-12-26): the same letters, in red. */
+:is(h1, h2, h3, p) em {
+  font-style: normal;
+}
+
 .display em {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
   color: var(--accent);
 }
 
@@ -230,15 +181,6 @@ section:focus {
   color: var(--muted);
 }
 
-.hl {
-  padding: 0 0.25em;
-  border-radius: 4px;
-  background: var(--tint);
-  color: var(--ink);
-  font-weight: 700;
-  box-decoration-break: clone;
-}
-
 /* Pills */
 .pill {
   display: inline-flex;
@@ -248,12 +190,9 @@ section:focus {
   min-height: 46px;
   padding: 0 24px;
   border: 2px solid transparent;
-  border-radius: 999px;
   background: none;
-  font-size: 13px;
+  font-size: 1.02rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -279,7 +218,8 @@ section:focus {
 }
 
 .pill.red:hover {
-  background: var(--red);
+  background: #fff;
+  color: var(--brand);
 }
 
 .pill.line {
@@ -373,8 +313,8 @@ section:focus {
 }
 
 .bar .pill {
-  min-height: 40px;
-  padding: 0 18px;
+  min-height: 44px;
+  padding: 0 20px;
 }
 
 .round {
@@ -396,15 +336,6 @@ section:focus {
 .round svg {
   width: 18px;
   height: 18px;
-}
-
-.mode .sun,
-:root[data-theme="dark"] .mode .moon {
-  display: none;
-}
-
-:root[data-theme="dark"] .mode .sun {
-  display: block;
 }
 
 .menu-btn {
@@ -447,7 +378,7 @@ section:focus {
   background: var(--night);
 }
 
-:root:not([data-theme="dark"]) .film:not(.is-live) {
+.film:not(.is-live) {
   margin: 10px 14px 14px;
   border-radius: 22px;
   overflow: hidden;
@@ -455,21 +386,6 @@ section:focus {
 
 .stage {
   position: relative;
-}
-
-.film-canvas,
-.shade,
-.rail,
-.skipfilm {
-  display: none;
-}
-
-.hero {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: calc(100svh - var(--nav) - 24px);
-  overflow: hidden;
 }
 
 /* The poster is only ever the picture behind the copy, so it takes no
@@ -486,62 +402,8 @@ section:focus {
   object-fit: cover;
 }
 
-.hero::after,
-.shade {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(rgb(11 22 29 / 34%), rgb(11 22 29 / 34%)),
-    linear-gradient(transparent 55%, rgb(11 22 29 / 75%));
-}
-
-.hero-copy {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  padding: 40px var(--pad);
-  text-align: center;
-}
-
 /* The film is bright and busy in the middle: a soft shade under the words
    keeps them easy to read, without darkening the whole picture. */
-.hero-copy::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -12% -18%;
-  background: radial-gradient(
-    closest-side,
-    rgb(11 22 29 / 42%) 40%,
-    transparent
-  );
-  pointer-events: none;
-}
-
-.boxed {
-  display: inline-block;
-  margin: 0;
-  padding: 0.06em 0.34em 0.12em;
-  background: var(--red);
-  color: #fff;
-  font-family: var(--display);
-  font-size: clamp(2.6rem, 6.4vw, 6.6rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
-}
-
-.hero-copy p {
-  max-width: 40ch;
-  margin: 22px auto 0;
-  color: #fff;
-  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
-  font-weight: 600;
-  text-shadow: 0 2px 18px rgb(0 0 0 / 50%);
-}
 
 .ctas {
   display: flex;
@@ -549,311 +411,6 @@ section:focus {
   justify-content: center;
   gap: 12px;
   margin-top: 28px;
-}
-
-.cue {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 26px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  opacity: 0.85;
-}
-
-.cue svg {
-  animation: bob 1.8s ease-in-out infinite;
-}
-
-@keyframes bob {
-  50% {
-    transform: translateY(4px);
-  }
-}
-
-.chapters {
-  display: grid;
-  gap: clamp(40px, 6vw, 80px);
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: clamp(48px, 7vw, 96px) var(--pad);
-  list-style: none;
-}
-
-.chap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(20px, 4vw, 56px);
-  align-items: center;
-}
-
-.chap-still {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 16px;
-}
-
-.tag {
-  display: inline-block;
-  padding: 6px 10px 5px;
-  background: var(--red);
-  color: #fff;
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.chap h2 {
-  max-width: 16ch;
-  margin: 14px 0 0;
-  color: #fff;
-  font-family: var(--display);
-  font-size: clamp(2rem, 4.2vw, 4rem);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-}
-
-.chap p {
-  max-width: 48ch;
-  margin: 14px 0 0;
-  color: rgb(255 255 255 / 90%);
-  font-size: clamp(16px, 1.3vw, 19px);
-}
-
-/* The ending: the name, in dots. As it stands (reduced motion, no
-   JavaScript) the dots are a CSS pattern through the wordmark; playing, a
-   canvas draws them (film.js). */
-.story-mark {
-  height: 0;
-}
-
-.ending {
-  max-width: 1100px;
-  margin: 0 auto;
-  aspect-ratio: 1919 / 512;
-  background: radial-gradient(circle, #ff6f6a 2.2px, transparent 2.7px) 0 0 /
-    6px 6px;
-  mask: url("../../assets/brand/chronos-wordmark-white.svg") center / contain
-    no-repeat;
-}
-
-.ending-dots {
-  display: none;
-}
-
-.ending-text {
-  display: grid;
-  gap: 6px;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 28px var(--pad) clamp(56px, 8vw, 110px);
-}
-
-.ending-text b {
-  color: #fff;
-  font-family: var(--display);
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.ending-text span {
-  max-width: 44ch;
-  color: var(--muted);
-  font-family: var(--serif);
-  font-size: 1.2rem;
-  font-style: italic;
-}
-
-/* The film, playing */
-.film.is-live {
-  height: 660vh;
-  background: var(--bg);
-}
-
-.film.is-live .story-mark {
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 1px;
-}
-
-.film.is-live .stage {
-  position: sticky;
-  top: var(--nav);
-  height: calc(100svh - var(--nav));
-  overflow: hidden;
-  background: var(--night);
-}
-
-:root:not([data-theme="dark"]) .film.is-live .stage {
-  clip-path: inset(10px 14px 14px round 22px);
-}
-
-.film.is-live .film-canvas {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.film.is-live .shade {
-  z-index: 3;
-  display: block;
-}
-
-.film.is-live .hero {
-  position: absolute;
-  inset: 0;
-  min-height: 0;
-  pointer-events: none;
-}
-
-.film.is-live .hero-copy {
-  z-index: 4;
-  pointer-events: auto;
-}
-
-/* Until the film draws its first frame, the poster is the picture behind
-   it; then the canvas takes over (data-film-ready, film.js). */
-.film.is-live .poster img {
-  z-index: 1;
-}
-
-.film.is-live .hero::after,
-.film.is-live[data-film-ready] .poster {
-  display: none;
-}
-
-.film.is-live .chapters {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
-  display: block;
-  max-width: none;
-  padding: 0;
-  pointer-events: none;
-}
-
-.film.is-live .chap {
-  position: absolute;
-  right: var(--pad);
-  bottom: 110px;
-  left: var(--pad);
-  display: block;
-  max-width: 980px;
-  opacity: 0;
-  visibility: hidden;
-}
-
-.film.is-live .chap-still {
-  display: none;
-}
-
-.film.is-live .chap h2 {
-  font-size: clamp(2.2rem, 5.2vw, 5.4rem);
-  text-shadow: 0 4px 30px rgb(0 0 0 / 40%);
-}
-
-.film.is-live .ending {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  max-width: none;
-  margin: 0;
-  aspect-ratio: auto;
-  background: none;
-  mask: none;
-  pointer-events: none;
-}
-
-.film.is-live .ending-dots {
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  image-rendering: pixelated;
-}
-
-.film.is-live .ending-dots.live {
-  pointer-events: auto;
-}
-
-.film.is-live .ending-text {
-  position: absolute;
-  z-index: 4;
-  right: var(--pad);
-  bottom: 40px;
-  left: var(--pad);
-  max-width: none;
-  padding: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.film.is-live .rail {
-  position: absolute;
-  z-index: 4;
-  right: var(--pad);
-  bottom: 28px;
-  left: var(--pad);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  opacity: 0;
-}
-
-.rail button {
-  padding: 8px 0 0;
-  border: 0;
-  background: none;
-  color: rgb(255 255 255 / 72%);
-  font-size: 13px;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-
-.rail button[aria-current] {
-  color: #fff;
-}
-
-.rail i {
-  position: relative;
-  display: block;
-  height: 3px;
-  margin-bottom: 8px;
-  overflow: hidden;
-  background: rgb(255 255 255 / 22%);
-}
-
-.rail i b {
-  position: absolute;
-  inset: 0;
-  background: var(--red);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.film.is-live .skipfilm {
-  position: absolute;
-  z-index: 4;
-  top: 22px;
-  right: calc(var(--pad) + 6px);
-  display: block;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  text-underline-offset: 5px;
-  opacity: 0;
 }
 
 /* I's ticker */
@@ -905,15 +462,6 @@ section:focus {
   background: var(--deep);
 }
 
-.b-red {
-  --ink: #fff;
-  --muted: rgb(255 255 255 / 82%);
-  --accent: #fff;
-
-  background: var(--red);
-  color: #fff;
-}
-
 /* A section's label: its number carries on from the film's chapters */
 .slate {
   display: flex;
@@ -944,15 +492,6 @@ section:focus {
   transform: none;
 }
 
-.b-red .slate,
-.b-red .slate b {
-  color: #fff;
-}
-
-.b-red .slate i {
-  background: rgb(255 255 255 / 40%);
-}
-
 .head-row {
   display: flex;
   flex-wrap: wrap;
@@ -965,95 +504,7 @@ section:focus {
   margin: 0 0 6px;
 }
 
-/* 06 The lab: a reel (Lab.astro, lab.js). By default (a phone, reduced
-   motion, no JavaScript) the track is a row of panels to swipe or scroll.
-   .pinned (a large screen, motion allowed) holds the section on screen
-   while scrolling slides the track sideways. */
-.reel {
-  position: relative;
-}
-
-.reel-pin {
-  padding: clamp(80px, 10vw, 140px) 0 48px;
-}
-
-.reel.pinned {
-  height: 520vh;
-}
-
-.reel.pinned .reel-pin {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  height: 100vh;
-  padding: calc(var(--nav) + 24px) 0 28px;
-  overflow: hidden;
-}
-
-.reel-head {
-  width: 100%;
-}
-
 /* Pinned, the heading shares the screen with the panels: a size smaller. */
-.reel.pinned .reel-head .display {
-  font-size: clamp(2.1rem, 3.8vw, 3.8rem);
-}
-
-.reel-view {
-  margin-top: 28px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-
-.reel-view:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-
-.reel.pinned .reel-view {
-  overflow: visible;
-}
-
-.reel-track {
-  display: flex;
-  gap: 20px;
-  width: max-content;
-  margin: 0;
-  padding: 0 max(var(--pad), calc((100vw - 1320px) / 2 + var(--pad)));
-  list-style: none;
-}
-
-.reel.pinned .reel-track {
-  will-change: transform;
-}
-
-.reel-panel {
-  display: grid;
-  flex: 0 0 min(76vw, 1040px);
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
-  gap: 32px;
-  align-items: center;
-  height: min(54vh, 540px);
-  min-height: 360px;
-  padding: 28px;
-  border: 1px solid var(--line);
-  border-radius: 28px;
-  background: var(--bg-alt);
-  scroll-snap-align: center;
-}
-
-.reel-n {
-  display: block;
-  font-family: var(--display);
-  font-size: clamp(4.5rem, 9vw, 8.5rem);
-  font-weight: 800;
-  line-height: 0.8;
-  color: transparent;
-  -webkit-text-stroke: 2px var(--accent);
-}
 
 .reel-copy h3 {
   margin: 22px 0 10px;
@@ -1074,11 +525,6 @@ section:focus {
   margin: 14px 0 0;
   padding: 0;
   list-style: none;
-}
-
-.reel-more {
-  display: inline-block;
-  margin-top: 16px;
 }
 
 /* The object's ground: a cutting mat, a faint engineering grid. */
@@ -1112,7 +558,6 @@ section:focus {
 
 /* The services and the lab are framed close: each picture already has its
    own air. */
-.reel-panel .reel-obj,
 .svc-grid .reel-obj,
 .svc-stage .reel-obj,
 .exhibit .reel-obj:has([data-spin="lab"]) {
@@ -1138,11 +583,6 @@ section:focus {
 
 .reel-obj:has(canvas.on) img {
   visibility: hidden;
-}
-
-.reel-obj.ink img,
-.reel-obj.ink canvas {
-  filter: var(--ink-filter);
 }
 
 /* A count the lab can state, as the panel's biggest type. */
@@ -1174,166 +614,19 @@ section:focus {
   line-height: 1.3;
 }
 
-/* The last panel: the way in. */
-.reel-end {
-  display: flex;
-  flex: 0 0 min(52vw, 640px);
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 20px;
-  background: var(--deep);
-}
-
-.reel-end-big {
-  margin: 0;
-  font-family: var(--display);
-  font-size: clamp(2rem, 4vw, 3.6rem);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.03em;
-}
-
-.reel-fine {
-  max-width: 40ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
 /* The rail: where the reel is, and a way to jump to a service. */
-.reel-foot {
-  width: 100%;
-  margin-top: 22px;
-}
-
-.reel-rail {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  padding-top: 12px;
-}
-
-.reel-rail::before,
-.reel-rail > i {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: 2px;
-}
-
-.reel-rail::before {
-  background: var(--line-2);
-}
-
-.reel-rail > i {
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.reel-rail button {
-  padding: 6px 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-
-.reel-rail button.on {
-  color: var(--ink);
-}
-
-.reel-rail button.on b {
-  color: var(--accent);
-}
 
 @media (max-width: 900px) {
-  .reel-panel,
-  .reel-end {
-    flex-basis: 84vw;
-  }
-
-  .reel-panel {
-    grid-template-columns: 1fr;
-    grid-template-rows: 46% 1fr;
-    height: auto;
-    min-height: 560px;
-    gap: 18px;
-    padding: 16px;
-  }
-
   .reel-vis {
     order: -1;
-  }
-
-  .reel-n {
-    font-size: 4rem;
   }
 
   .reel-copy h3 {
     margin-top: 12px;
   }
-
-  .reel-rail button {
-    font-size: 0;
-  }
-
-  .reel-rail button b {
-    font-size: 12px;
-  }
-}
-
-/* A short screen (a 1366 × 650 laptop): shorter panels, so the label clears
-   the navbar and the rail stays on screen. */
-@media (max-height: 700px) {
-  .reel-panel {
-    height: 50vh;
-    min-height: 300px;
-  }
-
-  .reel.pinned .reel-pin {
-    padding-top: calc(var(--nav) + 12px);
-  }
-}
-
-/* An exhibit film (src/components/lab/Film.astro): its still, then a canvas */
-.lab-film {
-  position: relative;
-  margin: 0;
-}
-
-.lab-film .lab-film-still,
-.lab-film canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.lab-film-glove[data-glove-ready="true"] .lab-film-still,
-.lab-film-lab[data-lab-ready="true"] .lab-film-still {
-  visibility: hidden;
 }
 
 /* 07 Programs: I's cards, working as tabs */
-.b-red .display em {
-  color: #fff;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin-top: 40px;
-}
 
 .card {
   position: relative;
@@ -1358,29 +651,6 @@ section:focus {
 
 /* A card's mark: its number, its verb, and its place on the path from
    school to industry, filled up to its stage. */
-.card .card-mark {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 14px 18px 16px;
-}
-
-.card-mark b {
-  font-family: var(--display);
-  font-size: clamp(3rem, 5vw, 4.6rem);
-  font-weight: 800;
-  line-height: 0.85;
-  letter-spacing: -0.04em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--accent);
-}
-
-.card-verb {
-  color: var(--ink);
-  font-family: var(--serif);
-  font-size: 1.35rem;
-  font-style: italic;
-}
 
 .card-path {
   display: grid;
@@ -1448,22 +718,8 @@ section:focus {
   outline-offset: 10px;
 }
 
-.panels {
-  display: grid;
-  gap: 26px;
-  margin-top: 26px;
-}
-
 /* As tabs, the four panels share one cell, so the box is as big as the
    largest whichever is shown; the others are there but invisible. */
-.panels.is-tabs > .program {
-  grid-area: 1 / 1;
-}
-
-.panels.is-tabs > .program[hidden] {
-  display: grid;
-  visibility: hidden;
-}
 
 .program {
   display: grid;
@@ -1547,9 +803,6 @@ section:focus {
 }
 
 .prog-poster .prog-poster-line em {
-  font-family: var(--serif);
-  font-weight: 400;
-  letter-spacing: -0.01em;
   color: var(--accent);
 }
 
@@ -1751,15 +1004,6 @@ section:focus {
   }
 }
 
-/* A few words on what a program gives, where its subjects were. */
-.program .program-about {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  color: var(--ink-2);
-  font-size: 15px;
-}
-
 /* Facts and chips */
 .facts {
   display: grid;
@@ -1808,169 +1052,8 @@ section:focus {
   font-weight: 600;
 }
 
-/* 08 Products: the path from idea to company. Five steps on a line, the
-   line red up to the step Chronos's first project stands at, drawn as it
-   comes into view (Products.astro adds .in). On a phone, a timeline. */
-.pd-path {
-  --gap: 28px;
-
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--gap);
-  margin: 48px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pd-path li {
-  position: relative;
-  padding-top: 38px;
-}
-
-/* The line to the next step, and its red fill. */
-.pd-path li:not(:last-child)::before,
-.pd-path li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 9px;
-  left: 20px;
-  height: 2px;
-}
-
-.pd-path li:not(:last-child)::before {
-  right: calc(-1 * var(--gap));
-  background: var(--line-2);
-}
-
-.pd-path li.done::after {
-  width: 0;
-  background: var(--accent);
-  transition: width 0.6s var(--ease);
-}
-
-.pd-path li.done:nth-child(2)::after {
-  transition-delay: 0.5s;
-}
-
-.pd-path.in li.done::after {
-  width: calc(100% + var(--gap) - 20px);
-}
-
-.pd-dot {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--line-2);
-  border-radius: 50%;
-  background: var(--bg);
-  transition:
-    background 0.3s,
-    border-color 0.3s,
-    box-shadow 0.3s;
-}
-
-.pd-path.in li.done .pd-dot {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-
-.pd-path li.here .pd-dot {
-  border-color: var(--accent);
-}
-
-.pd-path.in li.here .pd-dot {
-  background: radial-gradient(var(--accent) 0 4px, var(--bg) 5px);
-  box-shadow: 0 0 0 6px var(--tint);
-  transition-delay: 1.1s;
-}
-
-.pd-n {
-  display: block;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.pd-path h3 {
-  margin: 6px 0;
-  font-family: var(--display);
-  font-size: clamp(1.4rem, 2.2vw, 2rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.pd-path h3 span {
-  color: var(--accent);
-}
-
-.pd-path p {
-  margin: 0;
-  color: var(--ink-2);
-  font-size: 14.5px;
-  line-height: 1.45;
-}
-
 /* "The Sign Language glove is here": a quiet link with an arrow, not a
    tag. */
-.pd-here {
-  display: inline-block;
-  margin-top: 12px;
-  color: var(--accent);
-  font-size: 14px;
-  font-weight: 800;
-  text-decoration: none;
-}
-
-.pd-here::after {
-  content: "→";
-  display: inline-block;
-  margin-left: 6px;
-  transition: transform 0.2s var(--ease);
-}
-
-.pd-here:hover::after {
-  transform: translateX(3px);
-}
-
-@media (max-width: 900px) {
-  .pd-path {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .pd-path li {
-    padding: 0 0 26px 40px;
-  }
-
-  .pd-path li:not(:last-child)::before,
-  .pd-path li:not(:last-child)::after {
-    top: 20px;
-    left: 9px;
-    width: 2px;
-    height: auto;
-  }
-
-  .pd-path li:not(:last-child)::before {
-    right: auto;
-    bottom: 0;
-  }
-
-  .pd-path li.done::after {
-    height: 0;
-    transition: height 0.6s var(--ease);
-  }
-
-  .pd-path.in li.done::after {
-    width: 2px;
-    height: calc(100% - 20px);
-  }
-}
 
 .now {
   display: grid;
@@ -1980,10 +1063,6 @@ section:focus {
   overflow: hidden;
   border-radius: 28px;
   background: var(--bg-alt);
-}
-
-:root[data-theme="dark"] .now {
-  background: var(--card);
 }
 
 .now .txt {
@@ -2008,69 +1087,7 @@ section:focus {
   color: var(--muted);
 }
 
-.now-film {
-  aspect-ratio: 10 / 7;
-}
-
-/* Lock brackets round a picture */
-.locked {
-  position: relative;
-}
-
-.locked .br {
-  position: absolute;
-  inset: 14% 20%;
-  pointer-events: none;
-}
-
-.locked .br i {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--ink-2);
-}
-
-.locked .br i:nth-child(1) {
-  top: 0;
-  left: 0;
-  border-right: 0;
-  border-bottom: 0;
-}
-
-.locked .br i:nth-child(2) {
-  top: 0;
-  right: 0;
-  border-bottom: 0;
-  border-left: 0;
-}
-
-.locked .br i:nth-child(3) {
-  bottom: 0;
-  left: 0;
-  border-top: 0;
-  border-right: 0;
-}
-
-.locked .br i:nth-child(4) {
-  right: 0;
-  bottom: 0;
-  border-top: 0;
-  border-left: 0;
-}
-
 /* 09 People: prints, numbered like the film's frames */
-.people-head {
-  margin-bottom: 44px;
-}
-
-.prints {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 48px 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 
 .print {
   display: grid;
@@ -2078,33 +1095,8 @@ section:focus {
   gap: 4px;
 }
 
-.print .edge {
-  margin-bottom: 2px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.people-more {
-  display: block;
-  width: max-content;
-  margin-top: 10px;
-}
-
 /* The print: a white border, a soft shadow, the portrait in colour (the
    team's portraits share one crop and the brand's blue behind them). */
-.print .photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  margin-bottom: 14px;
-  border: 8px solid var(--card);
-  object-fit: cover;
-  background: var(--card);
-  box-shadow: 0 30px 40px -30px rgb(0 0 0 / 50%);
-}
 
 .print .who {
   font-family: var(--display);
@@ -2118,166 +1110,6 @@ section:focus {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.4;
-}
-
-.print .links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  margin-top: 6px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.print .links a {
-  color: var(--accent);
-  text-underline-offset: 4px;
-}
-
-/* The rest of the team, by name until their portrait arrives: under the
-   prints, in the same columns, each name over a quiet rule. */
-.names {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 28px 24px;
-  margin: 48px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.names .print {
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
-/* Above phone size: four prints to a row (three on narrow tablets), and a
-   shorter last row centred under them, as is the rest of the team by name
-   (Rami, 2026-12-17). Phones keep their row to swipe. */
-@media (min-width: 761px) {
-  .prints,
-  .names {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .prints > .print,
-  .names > .print {
-    flex: 0 0 calc((100% - 3 * 24px) / 4);
-  }
-}
-
-@media (min-width: 761px) and (max-width: 900px) {
-  .prints > .print,
-  .names > .print {
-    flex-basis: calc((100% - 2 * 24px) / 3);
-  }
-}
-
-/* 10 So far: the clock (Clock.astro, clock.js) */
-.clock-in {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(28px, 5vw, 80px);
-  align-items: center;
-}
-
-.clock-now {
-  container-type: inline-size;
-  margin: 36px 0 0;
-}
-
-.clock-now > span,
-.clock-time small {
-  display: block;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-/* Sized by its own column, with room for the days to reach four digits. */
-.clock-time {
-  display: flex;
-  gap: clamp(18px, 6cqi, 40px);
-  margin-top: 14px;
-}
-
-.clock-time b {
-  display: block;
-  font-family: var(--display);
-  font-size: clamp(2.75rem, 18cqi, 7rem);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.92;
-  letter-spacing: -0.04em;
-}
-
-.clock-time small {
-  margin-top: 8px;
-}
-
-.dial {
-  position: relative;
-  justify-self: center;
-  width: min(100%, 72vh, 560px);
-  aspect-ratio: 1;
-}
-
-.dial svg,
-.dial-mark {
-  position: absolute;
-}
-
-.dial svg {
-  z-index: 1;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.dial-mark {
-  top: 26.3%;
-  left: 27%;
-  width: 46%;
-  height: auto;
-  transition: transform 0.2s linear;
-}
-
-.tick {
-  stroke: var(--line-2);
-  stroke-width: 2;
-  stroke-linecap: round;
-  transition: stroke 0.3s;
-}
-
-.tick.hour {
-  stroke-width: 4;
-}
-
-.tick.lit {
-  stroke: var(--red);
-}
-
-:root[data-theme="dark"] .tick.lit {
-  stroke: var(--accent);
-}
-
-.hand {
-  stroke: var(--ink);
-  stroke-linecap: round;
-}
-
-.hand.h {
-  stroke-width: 8;
-}
-
-.hand.m {
-  stroke-width: 5;
-}
-
-.hand.s {
-  stroke: var(--accent);
-  stroke-width: 2;
 }
 
 /* 12 Contact: A's layout on I's dark band, with G's dither and stamp */
@@ -2498,27 +1330,6 @@ section:focus {
 }
 
 /* What the team's Google sign-in is for, under Reach us and Follow. */
-.curtain .footer-team {
-  grid-column: 1 / -1;
-}
-
-.curtain .footer-team p {
-  max-width: 48ch;
-  margin: 0;
-}
-
-/* On a larger screen the long Follow list runs beside Team sign-in, so the
-   wordmark stays on the screen. */
-@media (min-width: 761px) {
-  .curtain .footer-contact > :nth-child(2) {
-    grid-area: 1 / 2 / span 2;
-  }
-
-  .curtain .footer-team {
-    grid-column: 1;
-  }
-}
-
 .curtain h2 {
   margin: 0 0 10px;
   color: var(--m);
@@ -2577,216 +1388,75 @@ section:focus {
   transform-origin: 50% 100%;
 }
 
-/* The lock-on cursor (src/scripts/redesign/cursor.js), as on
-   ramikronbi.com: corner brackets around a dot on the pointer. While it's
-   drawn (data-cursor="on") it replaces the system pointer, except where the
-   page keeps its own: text fields and what you drag. This is the one list
-   of those: the script steps aside wherever the pointer computes to
-   something other than none. Not in Windows' high-contrast mode, which
-   keeps the system pointer (and hides the lock, below). */
-@media (forced-colors: none) {
-  :root[data-cursor="on"],
-  :root[data-cursor="on"]
-    :not(
-      :is(
-        input:not(
-          [type="checkbox"],
-          [type="radio"],
-          [type="submit"],
-          [type="button"]
-        ),
-        textarea,
-        [contenteditable="true"],
-        .exhibit,
-        .svc-panel-vis,
-        .story-over-model,
-        .sb,
-        .sb-dragging
-      ),
-      :is(.exhibit, .svc-panel-vis, .story-over-model, .sb, .sb-dragging) *
-    ) {
-    cursor: none !important;
+/* The cursor (Rami, 2026-12-27: the arrow, with a word): the browser's own
+   pointer with our picture, so it never lags and needs no script. Dark on light
+   grounds, white on dark ones, red over what can be clicked. Text fields keep
+   their text cursor, and what one drags keeps its hand. The small block that
+   names what a click does is src/scripts/redesign/cursor.js. */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    cursor:
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'32'%20height%3D'32'%20viewBox%3D'0%200%2030%2030'%3E%3Cdefs%3E%3Cfilter%20id%3D's'%20x%3D'-30%25'%20y%3D'-30%25'%20width%3D'170%25'%20height%3D'180%25'%3E%3CfeDropShadow%20dx%3D'0'%20dy%3D'1.1'%20stdDeviation%3D'1.1'%20flood-color%3D'%230b161d'%20flood-opacity%3D'.38'%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20filter%3D'url(%23s)'%20d%3D'M5%204.6L24.4%2012L15.9%2015.5L12.4%2024Z'%20fill%3D'%23fff'%20stroke%3D'%23fff'%20stroke-width%3D'4.6'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M5%204.6L24.4%2012L15.9%2015.5L12.4%2024Z'%20fill%3D'%230b161d'%20stroke%3D'%230b161d'%20stroke-width%3D'1.5'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E")
+        3 3,
+      auto;
   }
 
-  :root[data-cursor="on"]
+  html
     :is(
-      input:not(
-        [type="checkbox"],
-        [type="radio"],
-        [type="submit"],
-        [type="button"]
-      ),
-      textarea,
-      [contenteditable="true"]
+      .bar,
+      .sheet-menu,
+      .b-deep,
+      .b-red,
+      .op,
+      .rn,
+      .pg-th .c1,
+      .pg-th .c2,
+      .px-lm,
+      .ti-dl,
+      .ctc-d,
+      .curtain
     ) {
-    cursor: text !important;
+    cursor:
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'32'%20height%3D'32'%20viewBox%3D'0%200%2030%2030'%3E%3Cdefs%3E%3Cfilter%20id%3D's'%20x%3D'-30%25'%20y%3D'-30%25'%20width%3D'170%25'%20height%3D'180%25'%3E%3CfeDropShadow%20dx%3D'0'%20dy%3D'1.1'%20stdDeviation%3D'1.1'%20flood-color%3D'%230b161d'%20flood-opacity%3D'.38'%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20filter%3D'url(%23s)'%20d%3D'M5%204.6L24.4%2012L15.9%2015.5L12.4%2024Z'%20fill%3D'%230b161d'%20stroke%3D'%230b161d'%20stroke-width%3D'4.6'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M5%204.6L24.4%2012L15.9%2015.5L12.4%2024Z'%20fill%3D'%23fff'%20stroke%3D'%23fff'%20stroke-width%3D'1.5'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E")
+        3 3,
+      auto;
+  }
+
+  html
+    :is(
+      a[href],
+      button:not(:disabled),
+      select,
+      summary,
+      label[for],
+      [role="button"],
+      [role="tab"],
+      .all
+    ):is(*, #z) {
+    cursor:
+      url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'32'%20height%3D'32'%20viewBox%3D'0%200%2030%2030'%3E%3Cdefs%3E%3Cfilter%20id%3D's'%20x%3D'-30%25'%20y%3D'-30%25'%20width%3D'170%25'%20height%3D'180%25'%3E%3CfeDropShadow%20dx%3D'0'%20dy%3D'1.1'%20stdDeviation%3D'1.1'%20flood-color%3D'%230b161d'%20flood-opacity%3D'.38'%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20filter%3D'url(%23s)'%20d%3D'M5%204.6L24.4%2012L15.9%2015.5L12.4%2024Z'%20fill%3D'%23fff'%20stroke%3D'%23fff'%20stroke-width%3D'4.6'%20stroke-linejoin%3D'round'%2F%3E%3Cpath%20d%3D'M5%204.6L24.4%2012L15.9%2015.5L12.4%2024Z'%20fill%3D'%23b12129'%20stroke%3D'%23b12129'%20stroke-width%3D'1.5'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E")
+        3 3,
+      pointer;
   }
 }
 
-@media (forced-colors: active) {
-  .lock {
-    display: none;
-  }
-}
-
-/* Its colours are the ground's it's drawn on, which the script copies into
-   --lock-ink, --lock-accent and --lock-card: a band's own --lock-* where it
-   sets them, otherwise its --ink, --accent and --card. On the red bands
-   the cursor is white, with a white tag in red letters; a paper card on
-   them goes back to its own colours. */
-.b-red,
-.curtain {
-  --lock-ink: #fff;
-  --lock-accent: #fff;
-  --lock-card: var(--red);
-}
-
-.paper {
-  --lock-ink: initial;
-  --lock-accent: initial;
-  --lock-card: initial;
-}
-
-.lock {
-  --lock-ink: var(--ink);
-  --lock-accent: var(--accent);
-  --lock-card: var(--card);
-
+.cursor-word {
   position: fixed;
-  z-index: 200;
-  inset: 0;
-  pointer-events: none;
-}
-
-.lock-box,
-.lock-dot {
-  position: fixed;
+  z-index: 210;
   top: 0;
   left: 0;
-  opacity: 0;
-  transition: opacity 0.16s ease;
-  will-change: transform;
-}
-
-.lock[data-show="on"] .lock-box,
-.lock[data-show="on"] .lock-dot {
-  opacity: 1;
-}
-
-.lock-box {
-  width: 22px;
-  height: 22px;
-  color: var(--lock-ink);
-}
-
-.lock-box[data-lock="on"] {
-  color: var(--lock-accent);
-}
-
-.lock-box i {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border: 0 solid currentcolor;
-  transition:
-    width 0.22s var(--ease),
-    height 0.22s var(--ease);
-}
-
-.lock-box[data-lock="on"] i {
-  width: 12px;
-  height: 12px;
-}
-
-.lock-box i:nth-child(1) {
-  top: 0;
-  left: 0;
-  border-top-width: 2px;
-  border-left-width: 2px;
-}
-
-.lock-box i:nth-child(2) {
-  top: 0;
-  right: 0;
-  border-top-width: 2px;
-  border-right-width: 2px;
-}
-
-.lock-box i:nth-child(3) {
-  bottom: 0;
-  left: 0;
-  border-bottom-width: 2px;
-  border-left-width: 2px;
-}
-
-.lock-box i:nth-child(4) {
-  right: 0;
-  bottom: 0;
-  border-right-width: 2px;
-  border-bottom-width: 2px;
-}
-
-.lock-tag {
-  position: absolute;
-  bottom: calc(100% + 4px);
-  left: 0;
-  padding: 2px 7px 3px;
-  border-radius: 4px;
-  background: var(--lock-accent);
-  color: var(--lock-card);
-  font-family: var(--text);
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.2;
+  padding: 7px 10px 8px;
+  background: var(--brand);
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 6px 16px rgb(11 22 29 / 30%);
+  color: #fff;
+  font: 800 13.5px/1 var(--text);
   white-space: nowrap;
-  opacity: 0;
-  transform: translateY(3px);
-  transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
-}
-
-.lock-box[data-lock="on"] .lock-tag:not(:empty) {
-  opacity: 1;
-  transform: none;
-}
-
-.lock-box[data-tag="below"] .lock-tag {
-  top: calc(100% + 4px);
-  bottom: auto;
-  transform: translateY(-3px);
-}
-
-.lock-box[data-tag="below"][data-lock="on"] .lock-tag:not(:empty) {
-  transform: none;
-}
-
-.lock-dot {
-  width: 0;
-  height: 0;
-}
-
-/* At rest one red dot; moved fast, it splits into the red and the blue
-   along the motion (--vx, --vy), and gathers when it stops. */
-.lock-dot::before,
-.lock-dot::after {
-  content: "";
-  position: absolute;
-  top: -2.5px;
-  left: -2.5px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-}
-
-.lock-dot::before {
-  background: var(--blue);
-  transform: translate(calc(var(--vx, 0) * 1px), calc(var(--vy, 0) * 1px));
-}
-
-.lock-dot::after {
-  background: var(--lock-accent);
-  transform: translate(calc(var(--vx, 0) * -1px), calc(var(--vy, 0) * -1px));
+  pointer-events: none;
+  visibility: hidden;
+  transform-origin: 0 0;
+  will-change: transform;
 }
 
 /* The other pages (RedesignPage.astro): the head with its way back, then
@@ -2881,14 +1551,6 @@ section:focus {
 
 .page-head-acts {
   margin-top: 28px;
-}
-
-/* The reel's printing gear, as a page's picture. */
-.page-print {
-  height: 100%;
-  min-height: 0;
-  border: 0;
-  border-radius: 0;
 }
 
 /* A page's body: a facts column beside the words, as the program panel. */
@@ -3369,8 +2031,6 @@ section:focus {
 }
 
 .svc-panel-body h3 em {
-  font-family: var(--serif);
-  font-weight: 400;
   color: var(--accent);
 }
 
@@ -3715,16 +2375,6 @@ details[open] .qa-plus::after {
   background: var(--card);
 }
 
-.prog-vis {
-  display: block;
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 16 / 9;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-}
-
 .prog-body {
   display: flex;
   flex: 1;
@@ -3749,8 +2399,6 @@ details[open] .qa-plus::after {
 }
 
 .prog-headline em {
-  font-family: var(--serif);
-  font-weight: 400;
   color: var(--accent);
 }
 
@@ -3883,8 +2531,6 @@ details[open] .qa-plus::after {
 .project .acts {
   margin-top: 22px;
 }
-
-/* Steps that show where something stands: done, here, still to come. */
 
 /* Still to come: an outline, without its card. */
 .steps-progress li:not(.done, .here) {
@@ -4159,15 +2805,6 @@ details[open] .qa-plus::after {
     display: grid;
   }
 
-  .cards {
-    grid-template-columns: repeat(4, minmax(200px, 1fr));
-    margin: 28px -12px 0;
-    padding: 12px 12px 16px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
   .card {
     scroll-snap-align: start;
   }
@@ -4179,23 +2816,9 @@ details[open] .qa-plus::after {
   .qa-in,
   .page-cta-in,
   .program,
-  .clock-in,
   .now,
-  .chap,
   .contact-grid {
     grid-template-columns: 1fr;
-  }
-
-  .film.is-live .chap {
-    bottom: 96px;
-  }
-
-  .rail button {
-    font-size: 0;
-  }
-
-  .rail button[aria-current] {
-    font-size: 12px;
   }
 
   .curtain-info {
@@ -4224,25 +2847,12 @@ details[open] .qa-plus::after {
     padding: 0 14px;
   }
 
-  .cards {
-    grid-template-columns: repeat(4, 72%);
-  }
-
   .card .img {
     aspect-ratio: 16 / 9;
   }
 
   .cform .two {
     grid-template-columns: 1fr;
-  }
-
-  .prints {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 14px;
-  }
-
-  .print .photo {
-    border-width: 5px;
   }
 
   .print .who {
@@ -4261,11 +2871,7 @@ details[open] .qa-plus::after {
     flex-direction: column;
   }
 
-  :root:not([data-theme="dark"]) .film.is-live .stage {
-    clip-path: inset(8px 8px 10px round 18px);
-  }
-
-  :root:not([data-theme="dark"]) .film:not(.is-live) {
+  .film:not(.is-live) {
     margin: 8px;
   }
 }
@@ -4275,38 +2881,15 @@ details[open] .qa-plus::after {
     scroll-behavior: auto;
   }
 
-  .ticker .track,
-  .cue svg {
+  .ticker .track {
     animation: none;
   }
 
   .slate i,
-  .tick,
-  .dial-mark,
   .stage-path::after,
   .stage-path i,
-  .pd-path li::after,
-  .pd-dot,
   .card {
     transition: none;
-  }
-}
-
-/* ------------------------------------------------------------------------
-   Touch screens and phones. The same site, arranged for a thumb and a small
-   screen; nothing below applies to a desktop with a mouse. Tested in
-   Chromium's phone emulation (Chrome on Android) with WebKit's known
-   behaviour in mind (Safari and Chrome on iOS): the toolbar that shows and
-   hides (dvh), nested scrollers, inputs that zoom under 16 px, and hover
-   that sticks after a tap.
-   ------------------------------------------------------------------------ */
-
-/* The reel's row scrolls sideways only: a vertical swipe over a panel
-   scrolls the page, instead of nudging the row up by its overflow. */
-@media (max-width: 900px), (hover: none) {
-  .reel-view {
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
   }
 }
 
@@ -4427,27 +3010,6 @@ details[open] .qa-plus::after {
   padding-top: 28px;
 }
 
-.sheet-mode {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 0 18px;
-  border: 1.5px solid rgb(255 255 255 / 35%);
-  border-radius: 999px;
-  background: none;
-  color: #fff;
-  font-family: var(--text);
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.sheet-mode svg {
-  width: 18px;
-  height: 18px;
-}
-
 /* A short phone: closer rows, so that the menu fits without scrolling. */
 @media (max-width: 760px) and (max-height: 620px) {
   .sheet-menu > a {
@@ -4563,14 +3125,10 @@ details[open] .qa-plus::after {
 }
 
 /* The programs' pager: phones only (below). */
-.prog-pager {
-  display: none;
-}
 
 @media (max-width: 760px) {
   /* The navbar: the name and the menu; the switch and "Talk to us" are in
      the menu. */
-  .bar-end .mode,
   .bar-end .pill {
     display: none;
   }
@@ -4640,19 +3198,8 @@ details[open] .qa-plus::after {
 
   /* The film: about half the scrolling, and the whole screen, edge to edge,
      as tall as the browser leaves it (dvh follows its toolbar). */
-  .film.is-live {
-    height: 380vh;
-  }
 
-  .film.is-live .stage {
-    height: calc(100svh - var(--nav));
-  }
-
-  :root:not([data-theme="dark"]) .film.is-live .stage {
-    clip-path: none;
-  }
-
-  :root:not([data-theme="dark"]) .film:not(.is-live) {
+  .film:not(.is-live) {
     margin: 0;
     border-radius: 0;
   }
@@ -4660,115 +3207,9 @@ details[open] .qa-plus::after {
   /* What we build: each card at its own height, the picture a fixed shape
      inside it (no rows by percentage, which Safari and Chrome size
      differently), and no count over the picture: the kit says it. */
-  .reel-panel {
-    grid-template-rows: auto auto;
-    align-content: start;
-    align-items: start;
-
-    /* Not the short-laptop rule's 50vh: a phone in a browser is often under
-       700 px tall too, and the card was cut off. */
-    height: auto;
-    min-height: 0;
-    gap: 16px;
-    padding: 12px 12px 20px;
-    border-radius: 22px;
-  }
-
-  .reel-panel .reel-vis {
-    height: min(56vw, 300px);
-    min-height: 0;
-    border-radius: 14px;
-  }
-
-  .reel-panel .reel-stat {
-    display: none;
-  }
 
   .reel-copy {
     padding: 0 6px;
-  }
-
-  .reel-panel .reel-n {
-    font-size: 2.8rem;
-    line-height: 1;
-  }
-
-  .reel-panel .reel-copy h3 {
-    margin: 8px 0 6px;
-    font-size: 1.5rem;
-  }
-
-  .reel-end {
-    padding: 24px 20px;
-  }
-
-  /* Programs: no tabs over a panel. The four programs are one row to swipe,
-     each complete (poster, facts, a few words, buttons), with a pager above
-     that follows the swipe (programs.js). */
-  #programs .cards {
-    display: none;
-  }
-
-  .prog-pager {
-    display: flex;
-    gap: 6px;
-    margin: 24px 0 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .prog-pager a {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: baseline;
-    gap: 6px;
-    padding: 10px 12px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 14%);
-    color: #fff;
-    font-size: 13px;
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .prog-pager b {
-    font-family: var(--display);
-    font-weight: 800;
-  }
-
-  .prog-pager a[aria-current="true"] {
-    background: #fff;
-    color: var(--red);
-  }
-
-  /* Only the current program says its word, so the four fit. */
-  .prog-pager a:not([aria-current="true"]) span {
-    display: none;
-  }
-
-  .panels,
-  .panels.is-tabs {
-    position: relative;
-    display: flex;
-    gap: 12px;
-    margin: 14px calc(-1 * var(--pad)) 0;
-    padding: 0 var(--pad) 6px;
-    overflow: auto hidden;
-    scroll-padding: 0 var(--pad);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-
-  .panels > .program,
-  .panels.is-tabs > .program {
-    flex: 0 0 88%;
-    align-content: start;
-    scroll-snap-align: start;
-  }
-
-  .panels.is-tabs > .program[hidden] {
-    visibility: visible;
   }
 
   /* An index page's list beside its title repeats what follows right under
@@ -4826,27 +3267,10 @@ details[open] .qa-plus::after {
   }
 
   /* People: a row of prints to swipe, not five rows of tall ones. */
-  .prints {
-    display: flex;
-    gap: 14px;
-    margin: 0 calc(-1 * var(--pad));
-    padding: 0 var(--pad) 8px;
-    overflow: auto hidden;
-    scroll-padding: 0 var(--pad);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
 
   .print {
     flex: 0 0 44%;
     scroll-snap-align: start;
-  }
-
-  .names {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 14px;
-    margin-top: 28px;
   }
 
   /* The space's equipment: compact cards, the count beside the name. */
@@ -4867,216 +3291,15 @@ details[open] .qa-plus::after {
   }
 }
 
-@supports (height: 100dvh) {
-  @media (max-width: 760px) {
-    .film.is-live .stage {
-      height: calc(100dvh - var(--nav));
-    }
-  }
-}
-
-/* ------------------------------------------------------------------------
-   Phones: the mobile pass (Rami, 2026-12-14). Everything below is inside
-   a phone-only query, so a desktop looks exactly as before.
-   ------------------------------------------------------------------------ */
-
-/* The film on a phone held upright: a screen set into the page, rounded,
-   with the page round it, and its words on the page under it rather than
-   over the picture. The landing's title, line and buttons, each chapter's
-   words and the ending's "Stay" all sit in the same place under the
-   screen; the chapter rail and "Skip the film" stay on the picture.
-   --below is the room the words need. At the end the screen opens to the
-   whole screen for the name in dots, with "Stay" on it (--end, 0 to 1, is
-   set by film.js as the last shot turns to dots). */
-@media (max-width: 760px) and (max-aspect-ratio: 9/10) {
-  .film.is-live .stage {
-    --gap: 10px;
-    --below: 276px;
-    --screen: calc(100% - var(--below));
-
-    /* The screen's box as it opens: its margin, the room under it, and its
-       corners all go to nothing as --end goes to 1. */
-    --open: calc(1 - var(--end, 0));
-    --edge: calc(var(--gap) * var(--open));
-    --under: calc((var(--below) - var(--gap)) * var(--open));
-    --round: calc(20px * var(--open));
-
-    background: var(--bg);
-  }
-
-  /* The screen's own ground (under the picture, and what the name's dots
-     are drawn on at the end), and a fine edge over it. */
-  .film.is-live .stage::before,
-  .film.is-live .stage::after {
-    content: "";
-    position: absolute;
-    top: var(--edge);
-    left: var(--edge);
-    width: calc(100% - 2 * var(--edge));
-    height: calc(100% - var(--edge) - var(--under));
-    border-radius: var(--round);
-    pointer-events: none;
-  }
-
-  .film.is-live .stage::before {
-    z-index: 1;
-    background: var(--night);
-  }
-
-  .film.is-live .stage::after {
-    z-index: 5;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
-  }
-
-  .film.is-live .film-canvas,
-  .film.is-live .shade,
-  .film.is-live .poster {
-    inset: var(--gap) auto auto var(--gap);
-    width: calc(100% - 2 * var(--gap));
-    height: var(--screen);
-    overflow: hidden;
-    border-radius: 20px;
-  }
-
-  /* The name's dots fill the whole stage and show through the opening
-     screen, so their grid stays put while it opens. */
-  .film.is-live .ending {
-    clip-path: inset(
-      var(--edge) var(--edge) var(--under) var(--edge) round var(--round)
-    );
-  }
-
-  /* No veil over the whole picture: only a little shade where the rail and
-     the skip link sit on it. */
-  .film.is-live .shade {
-    background:
-      linear-gradient(rgb(11 22 29 / 38%), transparent 22%),
-      linear-gradient(transparent 62%, rgb(11 22 29 / 62%));
-  }
-
-  /* The words, on the page under the screen ("Stay" is on the open
-     screen, where it always was). */
-  .film.is-live .hero-copy,
-  .film.is-live .chap {
-    position: absolute;
-    inset: calc(var(--gap) + var(--screen) + 22px) var(--pad) auto var(--pad);
-  }
-
-  :root:not([data-theme="dark"]) .film.is-live .hero-copy,
-  :root:not([data-theme="dark"]) .film.is-live .chap-text {
-    --ink: #243b49;
-    --muted: #56646d;
-  }
-
-  .film.is-live .hero-copy {
-    justify-items: start;
-    padding: 0;
-    text-align: left;
-  }
-
-  .film.is-live .hero-copy::before {
-    display: none;
-  }
-
-  .film.is-live .boxed {
-    font-size: 2.55rem;
-  }
-
-  .film.is-live .hero-copy p {
-    max-width: 34ch;
-    margin: 14px 0 0;
-    color: var(--muted);
-    font-size: 1.04rem;
-    font-weight: 500;
-    line-height: 1.5;
-    text-shadow: none;
-  }
-
-  /* One way in, and one beside it. */
-  .film.is-live .ctas {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    gap: 10px;
-    width: 100%;
-    margin-top: 20px;
-  }
-
-  .film.is-live .ctas .pill {
-    min-height: 46px;
-    padding: 0 18px;
-    letter-spacing: 0.06em;
-    backdrop-filter: none;
-  }
-
-  .film.is-live .ctas .pill:first-child {
-    border-color: var(--brand);
-    background: var(--brand);
-    color: #fff;
-  }
-
-  .film.is-live .ctas .pill:last-child {
-    border-color: var(--ink);
-    background: none;
-    color: var(--ink);
-  }
-
-  /* "Scroll: why here", on the picture's lower edge. */
-  .film.is-live .cue {
-    position: absolute;
-    top: -70px;
-    left: 4px;
-    margin: 0;
-    padding: 8px 14px 8px 12px;
-    border-radius: 999px;
-    background: rgb(11 22 29 / 46%);
-    color: #fff;
-    font-size: 13px;
-    opacity: 1;
-    backdrop-filter: blur(6px);
-  }
-
-  .film.is-live .chap h2 {
-    max-width: 15ch;
-    margin-top: 12px;
-    color: var(--ink);
-    font-size: 2.05rem;
-    text-shadow: none;
-  }
-
-  .film.is-live .chap p {
-    margin-top: 10px;
-    color: var(--muted);
-    font-size: 15.5px;
-    line-height: 1.5;
-  }
-
-  /* The rail and the skip link, on the picture. */
-  .film.is-live .rail {
-    right: calc(var(--gap) + 16px);
-    bottom: calc(var(--below) + 6px);
-    left: calc(var(--gap) + 16px);
-  }
-
-  .film.is-live .skipfilm {
-    top: calc(var(--gap) + 14px);
-    right: calc(var(--gap) + 16px);
-    font-size: 13px;
-  }
-}
-
 /* Cards that are links (Rami, 2026-12-14): What we build, the programs and
    the project in the lab now are each their link as a whole, with a small
    arrow in a corner, rather than an underlined link inside. The link covers
    its card, so the lock-on cursor frames the card and focus rings it; its
    words stay for screen readers. A card's own buttons sit above it. */
-.reel-panel,
-.panels > .program,
 .now {
   position: relative;
 }
 
-.reel-panel .reel-more,
-.program .prog-full,
 .now .acts .more {
   position: absolute;
   z-index: 3;
@@ -5087,8 +3310,6 @@ details[open] .qa-plus::after {
   font-size: 0;
 }
 
-.reel-panel .reel-more::before,
-.program .prog-full::before,
 .now .acts .more::before {
   content: "";
   position: absolute;
@@ -5107,18 +3328,7 @@ details[open] .qa-plus::after {
   transition: background-color 0.2s;
 }
 
-:root[data-theme="dark"] .reel-panel .reel-more::before,
-:root[data-theme="dark"] .program .prog-full::before,
-:root[data-theme="dark"] .now .acts .more::before {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3ecef' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
-      center / 18px no-repeat,
-    var(--card);
-}
-
 @media (hover: hover) {
-  .reel-panel .reel-more:hover::before,
-  .program .prog-full:hover::before,
   .now .acts .more:hover::before {
     background:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
@@ -5130,8 +3340,6 @@ details[open] .qa-plus::after {
 
 /* The focus ring inside the card: the lab-now card clips what's outside its
    edge. */
-.reel-panel .reel-more:focus-visible,
-.program .prog-full:focus-visible,
 .now .acts .more:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -3px;
@@ -5145,92 +3353,13 @@ details[open] .qa-plus::after {
 
 /* People: each link a small round button with its site's icon (the
    link's name is its label). */
-.print .links {
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.print .links a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow:
-    0 0 0 1px var(--line),
-    0 6px 14px -10px rgb(11 22 29 / 45%);
-  color: var(--ink);
-  font-size: 0;
-  line-height: 0;
-  text-decoration: none;
-  transition:
-    background-color 0.2s,
-    color 0.2s;
-}
-
-.print .links a:hover {
-  background: var(--brand);
-  color: #fff;
-}
-
-.print .links a:active {
-  background: var(--tint);
-}
-
-.print .links svg {
-  display: block;
-  width: 18px;
-  height: 18px;
-}
 
 @media (max-width: 760px) {
-  /* Cards that are links: a phone's cards are a little rounder-cornered. */
-  .reel-panel .reel-more,
-  .program .prog-full {
-    border-radius: 22px;
-  }
-
-  /* What we build: a little more room under the words. */
-  .reel-panel {
-    padding-bottom: 22px;
-  }
-
-  .reel-panel .reel-copy p {
-    margin-top: 2px;
-  }
-
   /* Programs: the four, one under the other, each a short card: its
      label, its name, who it's for, a line, and its place on the path. The
      facts, the words on what it gives and the other buttons are on its
      page; only a sign-up stays, as the one button. Nothing to swipe, so
      no pager. */
-  .prog-pager {
-    display: none;
-  }
-
-  .panels,
-  .panels.is-tabs {
-    display: grid;
-    gap: 12px;
-    margin: 28px 0 0;
-    padding: 0;
-    overflow: visible;
-    scroll-snap-type: none;
-  }
-
-  .panels > .program,
-  .panels.is-tabs > .program {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    padding: 22px 20px;
-    border-radius: 22px;
-    background: var(--card);
-    box-shadow: 0 18px 30px -24px rgb(0 0 0 / 55%);
-  }
 
   .program .prog-poster,
   .program .info {
@@ -5239,9 +3368,7 @@ details[open] .qa-plus::after {
 
   .program .prog-poster-n,
   .program .prog-poster-line,
-  .program .facts,
-  .program .program-about,
-  .program .prog-ask {
+  .program .facts {
     display: none;
   }
 
@@ -5346,8 +3473,6 @@ details[open] .qa-plus::after {
      section numbers, no frame numbers on the people, no giant outlined
      numbers, and the questions unnumbered. */
   .slate b,
-  .print .edge,
-  .reel-panel .reel-n,
   .prog-poster-n,
   .qa-n {
     display: none;
@@ -5355,10 +3480,6 @@ details[open] .qa-plus::after {
 
   .qa-list summary {
     grid-template-columns: minmax(0, 1fr) 28px;
-  }
-
-  .reel-panel .reel-copy h3 {
-    margin-top: 4px;
   }
 
   /* Shorter: no ticker after the film, and Services names its work once
@@ -5370,26 +3491,12 @@ details[open] .qa-plus::after {
     display: none;
   }
 
-  /* One accent a page: the serif italic word stays in the page's title; a
-     section's heading is set in one face. */
-  h2.display em {
-    color: inherit;
-    font-family: inherit;
-    font-style: inherit;
-    font-weight: inherit;
-    letter-spacing: inherit;
-  }
-
   /* Small text links get a thumb-sized place to land, without moving. */
   .more,
   .page-trail a {
     display: inline-block;
     margin-block: -10px;
     padding-block: 10px;
-  }
-
-  .reel-rail button {
-    min-height: 44px;
   }
 
   /* The form's note for browsers without JavaScript, once the form has
@@ -5576,10 +3683,9 @@ details[open] .qa-plus::after {
     order: 2;
     margin-top: 6px;
     color: var(--ink);
-    font-family: var(--serif);
-    font-size: 1.45rem;
-    font-style: italic;
-    line-height: 1.25;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.35;
   }
 
   .prog-areas-h {
@@ -5636,13 +3742,6 @@ details[open] .qa-plus::after {
         center / 16px no-repeat,
       var(--card);
     box-shadow: 0 0 0 1px var(--line);
-  }
-
-  :root[data-theme="dark"] .mini::after {
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3ecef' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7M9 7h8v8'/%3E%3C/svg%3E")
-        center / 16px no-repeat,
-      var(--card);
   }
 
   /* The Programs page: each program a short card that opens its page, as
@@ -6459,10 +4558,6 @@ details[open] .qa-plus::after {
 .post:focus-visible {
   outline-color: var(--blue);
   outline-offset: 2px;
-}
-
-:root[data-theme="dark"] .b-alt .post {
-  background: var(--bg);
 }
 
 .post img {

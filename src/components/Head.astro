@@ -2,24 +2,16 @@
 // Everything in <head>: title and description, canonical URL, link previews
 // (Open Graph, Twitter), structured data, fonts and icon. On the home page it
 // also sends old `#` addresses (such as /#programs/01) to their new page.
-import spaceGrotesk from "../assets/fonts/space-grotesk-latin.woff2?url";
-import dmMono from "../assets/fonts/dm-mono-400-latin.woff2?url";
 import { OLD_HASHES, ROUTES, route as pageNamed } from "../data/routes.js";
 import { ORGANIZATION, pageMeta, structuredData } from "../data/seo.js";
 import { X_HANDLE } from "../data/identity.js";
 import OG_CARDS from "../data/og-cards.json";
 
 // Props: route, the page from src/data/routes.js (none for the 404 page).
-// The redesigned homepage (feature/redesign) also passes: theme, the look a
-// first visit gets (light unless it says "dark"); fonts, the font files to
-// preload; and inPageHashes, its own section names, which stay on the page
+// The redesigned homepage (feature/redesign) also passes: fonts, the font
+// files to preload; and inPageHashes, its own section names, which stay on the page
 // instead of redirecting to the old pages of the same name.
-const {
-  route,
-  theme: firstTheme = "light",
-  fonts = [spaceGrotesk, dmMono],
-  inPageHashes = [],
-} = Astro.props;
+const { route, fonts = [], inPageHashes = [] } = Astro.props;
 const meta = pageMeta(route);
 const fontFiles = [...fonts].map(String);
 const site = Astro.site ?? new URL(Astro.url.origin);
@@ -60,17 +52,9 @@ const hashes = Object.fromEntries(
 const redirect =
   route?.name === "home" &&
   `(function(){var m=${JSON.stringify(hashes)};function go(){var h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}if(!Object.prototype.hasOwnProperty.call(m,h))return;var p=m[h];if(p===location.pathname)history.replaceState(null,"",p);else location.replace(p)}go();addEventListener("hashchange",go)})();`;
-
-// The visitor's light or dark choice (scripts/chrome.js, startTheme), applied
-// before the page paints so it doesn't flash; a first visit gets light.
-// ?theme=light or ?theme=dark in the address sets it too, for sharing a look.
-// data-theme is always set: the old pages' styles read "light", the
-// redesign's read "dark".
-const theme = `(function(){var d=document.documentElement,t="${firstTheme}";try{var q=new URLSearchParams(location.search).get("theme");if(q==="light"||q==="dark")localStorage.setItem("chronos-theme",q);var s=localStorage.getItem("chronos-theme");if(s==="light"||s==="dark")t=s}catch(e){}d.setAttribute("data-theme",t)})();`;
 ---
 
 {redirect && <script is:inline set:html={redirect} />}
-<script is:inline set:html={theme} />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="theme-color" content="#0b161d" id="theme-color" />

@@ -7,11 +7,9 @@
 // find each page from every other, which the navbar's links to the
 // homepage's sections don't give them), and how to reach it (email,
 // WhatsApp, the address on a map, and the profiles, marked rel="me" like
-// structured data's sameAs). Under them, what the "Chronos" Google sign-in is
-// for, and in the legal line the privacy policy: Google's brand verification
-// of that sign-in asks the homepage for both. Where the footer is taller than
-// the screen,
-// it's a plain block at the end instead.
+// structured data's sameAs), and in the legal line the privacy policy, which
+// says what the team's Google sign-in is for. Where the footer is taller than
+// the screen, it's a plain block at the end instead.
 import {
   CITY,
   EMAIL,
@@ -26,8 +24,6 @@ import { PROGRAMS } from "../../data/redesign.js";
 import { url } from "../../data/routes.js";
 
 const year = new Date().getFullYear();
-// The team's internal tools sign in there (chronosleb/office).
-const TEAM_SIGN_IN = "https://accounts.chronosleb.com/";
 const PAGES = [
   [url("about"), "Our story"],
   [url("space"), "The space"],
@@ -95,14 +91,6 @@ const PROGRAM_LINKS = [
               </li>
             ))}
           </ul>
-        </div>
-        <div class="footer-team">
-          <h2>Team sign-in</h2>
-          <p>
-            “Continue with Google” at{" "}
-            <a href={TEAM_SIGN_IN}>accounts.chronosleb.com</a> is only for the
-            Chronos team’s internal tools.
-          </p>
         </div>
       </div>
       <div class="curtain-legal">

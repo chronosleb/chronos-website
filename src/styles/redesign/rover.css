@@ -1,45 +1,24 @@
 @import url("./curriculum.css");
 
 /* The rover story (RoverStory.astro) inside the redesign's frame: its own
-   dark styles (rover-experience.css, with tokens.css for their colours), set
+   dark styles (rover-experience.css, with tokens.css for their layout), set
    in the redesign's type and measured from its navbar. */
 .rover-program-page {
   --font-sans: var(--display);
   --font-mono: var(--text);
   --header-h: var(--nav);
 
-  /* The team's palette (Night), over the old site's shades: grounds,
-     text and muted, the reds, and rules in the palette's border or muted. */
-  --color-night-deep: #0b161d;
+  /* The team's palette (Night): grounds, text and muted, the reds, and rules
+     in the palette's border or muted. */
+  color-scheme: dark;
+
+  --color-on-red: #e3ecef;
+  --color-blue: #3c82a2;
+  --color-story-loader-track: #3c82a244;
   --color-night: #0b161d;
-  --color-panel: #0b161d;
-  --color-exhibit-ground: #0b161d;
-  --color-surface: #132430;
   --color-night-veil: #0b161df5;
-  --color-header-ground: #0b161df2;
   --color-text: #e3ecef;
-  --color-text-body: #e3ecef;
-  --color-text-intro: #e3ecef;
-  --color-text-quiet: #9db0ba;
-  --color-text-muted: #9db0ba;
-  --color-text-label: #9db0ba;
-  --color-text-caption: #9db0ba;
-  --color-text-faint: #9db0ba;
-  --color-text-note: #9db0ba;
-  --color-text-role: #9db0ba;
   --color-red: #b12129;
-  --color-red-hover: #9c3231;
-  --color-red-text: #ff6f6a;
-  --color-red-soft: #ff6f6a;
-  --color-red-number: #ff6f6a;
-  --color-invalid: #ff6f6a;
-  --color-rule-faint: #34505f;
-  --color-rule: #34505f;
-  --color-rule-firm: #34505f;
-  --color-rule-strong: #9db0ba;
-  --color-link-underline: #9db0ba;
-  --color-field-border: #34505f;
-  --color-field-border-hover: #9db0ba;
   --color-story-eyebrow: #9db0ba;
   --color-story-tagline: #e3ecef;
   --color-story-copy: #9db0ba;
@@ -65,11 +44,6 @@
   --color-story-selection-note: #9db0ba;
   --color-story-selection-ground: #0b161dcc;
   --color-story-loading: #9db0ba;
-  --color-story-section-label: #9db0ba;
-  --color-story-after-text: #9db0ba;
-  --color-story-lead: #e3ecef;
-  --color-story-metaphor: #9db0ba;
-  --color-story-outcome-title: #e3ecef;
 }
 
 /* The first chapter's title, an h2 now (the page's head has the h1), at
