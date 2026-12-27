@@ -157,24 +157,18 @@ small red text that is below the 4.5:1 contrast ratio) are listed in its
 ```
 src/pages/          one file per page (index.astro, about.astro, programs/[slug].astro, ...),
                     plus 404.astro, robots.txt.js and llms.txt.js
-src/layouts/        BaseLayout.astro: the frame of every page and the global styles
-src/components/     Head, Header, Footer, Toast
-  lab/              page sections: Masthead, SectionHead, Title, LabLink, Cta, Exhibit,
-                    ProgramCards, Person, ContactForm, ...
-  rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
-  journey/          the homepage journey: a film that scrolling plays
-  redesign/         feature/redesign only: the redesigned homepage (Film, Lab, Programs,
-                    Products, People, Contact) and its Header and Footer, framed by
-                    src/layouts/RedesignLayout.astro; its scripts in src/scripts/redesign/,
-                    styles in src/styles/redesign/, content in src/data/redesign.js
-src/scripts/        browser code the components start: chrome.js, lab-controls.js,
-                    films.js (exhibit films), journey.js and
-                    journey-film.js (the homepage film), programs-explorer.js and
-                    exhibit-film.js (the Programs exhibits), toast.js
+src/layouts/        RedesignLayout.astro (the homepage) and RedesignPage.astro (every other page)
+src/components/     Head, and by place:
+  home/             the homepage's sections: Opening, Lab, Programs, Products, People, ...
+  redesign/         what the pages share: Header, Footer, PageHead, PageCta, QA, ...
+  rover/            the Pre-University page's rover story and its ten sessions
+  lab/              Title, Arrow and Exhibit
+src/scripts/        browser code the components start: home/ (the homepage), redesign/
+                    (the navbar, scrolling, the cursor), the rover story and the contact form
 src/data/           the facts: programs, people, equipment, services, rover, journey; every page's
                     URL (routes.js); titles and structured data (seo.js)
-src/styles/         fonts.css, tokens.css (colours, type sizes, layout constants) and the
-                    global stylesheets, in the order BaseLayout imports them
+src/styles/         redesign/ (redesign.css has the tokens and the shared parts, home.css
+                    the homepage) and the rover story's own
 src/assets/         logo, fonts and the pre-rendered films' frames (journey/, exhibits/
                     and rover-story/; hashed file names when built); on
                     feature/redesign also brand/ (SVG marks) and people/ (portraits)
@@ -194,15 +188,14 @@ docs/               architecture, the refactor plan, going live, decisions (docs
 ### Changing things
 
 - **Text on a page:** the page's file in `src/pages/`, or the section's
-  component in `src/components/lab/`.
+  component in `src/components/`.
 - **Facts** (programs, team, equipment, services): `src/data/`. Every page,
   the structured data and `llms.txt` update together.
 - **A new page:** add it to `src/data/routes.js` and create its file in
   `src/pages/`; the navigation, sitemap and tests pick it up.
-- **Styles:** `src/styles/`. Colours, type sizes and layout constants are
-  tokens in `src/styles/tokens.css`; the rules use them, not raw values. The
-  light theme is a second set of colour values there; on `feature/redesign`
-  it's the first look on every page, and the header's switch turns dark on.
+- **Styles:** `src/styles/`. Colours, fonts and layout constants are tokens
+  at the top of `src/styles/redesign/redesign.css`; the rules use them, not raw values. The
+  site has one look: there is no light and dark switch.
   Only an owner-approved UI change may alter how pages look.
 
 More detail: [`docs/architecture.md`](docs/architecture.md). The official
