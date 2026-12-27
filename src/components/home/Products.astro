@@ -1,0 +1,65 @@
+---
+// We incubate ideas until they are products: a bulb, the oldest sign for an idea,
+// gets a lamp built around it, and the title stands in its light. The bulb and
+// the words "your idea" are red; the rest is ours. The light is a second copy of
+// the words on a light ground, cut to the beam.
+import { INCUBATE } from "../../data/home.js";
+---
+
+<section class="px px-lm" id="products" aria-labelledby="prod-h">
+  <div class="say dk">
+    <h2 id="prod-h">
+      From <b>your idea</b> to a product.
+    </h2>
+    <p>{INCUBATE}</p>
+    <p class="acts">
+      <a class="go" href="#contact" data-topic="Product development">
+        Bring your idea
+      </a>
+    </p>
+  </div>
+  <div class="lit" aria-hidden="true">
+    <div class="say">
+      <h2>
+        From <b>your idea</b> to a product.
+      </h2>
+      <p>{INCUBATE}</p>
+      <p class="acts">
+        <span class="go">Bring your idea</span>
+      </p>
+    </div>
+  </div>
+  <svg class="lamp" viewBox="0 0 400 440" aria-hidden="true">
+    <g class="pt base">
+      <path d="M236 440Q236 416 260 416H376Q400 416 400 440Z" />
+    </g>
+    <g class="pt arm1">
+      <path class="rod" d="M322 414L372 250" />
+    </g>
+    <g class="pt arm2">
+      <path class="rod" d="M372 250L214 104" />
+      <circle cx="372" cy="250" r="17" />
+      <circle class="dot" cx="372" cy="250" r="6" />
+    </g>
+    <g class="bulb">
+      <path
+        class="ray"
+        d="M34 170L10 179M47 107L27 91M88 88L85 62M59 205L43 225M108 209L112 235"
+      />
+      <circle class="b" cx="92" cy="149" r="37" />
+      <path class="b" d="M106 116L146 122L152 139L124 166Z" />
+      <path
+        class="screw"
+        d="M146 120L172 111M150 131L176 122M154 142L180 133"
+      />
+    </g>
+    <g class="pt shade0">
+      <path d="M70 74L172 66Q208 66 220 98Q230 130 206 154L124 220Z" />
+      <path d="M196 74L226 62L246 112L216 126Z" />
+    </g>
+  </svg>
+</section>
+<script>
+  import { arrive } from "../../scripts/home/arrive.js";
+  arrive(".px-lm", 0.45);
+</script>

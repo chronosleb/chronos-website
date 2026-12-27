@@ -1,6 +1,6 @@
 # Portraits
 
-The People section of the homepage (`src/components/redesign/People.astro`)
+The People section of the homepage (`src/components/home/People.astro`)
 and the team on Our story (`src/pages/about.astro`) show the people whose
 portrait is here first; everyone else follows by name only, with no
 placeholder, until their file is added (Rami, 2026-12-17).

@@ -1,0 +1,64 @@
+---
+// What the lab builds. Nobody has to find anything: scrolling brings one machine
+// after the other and makes it work, and the names at the left lead to each. The
+// last part, product incubation, starts as a drawing and becomes the real thing.
+import drawing from "../../assets/home/glove-drawing.webp?url";
+import { LAB_PARTS } from "../../data/home.js";
+---
+
+<section class="lb rn rn-sc" id="lab" aria-labelledby="lab-h" tabindex="-1">
+  <div class="pin">
+    {LAB_PARTS.map((s, i) => (
+      <article
+        class={`pane r${i === 4 ? 5 : i}${s.words[1] ? " two" : ""}`}
+        data-m={s.exhibit}
+        data-d={s.exhibit === "glove" ? drawing : undefined}
+      >
+        {i ? (
+          <p class="ti" aria-hidden="true">
+            What we build in the lab
+          </p>
+        ) : (
+          <h2 class="ti" id="lab-h">
+            What we build in the lab
+          </h2>
+        )}
+        <ol aria-label="Go to">
+          {LAB_PARTS.map((n, j) => (
+            <li class={j === i ? "on" : ""}>
+              <button
+                type="button"
+                data-i={j}
+                aria-current={j === i ? "true" : undefined}
+              >
+                {n.name}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p class="word" aria-hidden="true">
+          {s.words.map((w) => (
+            <span>{w}</span>
+          ))}
+        </p>
+        <canvas aria-hidden="true"></canvas>
+        <div class="say">
+          <h3 class="vh">{s.name}</h3>
+          <p>{s.note}</p>
+          <p>
+            <a class="btn" href="#contact" data-topic={s.topic}>
+              {s.ask}
+            </a>{" "}
+            <a class="mo" href={s.more[1]}>
+              {s.more[0]}
+            </a>
+          </p>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+<script>
+  import { startLab } from "../../scripts/home/lab.js";
+  startLab();
+</script>

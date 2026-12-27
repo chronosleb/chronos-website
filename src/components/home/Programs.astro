@@ -1,0 +1,51 @@
+---
+// The three ways in for students, each with a real picture of something built
+// in the lab (the rover's is a 3D render). A whole panel is its link.
+import { Image } from "astro:assets";
+import drone from "../../assets/work/fpv-drone-1.jpg";
+import robot from "../../assets/work/landmine-robot-2.jpg";
+import rover from "../../assets/home/rover-finished.jpg";
+import { STUDENT_PROGRAMS } from "../../data/home.js";
+
+const pictures = [rover, drone, robot];
+---
+
+<section class="pg pg-th" id="programs" aria-labelledby="programs-h">
+  <h2 id="programs-h">Three programs for students.</h2>
+  <div class="cols">
+    {STUDENT_PROGRAMS.map((p, i) => (
+      <article class={`all c${i}`}>
+        <h3>
+          {p.name[0]} <br />
+          {p.name[1]}
+        </h3>
+        <p class="ln">{p.line}</p>
+        <div class="pc ph">
+          <Image
+            src={pictures[i]}
+            alt=""
+            widths={[480, 800]}
+            sizes="(max-width: 760px) 40vw, 34vw"
+            format="webp"
+          />
+        </div>
+        <p class="in">
+          <b>{p.who}</b>
+          <span data-ends={p.ends} data-after={p.after}>
+            {p.when}
+          </span>
+        </p>
+        <p>
+          <a class="go" href={p.link[1]}>
+            {p.link[0]}
+          </a>
+        </p>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  import { startDates } from "../../scripts/home/dates.js";
+  startDates();
+</script>

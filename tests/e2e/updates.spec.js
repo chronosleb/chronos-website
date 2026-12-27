@@ -57,7 +57,7 @@ test("the homepage shows the same row as a section, its pictures loaded as it ne
   await expect(link).toHaveAttribute("aria-current", "true");
   const section = page.locator("#updates");
   await expect(section.locator("h2")).toBeInViewport();
-  const cards = section.locator(".post");
+  const cards = section.locator("a.it");
   await expect(cards).toHaveCount(CARDS.length);
   for (const [i, card] of CARDS.entries())
     await expect(cards.nth(i)).toHaveAttribute("href", card.href);
