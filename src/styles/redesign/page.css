@@ -1,0 +1,841 @@
+/* The pages under the homepage, as they are now (Rami, 2026-12-27: short, clear,
+   useful to somebody who looks for details): what one needs first on the first
+   screen, one message a section, answers open, one way in at the end. */
+.hs-build,
+.hs-sessions,
+.hs-choices,
+.page-answers,
+.page-join {
+  position: relative;
+  scroll-margin-top: var(--nav);
+}
+
+:is(.hs-build, .hs-sessions, .hs-choices, .page-answers, .page-join)
+  :is(h1, h2, h3, p, ol, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:is(.hs-build, .hs-sessions, .hs-choices, .page-answers, .page-join)
+  :is(h1, h2, h3) {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+
+:is(.hs-build, .hs-sessions, .hs-choices, .page-answers, .page-join) p {
+  text-wrap: pretty;
+}
+
+:is(.hs-sessions, .hs-choices, .page-answers, .page-join) h2 {
+  font-size: clamp(2.3rem, 4.4vw, 4.2rem);
+}
+
+:is(.hs-build, .page-join) .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+:is(.hs-build, .page-join) .go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 2px solid var(--brand);
+  background: var(--brand);
+  color: #fff;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.16s var(--ease);
+}
+
+:is(.hs-build, .page-join) .go.ln {
+  border-color: #fff;
+  background: none;
+}
+
+:is(.hs-build, .page-join) .go:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  :is(.hs-build, .page-join) .go:hover {
+    border-color: #fff;
+    background: #fff;
+    color: #0b161d;
+  }
+}
+
+/* The high school program: the rover that is put together */
+.hs-build {
+  height: 360svh;
+  background: #0b161d;
+  color: #fff;
+}
+
+.hs-build .pin {
+  position: sticky;
+  top: var(--nav);
+  height: calc(100svh - var(--nav));
+  min-height: 560px;
+  overflow: hidden;
+}
+
+.hs-build canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hs-build canvas:focus-visible {
+  outline-offset: -6px;
+}
+
+/* Where the rover stands: on the first screen, and beside the steps. */
+.hs-build .slot {
+  position: absolute;
+  inset: 5% 2% 6% 49%;
+  pointer-events: none;
+}
+
+.hs-build .slot.b {
+  inset: 3% 2% 5% 36%;
+}
+
+/* The drawing, until the canvas has drawn it. */
+.hs-build picture img {
+  position: absolute;
+  inset: 5% 2% 6% 49%;
+  width: 49%;
+  height: 89%;
+  object-fit: contain;
+}
+
+.hs-build.drawn picture {
+  display: none;
+}
+
+.hs-build .first {
+  position: absolute;
+  inset: 0 auto 0 var(--pad);
+  display: flex;
+  width: min(46%, 640px);
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hs-build .tr {
+  margin-bottom: 18px;
+  color: #9db0ba;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.hs-build .tr a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+.hs-build h1 {
+  font-size: clamp(2.7rem, 5.5vw, 5.4rem);
+}
+
+.hs-build .ld {
+  max-width: 34ch;
+  margin-top: 18px;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hs-build dl {
+  display: grid;
+  margin: clamp(18px, 3.4svh, 34px) 0;
+}
+
+.hs-build dl div {
+  display: grid;
+  grid-template-columns: 5.2em 1fr;
+  padding: 9px 0;
+  border-top: 1px solid #34505f;
+}
+
+.hs-build dl div:last-child {
+  border-bottom: 1px solid #34505f;
+}
+
+.hs-build dt {
+  color: #9db0ba;
+}
+
+.hs-build dd {
+  font-weight: 700;
+}
+
+.hs-build .steps li {
+  position: absolute;
+  top: 50%;
+  left: var(--pad);
+  width: min(36%, 520px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(-50% + 14px));
+  transition:
+    opacity 0.25s,
+    transform 0.4s var(--ease),
+    visibility 0.25s;
+}
+
+.hs-build .steps li.on {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+}
+
+.hs-build .steps h2 {
+  font-size: clamp(2.8rem, 5.8vw, 6rem);
+}
+
+.hs-build .steps p {
+  max-width: 28ch;
+  margin-top: 18px;
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hs-build .steps .tn {
+  color: #9db0ba;
+  font-size: 1rem;
+}
+
+.hs-build.done .pin {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.hs-build.done .pin:active {
+  cursor: grabbing;
+}
+
+.hs-build .tags p {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hs-build .tags i {
+  position: absolute;
+  height: 1.5px;
+  background: #9db0ba;
+  transform-origin: 0 50%;
+}
+
+/* The ten sessions: all by name on the light half, the film of one on the dark */
+.hs-sessions {
+  height: calc(100svh + 10 * 24svh);
+  background: linear-gradient(90deg, #e3ecef 42%, #0b161d 42%);
+  color: #0b161d;
+}
+
+.hs-sessions .pin {
+  position: sticky;
+  top: var(--nav);
+  display: grid;
+  grid-template-columns: 42% 58%;
+  height: calc(100svh - var(--nav));
+  min-height: 540px;
+}
+
+.hs-sessions .ls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 3.4svh, 34px);
+  padding: 0 clamp(20px, 3vw, 48px) 0 var(--pad);
+}
+
+.hs-sessions ol button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2em 1fr auto;
+  align-items: baseline;
+  width: 100%;
+  padding: clamp(5px, 1.05svh, 11px) 0;
+  border: 0;
+  border-top: 1px solid #c4d1d7;
+  background: none;
+  color: #56646d;
+  font: 600 1rem/1.3 var(--text);
+  text-align: left;
+}
+
+.hs-sessions ol li:last-child button {
+  border-bottom: 1px solid #c4d1d7;
+}
+
+.hs-sessions ol b {
+  font: 800 clamp(1.15rem, 1.7vw, 1.55rem) / 1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.hs-sessions ol [aria-current] {
+  color: #0b161d;
+}
+
+.hs-sessions ol [aria-current] .n {
+  color: #9c3231;
+  font-weight: 800;
+}
+
+.hs-sessions ol [aria-current]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: #9c3231;
+}
+
+@media (hover: hover) {
+  .hs-sessions ol button:hover {
+    color: #0b161d;
+  }
+}
+
+.hs-sessions .st {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  color: #fff;
+}
+
+.hs-sessions .fr {
+  position: relative;
+  width: min(100%, calc((100svh - var(--nav) - 210px) / 0.7));
+  margin: 0 auto;
+  aspect-ratio: 800 / 560;
+}
+
+.hs-sessions .fr img,
+.hs-sessions .fr canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hs-sessions .fr canvas {
+  visibility: hidden;
+}
+
+.hs-sessions.plays .fr canvas {
+  visibility: visible;
+}
+
+.hs-sessions.plays .fr img {
+  visibility: hidden;
+}
+
+.hs-sessions .ph {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  color: #9db0ba;
+  font-weight: 600;
+  text-align: center;
+}
+
+.hs-sessions .tx {
+  display: grid;
+  padding: 44px clamp(20px, 4vw, 64px) 0;
+}
+
+.hs-sessions.live article {
+  grid-area: 1 / 1;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hs-sessions.live article.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s;
+}
+
+.hs-sessions.live article img {
+  display: none;
+}
+
+.hs-sessions .ln {
+  max-width: 34ch;
+  margin: 0 auto;
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+@media (min-width: 901px) {
+  /* The list says the name and the day already. */
+  .hs-sessions.live article h3,
+  .hs-sessions.live article .dy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The three projects */
+.hs-choices {
+  padding: clamp(56px, 9svh, 104px) var(--pad) clamp(40px, 6svh, 72px);
+  background: #fff;
+  color: #0b161d;
+}
+
+.hs-choices .tp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px 40px;
+}
+
+.hs-choices .tp p {
+  max-width: 30ch;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hs-choices ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 2.4vw, 36px);
+  margin-top: clamp(24px, 4svh, 48px);
+}
+
+.hs-choices video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 560;
+  object-fit: cover;
+  background: #eef3f5;
+}
+
+.hs-choices h3 {
+  margin-top: 18px;
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+}
+
+.hs-choices li p {
+  max-width: 34ch;
+  margin-top: 8px;
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+.hs-choices .nt {
+  margin-top: clamp(24px, 4svh, 44px);
+  color: #56646d;
+  font-size: 0.95rem;
+}
+
+.hs-choices .nt button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #0b161d;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The questions, answered */
+.page-answers {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+  gap: 32px clamp(24px, 4vw, 72px);
+  padding: clamp(56px, 9svh, 104px) var(--pad);
+  background: #e3ecef;
+  color: #0b161d;
+}
+
+.page-answers .gr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4svh, 40px) clamp(24px, 3vw, 56px);
+}
+
+.page-answers h3 {
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.page-answers .gr p {
+  max-width: 48ch;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.page-answers a {
+  color: #9c3231;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+/* The way in */
+.page-join {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px 48px;
+  padding: clamp(56px, 10svh, 112px) var(--pad);
+  background: #0b161d;
+  color: #fff;
+}
+
+.page-join h2 {
+  font-size: clamp(2.6rem, 6vw, 6rem);
+}
+
+/* A laptop's low screen */
+@media (max-height: 760px) and (min-width: 901px) {
+  .hs-build h1 {
+    font-size: clamp(2.6rem, 4.6vw, 4.2rem);
+  }
+
+  .hs-build dl div {
+    padding: 6px 0;
+  }
+
+  .hs-sessions h2 {
+    font-size: 2.3rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .hs-build {
+    height: 340svh;
+  }
+
+  .hs-build .slot,
+  .hs-build .slot.b {
+    inset: 64% 4% 2%;
+  }
+
+  .hs-build .slot.b {
+    inset: 27% 0 11%;
+  }
+
+  .hs-build picture img {
+    inset: 64% 4% 2%;
+    width: 92%;
+    height: 34%;
+  }
+
+  .hs-build .first {
+    inset: 18px var(--pad) auto;
+    display: block;
+    width: auto;
+  }
+
+  .hs-build .tr {
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+  }
+
+  .hs-build h1 {
+    font-size: clamp(2.3rem, 10.6vw, 4.4rem);
+  }
+
+  .hs-build .ld {
+    margin-top: 10px;
+    font-size: 1.05rem;
+  }
+
+  .hs-build dl {
+    margin: 14px 0;
+    font-size: 0.98rem;
+    line-height: 1.35;
+  }
+
+  .hs-build dl div {
+    grid-template-columns: 4.2em 1fr;
+    padding: 5px 0;
+  }
+
+  .hs-build .go {
+    min-height: 48px;
+    padding: 0 18px;
+  }
+
+  .hs-build .steps li {
+    top: 26px;
+    right: var(--pad);
+    width: auto;
+    transform: translateY(10px);
+  }
+
+  .hs-build .steps li.on {
+    transform: none;
+  }
+
+  .hs-build .steps h2 {
+    font-size: clamp(2.6rem, 12.5vw, 5rem);
+  }
+
+  .hs-build .steps p {
+    margin-top: 12px;
+  }
+
+  .hs-sessions {
+    background: #0b161d;
+    color: #fff;
+  }
+
+  .hs-sessions .pin {
+    grid-template: auto 1fr auto / 1fr;
+    min-height: 500px;
+  }
+
+  .hs-sessions .ls {
+    display: contents;
+  }
+
+  .hs-sessions h2 {
+    padding: 22px var(--pad) 0;
+  }
+
+  .hs-sessions .st {
+    justify-content: flex-start;
+  }
+
+  .hs-sessions .fr {
+    width: min(100%, calc(46svh / 0.7));
+  }
+
+  .hs-sessions .ph {
+    display: none;
+  }
+
+  .hs-sessions .tx {
+    padding: 8px var(--pad) 0;
+  }
+
+  .hs-sessions.live article {
+    text-align: left;
+  }
+
+  .hs-sessions article h3 {
+    font-size: clamp(2rem, 9vw, 3.4rem);
+  }
+
+  .hs-sessions article h3 .n {
+    color: #ff6f6a;
+  }
+
+  .hs-sessions article .dy {
+    margin-top: 6px;
+    color: #9db0ba;
+    font-weight: 600;
+  }
+
+  .hs-sessions .ln {
+    margin: 10px 0 0;
+    font-weight: 600;
+  }
+
+  /* The names don't fit beside the film: their numbers do. */
+  .hs-sessions ol {
+    display: grid;
+    grid-row: 3;
+    grid-template-columns: repeat(10, 1fr);
+    padding: 0 var(--pad) 14px;
+  }
+
+  .hs-sessions ol button {
+    display: grid;
+    min-height: 44px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-top: 3px solid #34505f;
+    color: #9db0ba;
+    text-align: center;
+  }
+
+  .hs-sessions ol li:last-child button {
+    border-bottom: 0;
+  }
+
+  .hs-sessions ol :is(b, .dy) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .hs-sessions ol [aria-current] {
+    border-top-color: #ff6f6a;
+  }
+
+  .hs-sessions ol [aria-current],
+  .hs-sessions ol [aria-current] .n {
+    color: #fff;
+  }
+
+  .hs-sessions ol [aria-current]::before {
+    content: none;
+  }
+
+  .hs-choices ul,
+  .page-answers,
+  .page-answers .gr {
+    grid-template-columns: 1fr;
+  }
+
+  .hs-choices li {
+    padding-bottom: 14px;
+  }
+}
+
+/* No room for the drawing under the words: it comes with the canvas. */
+@media (max-width: 900px) and (max-height: 780px) {
+  .hs-build picture {
+    display: none;
+  }
+}
+
+/* Without the movement, or without JavaScript, everything stands on the page. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .hs-build,
+  .hs-build .pin,
+  .hs-sessions,
+  .hs-sessions .pin {
+    position: static;
+    height: auto;
+  }
+
+  .hs-build .pin {
+    position: relative;
+    display: grid;
+    gap: 40px;
+    padding: 40px var(--pad);
+  }
+
+  .hs-build canvas,
+  .hs-build .tags,
+  .hs-build .tn,
+  .hs-sessions .ls ol,
+  .hs-sessions .fr {
+    display: none;
+  }
+
+  .hs-build .first {
+    position: static;
+    min-height: min(620px, 70svh);
+  }
+
+  .hs-build .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 28px;
+  }
+
+  .hs-build .steps li {
+    position: static;
+    width: auto;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .hs-build .steps h2 {
+    font-size: 1.7rem;
+  }
+
+  .hs-build .steps p {
+    margin-top: 8px;
+    font-size: 1.05rem;
+  }
+
+  .hs-build picture {
+    display: block;
+  }
+
+  .hs-build picture img {
+    inset: 40px 2% auto 52%;
+    width: 46%;
+    height: 520px;
+  }
+
+  .hs-sessions {
+    padding: 56px var(--pad);
+    background: #0b161d;
+    color: #fff;
+  }
+
+  .hs-sessions .pin {
+    display: block;
+    min-height: 0;
+  }
+
+  .hs-sessions .ls {
+    display: block;
+    padding: 0;
+  }
+
+  .hs-sessions h2 {
+    padding: 0;
+  }
+
+  .hs-sessions .tx {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 32px 28px;
+    padding: 32px 0 0;
+  }
+
+  .hs-sessions article img {
+    width: 100%;
+    height: auto;
+  }
+
+  .hs-sessions article h3 {
+    font-size: 1.7rem;
+  }
+
+  .hs-sessions .ln {
+    margin: 8px 0 0;
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce),
+  (max-width: 900px) and (scripting: none) {
+  .hs-build picture img {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+}

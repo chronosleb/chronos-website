@@ -84,7 +84,7 @@ export const BY_PROGRAM = {
     },
     {
       q: "When does it start, and how long is it?",
-      a: `The first group starts on Sunday 27 December 2026. There are ten sessions, each starting at 12 pm: ${program("01").sessionDays}. The last one is the showcase and competition.`,
+      a: "The first group starts on Sunday 27 December 2026: ten sessions, each from 12 pm. The last one, on Sunday 17 January 2027, is the showcase and competition.",
     },
     {
       q: "How much does the Pre-University Program cost?",
@@ -92,7 +92,7 @@ export const BY_PROGRAM = {
     },
     {
       q: "What do students do?",
-      a: "In teams of two or three, students choose one of three rover projects, then design, build and test it, combining programming, engineering design, 3D design and printing, electronics, electrical integration, AI applications and robotics. The program ends with a competition between the teams.",
+      a: "In teams of two or three, they choose one of three rover projects, then design, build and test it. The program ends with a competition between the teams.",
     },
     {
       q: "Where does it take place?",

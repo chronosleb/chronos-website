@@ -1,12 +1,9 @@
-// The curriculum's Blender-rendered rover stages: per session, a WebP atlas
+// The ten sessions' films (scripts/program/sessions.js): per session, a WebP atlas
 // of 24 frames (4 columns of 800 × 560 tiles), decoded on demand and drawn
-// into a 2D canvas. No WebGL and no render loop: scrolling picks the frame.
+// into a 2D canvas. No WebGL.
 export const FRAMES = 24;
-const WIDTH = 800;
-const HEIGHT = 560;
-const COLUMNS = 4;
 // A decoded atlas holds about 43 MB: keep only the stage being read and the next.
-export const KEEP = 2;
+const KEEP = 2;
 
 export function atlasCache(onReady) {
   const atlases = new Map();
@@ -34,22 +31,6 @@ export function atlasCache(onReady) {
       return null;
     },
   };
-}
-
-export function paintFrame(canvas, atlas, frame) {
-  canvas
-    .getContext("2d")
-    .drawImage(
-      atlas,
-      (frame % COLUMNS) * WIDTH,
-      Math.floor(frame / COLUMNS) * HEIGHT,
-      WIDTH,
-      HEIGHT,
-      0,
-      0,
-      WIDTH,
-      HEIGHT,
-    );
 }
 
 // Each stage has four described phases of six frames.

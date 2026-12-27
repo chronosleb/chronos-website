@@ -61,10 +61,10 @@ switched on yet). The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-The Pre-University curriculum is a native scroll story in
-`src/components/rover/Curriculum.astro`, with scroll-played Blender atlases in
-`src/assets/curriculum-rover/` and native-video application demonstrations in
-`src/assets/application-rover/`. Their generators and reproduction instructions
+The high school program's page (`src/components/program/`) plays the rover
+story (`src/assets/rover-story/`), the ten sessions' films
+(`src/assets/curriculum-rover/`) and the three projects' films
+(`src/assets/application-rover/`), all rendered in Blender. Their generators and reproduction instructions
 live in `rover-blender/curriculum/` and `rover-blender/applications/`; they render
 the lab's own rover, whose file holds the exact printed shapes and stays out of
 this public repo (`$CHRONOS_ROVER_BLEND`). Keep raw
@@ -144,7 +144,7 @@ If a step fails, stop and tell the human what happened; don't work around it.
 ### Structure
 
 ```
-src/               the site: pages/, layouts/, components/ (home/, redesign/, rover/), scripts/, data/, styles/, assets/
+src/               the site: pages/, layouts/, components/ (home/, program/, redesign/), scripts/, data/, styles/, assets/
 public/            files served as they are
 eshara/            E-Shara's own site (https://eshara.chronosleb.com): a second Astro project, with its
                    Worker; its facts come from src/data/eshara.js, which the project's page here reads too
@@ -188,8 +188,8 @@ docs/              architecture, the refactor plan, official content, decisions 
 - Every page is listed once, in `src/data/routes.js`. The navigation, the
   old `#` redirects and every test read it from there.
 - **Follow Astro's structure.** One file per page in `src/pages/`, built from
-  components in `src/components/` (`home/`, `redesign/`, and `rover/` for the
-  rover story) with props and slots. No HTML built from strings, and no
+  components in `src/components/` (`home/`, `redesign/`, and `program/` for the
+  high school program) with props and slots. No HTML built from strings, and no
   `set:html` except for trusted inline data (JSON-LD) and `Title.astro`, which
   puts back its own slot's rendered HTML with no-break spaces between short
   words. Prettier formats everything.
@@ -263,7 +263,6 @@ docs/              architecture, the refactor plan, official content, decisions 
   a colour that isn't in the palette. The site has one look: no light and dark
   switch (the owners, 2026-12-27). `#b12129` is for the logo and buttons only;
   red grounds are `#9c3231`. No word in a title is italic.
-  `src/styles/tokens.css` keeps the rover story's layout constants (its colours are in `redesign/rover.css`).
 - The brand kit, [chronosleb/brand](https://github.com/chronosleb/brand),
   has the same palette (`colours/colours.json`), fonts and logos. A change to
   the palette, to the fonts (`src/assets/fonts/`) or to the brand marks

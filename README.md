@@ -161,14 +161,14 @@ src/layouts/        RedesignLayout.astro (the homepage) and RedesignPage.astro (
 src/components/     Head, and by place:
   home/             the homepage's sections: Opening, Lab, Programs, Products, People, ...
   redesign/         what the pages share: Header, Footer, PageHead, PageCta, QA, ...
-  rover/            the Pre-University page's rover story and its ten sessions
+  program/          the high school program's page: the rover, the ten sessions, the projects
   lab/              Title, Arrow and Exhibit
 src/scripts/        browser code the components start: home/ (the homepage), redesign/
-                    (the navbar, scrolling, the cursor), the rover story and the contact form
+                    (the navbar, scrolling, the cursor), program/ (the high school program)
 src/data/           the facts: programs, people, equipment, services, rover, journey; every page's
                     URL (routes.js); titles and structured data (seo.js)
 src/styles/         redesign/ (redesign.css has the tokens and the shared parts, home.css
-                    the homepage) and the rover story's own
+                    the homepage, page.css the pages under it)
 src/assets/         logo, fonts and the pre-rendered films' frames (journey/, exhibits/
                     and rover-story/; hashed file names when built); on
                     feature/redesign also brand/ (SVG marks) and people/ (portraits)

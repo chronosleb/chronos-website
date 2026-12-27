@@ -14,7 +14,7 @@ that reads without JavaScript; scripts add the interactions and the films.
   from old `#` links and every test read this list.
 - `src/pages/` has one file per page. `programs/[slug].astro` builds the
   pages of programs 02 and 04 from the data; `programs/pre-university.astro`
-  is the rover story and `programs/product-development.astro` is Program 03
+  is the high school program and `programs/product-development.astro` is Program 03
   with its two streams. `index.astro` is the homepage and `programs/index.astro` names
   the four programs. `404.astro` is the page for unknown addresses;
   `robots.txt.js` and `llms.txt.js` are generated from `src/data`.
@@ -36,8 +36,8 @@ them into one file, the only one a page loads (25 KB at most, zipped).
   height), then the navbar, the footer, the cursor and every part the pages
   share.
 - `redesign/home.css`: the homepage's own sections.
-- `tokens.css`, `rover-experience.css`, `redesign/rover.css` and
-  `redesign/curriculum.css`: the Pre-University page.
+- `redesign/page.css`: the pages under the homepage, as they are being redone
+  (the high school program first).
 
 ## Scripts
 
@@ -52,15 +52,27 @@ per page that uses the component, so a page only loads what it shows.
   (to the address in `src/data/identity.js`) or WhatsApp with the inquiry,
   ready to send. The site itself sends nothing.
 
-## The rover story
+## The high school program
 
-- The rover (Program 01): `src/components/rover/RoverStory.astro` is its
-  markup, with `RoverChapter` and `RoverFacts`; its data is `src/data/rover.js`.
-  `src/scripts/rover-story.js` starts it, and `rover-story-film.js`
-  (`RoverStoryFilm`) plays it: the pictures on a canvas as wide as the page,
-  fetched from one screen away, the labels, and the turntable at the end.
-  `rover-story-math.js` maps scroll to the five chapters and to a picture;
-  `rover-story-frames.js` lists the pictures.
+`/programs/pre-university/` (Program 01) is for somebody who looks for details:
+short, one message a section (Rami, 2026-12-27). Its words are in
+`src/data/high-school.js`, its parts in `src/components/program/`, its scripts
+in `src/scripts/program/`.
+
+- **Build** (`Build.astro`, `build.js`): who, when, how much and where, with the
+  way to sign up, all on the first screen beside the drawing of a rover. As one
+  scrolls, the rover comes apart and is put together again in five steps, and
+  at the end it can be turned (mouse, finger or arrow keys).
+- **Sessions** (`Sessions.astro`, `sessions.js`): all ten by name and day, and
+  the film of the one that's on. Scrolling goes from one to the next.
+- **Choices** (`Choices.astro`, `films.js`): the three projects, as films.
+- **Answers** and **Join** (`src/components/redesign/`): the questions, all
+  open, and the way in; for the other pages too.
+
+When the group's last day is over (`ends` in `programs.js`), its dates and the
+sign-up give way to "Ask about the next group" by themselves (`dates.js`).
+
+The rover's story and the sessions' films are Raghad's.
 
 It is the lab's own rover, rendered ahead of time in Blender with Cycles, on a
 transparent ground (`rover-blender/story/render_story.py`): 88 pictures take
@@ -72,19 +84,13 @@ printed shapes, so it isn't in this public repo; only the pictures are.
 move between them, so a graphics chip can draw the pictures in between.
 
 With the pictures comes `places.json`: where the rover and each labelled part
-are in every picture. It keeps the rover beside the chapter's text whatever the
-screen's shape, and the labels' lines follow the parts with it. The labels
-themselves stand still beside the rover, on ground that stays empty while they
-show (`spot` in `src/data/rover.js`); a browser test checks that ground.
+are in every picture. It keeps the rover in its place whatever the screen's
+shape, and the labels' lines follow the parts with it. The labels themselves
+stand still beside the rover, on ground that stays empty while they show (`spot`
+in `src/data/rover.js`).
 
-At the end the visitor can turn the rover: dragging it, or the arrow keys,
-moves it through the 36 pictures, and + and - zoom. "Explore the rover" opens
-the list of its parts.
-
-The story keeps natural scrolling and works from the keyboard. With reduced
-motion it is a readable transcript under a still picture of the finished
-rover; if the pictures can't load, the transcript alone. It draws only while
-something moves, and stops off screen.
+With reduced motion or without JavaScript, the page shows the rover as a still
+picture, the five steps and the ten sessions one beside the other.
 
 ### The redesigned homepage
 
@@ -179,10 +185,8 @@ lists, facts, steps and a way to start). The details have the service's
 address (`/services/#<service>`), where the homepage's lab leads. `Exhibit.astro` (`exhibit.js`) puts one
 of the lab's objects, turning, in a page's head, as on the program pages;
 Programs names its four beside the title (`.page-toc`, as Services does its
-six) and shows them as cards. Every page uses it now: the rover
-page keeps its rover story (`RoverStory.astro`, with its own `tokens.css`,
-`rover-experience.css` and `redesign/rover.css`) between its head and the
-program's details; Coming soon and the 404 too. `Head` takes `fonts` and
+six) and shows them as cards. Every page uses it now, Coming soon and the
+404 too; the high school program has a page of its own kind (above). `Head` takes `fonts` and
 `inPageHashes` so a page can preload its own fonts and
 keep `/#programs` and `/#contact` on the homepage instead of redirecting them
 to the old pages.
@@ -202,8 +206,7 @@ dark ones (the tokens at the top of `redesign.css`):
 - the poster blue `#3C82A2`.
 
 Dark cards use Night's surface, not surface 2: the red text needs it for
-its contrast. The rover story maps its own tokens onto the same palette
-(`redesign/rover.css`). Use these values, or one of them with some
+its contrast. Use these values, or one of them with some
 transparency, for anything new.
 
 The brand kit ([chronosleb/brand](https://github.com/chronosleb/brand))

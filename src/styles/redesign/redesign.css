@@ -388,20 +388,6 @@ section:focus {
   position: relative;
 }
 
-/* The poster is only ever the picture behind the copy, so it takes no
-   room in the hero's grid: hiding it (once the film draws) moves nothing. */
-.poster,
-.poster img {
-  position: absolute;
-  inset: 0;
-}
-
-.poster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 /* The film is bright and busy in the middle: a soft shade under the words
    keeps them easy to read, without darkening the whole picture. */
 
@@ -1406,6 +1392,9 @@ section:focus {
       .bar,
       .sheet-menu,
       .b-deep,
+      .hs-build,
+      .hs-sessions .st,
+      .page-join,
       .b-red,
       .op,
       .rn,

@@ -6,14 +6,7 @@
 // every <details> open, and with the 3D exhibits loaded.
 import AxeBuilder from "@axe-core/playwright";
 import { ROUTES } from "../site.js";
-import {
-  expect,
-  go,
-  roverReady,
-  roverScroll,
-  test,
-  urlFor,
-} from "./helpers.js";
+import { expect, go, test, urlFor } from "./helpers.js";
 
 const WCAG = [
   "wcag2a",
@@ -73,7 +66,6 @@ async function seriousViolations(page) {
 async function settle(page) {
   await page.locator("#app > *").first().waitFor();
   await page.evaluate(() => document.fonts.ready);
-  if (await page.locator(".rover-narrative").count()) await roverReady(page);
   // The homepage journey, and each exhibit of the Programs page, once it has
   // loaded (or given up).
   if (await page.locator(".chronos-journey").count())
@@ -136,16 +128,25 @@ test("the skip link is the first stop and only shows with focus", async ({
   ).toBe(true);
 });
 
-// The end of the rover story, where the rover can be turned: the canvas,
-// the part labels and the "Explore the rover" panel take keyboard focus.
+// The high school program's page as most visitors see it, with its movement:
+// in the middle of the rover's steps, and of the ten sessions.
 for (const [size, viewport] of Object.entries(SIZES))
-  test(`axe: the rover's inspection mode (${size})`, async ({ page }) => {
+  test(`axe: the rover and the sessions as they play (${size})`, async ({
+    page,
+  }) => {
     await page.setViewportSize(viewport);
     await page.goto(urlFor("program-01"));
-    await roverReady(page);
-    // settle() scrolls back to the top, so it comes first.
-    await settle(page);
-    await roverScroll(page, 0.95);
-    await expect(page.locator(".story-inspection")).toBeVisible();
-    expect(await seriousViolations(page), `rover at ${size}`).toEqual([]);
+    for (const [section, on] of [
+      [".hs-build", ".hs-build .steps li.on"],
+      [".hs-sessions", ".hs-sessions article.on"],
+    ]) {
+      await page.locator(section).evaluate((el) => {
+        const top = el.getBoundingClientRect().top + scrollY;
+        scrollTo({ top: top + el.offsetHeight * 0.4, behavior: "instant" });
+      });
+      await expect(page.locator(on)).toHaveCSS("opacity", "1");
+      expect(await seriousViolations(page), `${section} at ${size}`).toEqual(
+        [],
+      );
+    }
   });

@@ -21,7 +21,6 @@ import {
   hrefFor,
   layout,
   newContext,
-  roverReady,
   test,
 } from "./helpers.js";
 
@@ -94,7 +93,6 @@ test("the programs have posters, not the lab's objects, each marking its stage",
 }) => {
   const stages = ["School", "University", "Startup", "Industry"];
   for (const [name, stage] of [
-    ["program-01", "School"],
     ["program-02", "University"],
     ["program-03", "Startup"],
     ["program-04", "Industry"],
@@ -297,9 +295,7 @@ test("every page's footer gives the email, WhatsApp, the address and the profile
   }
 });
 
-test("without JavaScript: the contact form can't send, the rover story reads", async ({
-  browser,
-}) => {
+test("without JavaScript: the contact form can't send", async ({ browser }) => {
   const context = await newContext(browser, { javaScriptEnabled: false });
   const page = await context.newPage();
   await go(page, "contact");
@@ -314,10 +310,6 @@ test("without JavaScript: the contact form can't send, the rover story reads", a
   ).toBeDisabled();
   await page.press("#name", "Enter");
   expect(page.url()).not.toContain("qa%40example.com");
-  await go(page, "program-01");
-  await expect(page.locator(".story-caption-0")).toBeVisible();
-  await expect(page.locator(".story-transcript")).toBeVisible();
-  await expect(page.locator(".story-loading")).toBeHidden();
   await context.close();
 });
 
@@ -331,7 +323,8 @@ test("without IntersectionObserver, the homepage, the exhibit films and the rove
   await go(page, "space");
   await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "program-01");
-  await roverReady(page);
+  await expect(page.locator(".hs-build")).toHaveClass(/\bdrawn\b/);
+  await expect(page.locator(".hs-sessions article.on")).toHaveCount(1);
 });
 
 test("the redesigned pages have the homepage's navbar and a way back to their section", async ({
@@ -363,7 +356,6 @@ test("the redesigned pages have the homepage's navbar and a way back to their se
     ["about", "people"],
     ["space", "lab"],
     ["contact", "contact"],
-    ["program-01", "programs"],
   ]) {
     await go(page, name);
     await expect(page.locator("[data-back]"), name).toHaveAttribute(
@@ -643,9 +635,6 @@ test("on a phone, long text is shortened, without a More button; on a desktop it
   await go(page, "about");
   for (const p of await page.locator("#why .page-prose > p").all())
     await expect(p).toBeVisible();
-  await go(page, "program-01");
-  await expect(page.locator("html")).toHaveAttribute("data-phone-text", "done");
-  await expect(page.locator(".page-prose .phone-rest")).toHaveCount(0);
   // A desktop gets none of it.
   await page.setViewportSize({ width: 1440, height: 900 });
   await go(page, "services");
