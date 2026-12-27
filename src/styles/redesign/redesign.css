@@ -277,6 +277,38 @@ section:focus {
   background: #0b161d;
 }
 
+/* On every page but the homepage: the way back to it. */
+.bar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-right: -8px;
+  padding: 0 16px 0 12px;
+  border: 2px solid #34505f;
+  color: #fff;
+  font-size: 1.02rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+.bar-back svg {
+  width: 22px;
+  height: 22px;
+  transition: transform 0.3s var(--ease);
+}
+
+@media (hover: hover) {
+  .bar-back:hover {
+    border-color: #fff;
+  }
+
+  .bar-back:hover svg {
+    transform: translateX(-3px);
+  }
+}
+
 .brand img {
   width: 138px;
   height: auto;
@@ -397,38 +429,6 @@ section:focus {
   justify-content: center;
   gap: 12px;
   margin-top: 28px;
-}
-
-/* I's ticker */
-.ticker {
-  display: flex;
-  align-items: center;
-  height: 56px;
-  overflow: hidden;
-  background: var(--red);
-  color: #fff;
-  font-size: 17px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.ticker .track {
-  display: flex;
-  gap: 40px;
-  padding-left: 40px;
-  animation: tick 46s linear infinite;
-}
-
-.ticker span {
-  display: inline-flex;
-  align-items: center;
-  gap: 40px;
-}
-
-@keyframes tick {
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 /* Bands */
@@ -851,36 +851,6 @@ section:focus {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: clamp(28px, 6vw, 96px);
   align-items: center;
-}
-
-.page-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 18px;
-  padding: 8px 14px 8px 10px;
-  border: 1px solid var(--line-2);
-  border-radius: 999px;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  transition:
-    border-color 0.2s,
-    background 0.2s;
-}
-
-.page-back svg {
-  transition: transform 0.3s var(--ease);
-}
-
-.page-back:hover {
-  border-color: var(--accent);
-  background: var(--tint);
-}
-
-.page-back:hover svg {
-  transform: translateX(-3px);
 }
 
 .page-trail ol {
@@ -1409,10 +1379,6 @@ summary::-webkit-details-marker {
     scroll-behavior: auto;
   }
 
-  .ticker .track {
-    animation: none;
-  }
-
   .slate i {
     transition: none;
   }
@@ -1649,6 +1615,26 @@ summary::-webkit-details-marker {
      the menu. */
   .bar-end .pill {
     display: none;
+  }
+
+  .bar {
+    gap: 14px;
+  }
+
+  /* The arrow alone says it. */
+  .bar-back {
+    justify-content: center;
+    width: 44px;
+    margin-right: 0;
+    padding: 0;
+  }
+
+  .bar-back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   /* The footer's curtain, on a phone too: the page lifts away to reveal it,
@@ -1906,13 +1892,6 @@ summary::-webkit-details-marker {
     display: none;
   }
 
-  /* Shorter: no ticker after the film, and Services names its work once
-     (its tiles), not twice. The clock keeps its dial (Rami,
-     2026-12-14). */
-  .ticker {
-    display: none;
-  }
-
   /* Small text links get a thumb-sized place to land, without moving. */
   .more,
   .page-trail a {
@@ -1931,7 +1910,6 @@ summary::-webkit-details-marker {
    ------------------------------------------------------------------------ */
 @media (max-width: 760px) {
   /* The top: where you are (the trail), the title, one line, one button. */
-  .page-back,
   .page-head-acts .more {
     display: none;
   }

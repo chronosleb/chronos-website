@@ -1,5 +1,5 @@
 // What the homepage and the pages under it share: the film's titles, the words
-// for the machines, the team with its links, the ticker, and which homepage
+// for the machines, the team with its links, and which homepage
 // section a page belongs to.
 import { chapters } from "./journey.js";
 import { people, personalSites } from "./people.js";
@@ -155,16 +155,6 @@ const COUNTS =
 
 /** "Eight engineers and software developers": the team's size, in words. */
 export const TEAM_LINE = `${COUNTS[TEAM.length] ?? TEAM.length} engineers and software developers`;
-
-/** The red ticker under the film. */
-export const TICKER = [
-  "Pre-University Program for grades 11–12",
-  "Applied Skills Training for students and graduates",
-  "Bring your university project",
-  "Engineering services for businesses",
-  "In the lab now: E-Shara, the sign language glove",
-  "Made in Lebanon",
-];
 
 /**
  * The homepage section each of the other pages belongs to, by its route's

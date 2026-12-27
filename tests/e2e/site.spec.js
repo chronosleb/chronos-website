@@ -11,6 +11,7 @@ import { people } from "../../src/data/people.js";
 import { TEAM_LINE, sectionOf } from "../../src/data/redesign.js";
 import { MENU } from "../../src/data/routes.js";
 import { services } from "../../src/data/services.js";
+import { FILMS } from "../../src/data/updates.js";
 import { ROUTES, route } from "../site.js";
 import {
   expect,
@@ -87,15 +88,71 @@ test("each page says on its first screen where one is, the facts and the way in"
   }
 });
 
-test("a page's way back leads to its homepage section", async ({ page }) => {
-  await go(page, "services");
-  await page.locator("main .tr a").click();
-  await expect(page).toHaveURL(/\/#lab$/);
-  await expect
-    .poll(() =>
-      page.locator("#lab").evaluate((el) => el.getBoundingClientRect().top),
-    )
-    .toBeLessThan(120);
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+])
+  test(`the back button leads to where the visitor was on the homepage (${width} px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await go(page, "home");
+    // The homepage itself has none.
+    await expect(page.locator(".bar-back")).toHaveCount(0);
+    const back = page.getByRole("link", { name: "Back to the homepage" });
+    const card = page.locator("#programs .go").first();
+    await card.evaluate((el) => {
+      const top = el.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top - innerHeight / 2, behavior: "instant" });
+    });
+    await page.waitForTimeout(400);
+    const place = await page.evaluate(() => scrollY);
+    const returns = async () => {
+      await expect(page).toHaveURL(/\/$/);
+      await expect
+        .poll(() => page.evaluate((y) => Math.abs(scrollY - y), place))
+        .toBeLessThanOrEqual(2);
+    };
+    await card.click();
+    await expectAt(page, "program-01");
+    // On screen from the top of the page to its end.
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await page.evaluate(() =>
+      scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+    );
+    await expect(back).toBeInViewport({ ratio: 1 });
+    await back.click();
+    await returns();
+    // A jump within the page doesn't get in its way.
+    await card.click();
+    await expectAt(page, "program-01");
+    await page.locator('.hs-build a[href="#sessions"]').click();
+    await expect(page).toHaveURL(/#sessions$/);
+    await back.click();
+    await returns();
+  });
+
+test("without the homepage behind it, the back button leads to the page's section on it", async ({
+  page,
+}) => {
+  for (const { name, section } of [
+    { name: "services", section: "lab" },
+    { name: "program-02", section: "programs" },
+    { name: "e-shara", section: "products" },
+    { name: `film-${FILMS[0].slug}`, section: "updates" },
+  ]) {
+    await page.goto("about:blank");
+    await go(page, name);
+    await page.locator(".bar-back").click();
+    await expect(page, name).toHaveURL(new RegExp(`/#${section}$`));
+    await expect
+      .poll(() =>
+        page
+          .locator(`#${section}`)
+          .evaluate((el) => Math.abs(el.getBoundingClientRect().top - 72)),
+      )
+      .toBeLessThan(60);
+  }
 });
 
 test("the pages' machines load their frames and turn", async ({ page }) => {

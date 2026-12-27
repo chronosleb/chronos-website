@@ -2,6 +2,8 @@
 // What the lab builds. Nobody has to find anything: scrolling brings one machine
 // after the other and makes it work, and the names at the left lead to each. The
 // last part, product incubation, starts as a drawing and becomes the real thing.
+// On a phone the names are a row of five at the bottom, each with a line that
+// fills as its part goes by.
 import drawing from "../../assets/home/glove-drawing.webp?url";
 import { LAB_PARTS } from "../../data/home.js";
 ---
@@ -29,9 +31,11 @@ import { LAB_PARTS } from "../../data/home.js";
               <button
                 type="button"
                 data-i={j}
+                aria-label={n.name}
                 aria-current={j === i ? "true" : undefined}
               >
-                {n.name}
+                <span class="lg">{n.name}</span>
+                <span class="sm">{n.short}</span>
               </button>
             </li>
           ))}

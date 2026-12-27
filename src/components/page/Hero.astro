@@ -20,7 +20,9 @@ const section = sectionOf(route);
 >
   <div class="p-tx">
     <p class="tr">
-      <a href={`/#${section.id}`}>{section.label}</a>{" "}
+      <a href={`/#${section.id}`} data-back>
+        {section.label}
+      </a>{" "}
       <span aria-hidden="true">/</span> {route.label}
     </p>
     <h1 id="page-h">

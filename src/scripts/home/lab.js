@@ -103,6 +103,7 @@ export function startLab() {
       q = cur - i,
       wipe = i < n - 1 ? smooth(0.74, 1, q) : 0,
       work = (k) => smooth(k ? -0.2 : 0, 0.72, cur - k);
+    el.style.setProperty("--q", q.toFixed(3));
     P.forEach((p, k) => {
       const see = k === i || (k === i + 1 && wipe > 0);
       p.classList.toggle("see", see);

@@ -65,6 +65,9 @@ open. Its words are in `src/data/pages.js`, taken from the files that keep the
 owners' answers in full (`programs.js`, `final-year.js`, `engineering.js`,
 `printing.js`, `eshara.js`). Its parts are in `src/components/page/`:
 
+- **Back** (in the navbar, `redesign/back.js`): takes somebody who came from the
+  homepage back to exactly where they were on it, and anybody else to the
+  homepage section the page belongs to (Rami, 2026-12-27).
 - **Hero**: where one is, the title, the facts, the way in, and a picture out to
   the edge or a machine. Its ground is one of the tones at the top of `page.css`
   (`t-night`, `t-slate`, `t-blue`, `t-red`, `t-light`, `t-pale`, `t-white`).
@@ -135,7 +138,9 @@ shows it all.
   navbar lands there.
 - **Lab** (`Lab.astro`, `lab.js`): four services and product incubation, one
   after the other, each with its machine (the exhibits' films, `machines.js`)
-  working as the page scrolls. The names at the left lead to each.
+  working as the page scrolls. The names at the left lead to each; on a phone
+  they are a row of five at the bottom, each under a line that fills as its part
+  goes by.
 - **Programs** (`Programs.astro`): the three ways in for students, each with a
   picture of something built in the lab (the rover's is a render). `dates.js`
   swaps a program's dates for "Ask us about the next group" once it's over.
@@ -229,7 +234,7 @@ round icon buttons; and long text is shortened to its first whole sentences, wit
 is made short as the page is built (`PageHead.astro`), so nothing on the
 first screen shifts; `phone.js` shortens the paragraphs further down. A
 phone also drops what only decorates or repeats: section and frame numbers,
-the giant outlined numbers, the ticker, and Services' second list of its
+the giant outlined numbers, and Services' second list of its
 work; the menu lists the site's pages.
 
 The homepage remembers where the visitor was (`chrome.js`): back, forward

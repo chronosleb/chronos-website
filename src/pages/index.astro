@@ -10,7 +10,6 @@ import People from "../components/home/People.astro";
 import Products from "../components/home/Products.astro";
 import Programs from "../components/home/Programs.astro";
 import Updates from "../components/home/Updates.astro";
-import Ticker from "../components/redesign/Ticker.astro";
 import RedesignLayout from "../layouts/RedesignLayout.astro";
 import { HOME_SECTIONS } from "../data/redesign.js";
 import { route } from "../data/routes.js";
@@ -18,7 +17,6 @@ import { route } from "../data/routes.js";
 
 <RedesignLayout route={route("home")} sections={HOME_SECTIONS}>
   <Opening />
-  <Ticker />
   <Lab />
   <Programs />
   <Products />

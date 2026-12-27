@@ -33,6 +33,7 @@ const SERVICES = "Business / technical services";
 export const LAB_PARTS = [
   ...services.map(({ id, name, exhibit, note }) => ({
     name,
+    short: name,
     words: [name],
     exhibit,
     note,
@@ -45,6 +46,8 @@ export const LAB_PARTS = [
   })),
   {
     name: "Product incubation",
+    // Where the five names stand in one row, on a phone.
+    short: "Incubation",
     words: ["Product", "incubation"],
     exhibit: "glove",
     note: "We incubate ideas, products and startups: from the first drawing to a working prototype, and on to production.",

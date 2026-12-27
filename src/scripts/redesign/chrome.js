@@ -162,6 +162,8 @@ function startReturn() {
 export function startChrome() {
   startSmoothScroll();
   startReturn();
+  if (document.querySelector("[data-back]"))
+    import("./back.js").then((m) => m.startBack());
   startMenu();
   startSpy();
   startSlates();

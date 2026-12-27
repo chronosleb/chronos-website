@@ -1,13 +1,16 @@
 ---
 // The redesigned homepage's navbar: the wordmark, the page's sections in the
 // order they come and one call to action, "Talk to us". Below 1100px the
-// sections move into a menu. On the other pages (RedesignPage) the same navbar leads back to the homepage's sections. On a
-// phone the menu lists the pages behind the sections' cards instead.
+// sections move into a menu. On the other pages (RedesignPage) the same navbar
+// leads back to the homepage's sections, and starts with a button that takes the
+// visitor back to where they were on it (back.js; Rami, 2026-12-27). On a phone
+// the menu lists the pages behind the sections' cards instead.
 import wordmark from "../../assets/brand/chronos-wordmark-white.svg?url";
 import { MENU } from "../../data/routes.js";
 
 // Props: base, "/" on the other pages ("" on the homepage itself); current,
-// the homepage section a page belongs to, marked in the navbar.
+// the homepage section a page belongs to, marked in the navbar, and where the
+// button leads for somebody who didn't come from the homepage.
 const { base = "", current = "" } = Astro.props;
 
 const LINKS = [
@@ -27,6 +30,25 @@ const here = Astro.url.pathname;
 ---
 
 <header class="bar">
+  {base && (
+    <a
+      class="bar-back"
+      href={current ? `${base}#${current}` : base}
+      aria-label="Back to the homepage"
+      data-back
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.6"
+        aria-hidden="true"
+      >
+        <path d="M20 12H5M11.5 5.5L5 12l6.5 6.5" />
+      </svg>
+      <span>Back</span>
+    </a>
+  )}
   <a
     class="brand"
     href={base ? "/" : "#film"}

@@ -162,6 +162,12 @@ for (const [width, height] of [
         .poll(() => lit(parts.nth(i).locator("canvas")))
         .toBeGreaterThan(1000);
     }
+    // The five names are all on screen, for a finger too.
+    for (const name of await parts.last().locator("ol button").all()) {
+      await expect(name).toBeInViewport({ ratio: 0.99 });
+      if (width < 900)
+        expect((await name.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    }
     // From the last part back to the first by its name.
     await parts.last().locator("ol button").first().click();
     await expect(parts.first()).toHaveClass(/\bsee\b/);

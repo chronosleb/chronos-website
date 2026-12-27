@@ -16,7 +16,9 @@ const section = sectionOf(route);
     <canvas aria-hidden="true"></canvas>
     <div class="p-tx first">
       <p class="tr">
-        <a href={`/#${section.id}`}>{section.label}</a>{" "}
+        <a href={`/#${section.id}`} data-back>
+          {section.label}
+        </a>{" "}
         <span aria-hidden="true">/</span> {route.label}
       </p>
       <h1 id="page-h">{page.title}</h1>
