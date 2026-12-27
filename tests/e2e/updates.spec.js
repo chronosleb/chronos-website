@@ -2,7 +2,7 @@
 import { CARDS, FILMS, filmFile } from "../../src/data/updates.js";
 import { expect, go, test } from "./helpers.js";
 
-test("Updates is one row of cards, each a link as a whole", async ({
+test("Updates shows every card at a glance, each a link as a whole", async ({
   page,
 }) => {
   const outside = [];
@@ -11,7 +11,7 @@ test("Updates is one row of cards, each a link as a whole", async ({
       outside.push(r.url());
   });
   await go(page, "updates");
-  const cards = page.locator(".posts .post");
+  const cards = page.locator("#updates a.it");
   await expect(cards).toHaveCount(CARDS.length);
   for (const [i, card] of CARDS.entries()) {
     await expect(cards.nth(i)).toHaveAttribute("href", card.href);
@@ -20,22 +20,15 @@ test("Updates is one row of cards, each a link as a whole", async ({
   }
   // Nothing comes from the networks.
   expect(outside).toEqual([]);
+  // Nothing to swipe: the cards wrap, on a computer and on a phone.
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    const { row, wide, tops } = await page.evaluate(() => ({
-      row: document.querySelector(".posts").scrollWidth > innerWidth,
-      wide: document.documentElement.scrollWidth - innerWidth,
-      tops: new Set(
-        [...document.querySelectorAll(".post")].map((e) => e.offsetTop),
-      ).size,
-    }));
-    expect(row, `${width}: the row scrolls sideways`).toBe(true);
-    expect(wide, `${width}: the page doesn't`).toBeLessThanOrEqual(0);
-    expect(tops).toBe(1);
+    for (const card of await cards.all()) {
+      const box = await card.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
   }
-  // The keyboard reaches the last card.
-  await cards.last().focus();
-  await expect(cards.last()).toBeInViewport();
 });
 
 test("the homepage shows the same row as a section, its pictures loaded as it nears", async ({

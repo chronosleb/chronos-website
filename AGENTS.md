@@ -45,7 +45,7 @@ live 3D.
 **The redesign:** the site is the redesigned website (released as v3.0.0;
 the `feature/redesign` branch was merged and deleted). The homepage is
 `src/pages/index.astro` with `src/layouts/RedesignLayout.astro`; every other
-page, the rover page, Coming soon and the 404 included, uses
+page, the 404 included, uses
 `src/layouts/RedesignPage.astro`. The homepage's sections are
 `src/components/home/`, `src/scripts/home/`, `src/data/home.js` and
 `src/styles/redesign/home.css`; the parts pages share are
@@ -144,7 +144,7 @@ If a step fails, stop and tell the human what happened; don't work around it.
 ### Structure
 
 ```
-src/               the site: pages/, layouts/, components/ (home/, program/, redesign/), scripts/, data/, styles/, assets/
+src/               the site: pages/, layouts/, components/ (home/, page/, program/, redesign/), scripts/, data/, styles/, assets/
 public/            files served as they are
 eshara/            E-Shara's own site (https://eshara.chronosleb.com): a second Astro project, with its
                    Worker; its facts come from src/data/eshara.js, which the project's page here reads too
@@ -248,10 +248,13 @@ docs/              architecture, the refactor plan, official content, decisions 
 - Never rename, delete or add to the `public/<32 hex characters>.txt` file: it
   is the IndexNow key (`scripts/indexnow.mjs`), checked by Bing and the other
   engines. A new key needs the same name and content, and only one may exist.
-- A part of the site that isn't ready gets an entry in `src/data/upcoming.js`
-  (shown on `/coming-soon/`). Pages don't show empty frames, "pending" notes
-  or markers for it: the section is added when its content is real. State
-  only what is true: no dates the team hasn't set.
+- Pages don't show empty frames, "pending" notes or markers for what isn't
+  ready: a part is added when its content is real. State only what is true: no
+  dates the team hasn't set.
+- **One level only:** a page stands behind a card of the homepage, never under
+  another page. Keep it short: the facts and the way in on the first screen, one
+  message a section (`docs/architecture.md`, The pages). A page that moves or
+  goes leaves a 301 in `public/_redirects`.
 - Stay within the budgets (`npm run test:budgets`, `npm run lhci`): little
   JavaScript, one stylesheet, self-hosted fonts only.
 - The Content-Security-Policy (`public/_headers`) allows no inline styles and

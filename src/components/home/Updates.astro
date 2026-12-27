@@ -2,10 +2,16 @@
 // The newest posts and films, from the same list as the Updates page
 // (src/data/updates.js), so a new one shows on both. A card is one link.
 import { Image } from "astro:assets";
+import { PROFILES } from "../../data/identity.js";
 import { url } from "../../data/routes.js";
 import { CARDS, shortDate } from "../../data/updates.js";
 import { updatePicture } from "../redesign/update-pictures.js";
 
+// `own`: on the Updates page, which its link leads to: every card at a glance, the
+// page's title, and the networks we post on.
+const { own = false } = Astro.props;
+const FOLLOW = ["Instagram", "LinkedIn", "X", "TikTok", "Facebook"];
+const Title = own ? "h1" : "h2";
 const LATEST = CARDS.map((card) => ({
   ...card,
   image: updatePicture(card.picture),
@@ -14,12 +20,29 @@ const LATEST = CARDS.map((card) => ({
 }));
 ---
 
-<section class="up up-rw" id="updates" aria-labelledby="updates-h">
+<section
+  class:list={["up", "up-rw", { own }]}
+  id="updates"
+  aria-labelledby="updates-h"
+>
   <div class="hd2">
-    <h2 id="updates-h">The latest from the lab.</h2>
-    <a class="to" href={url("updates")}>
-      All updates, and where to follow us
-    </a>
+    <Title id="updates-h">The latest from the lab.</Title>
+    {own ? (
+      <p class="fo">
+        Follow us:{" "}
+        {PROFILES.filter(([name]) => FOLLOW.includes(name)).map(
+          ([name, href]) => (
+            <a href={href} rel="me">
+              {name}
+            </a>
+          ),
+        )}
+      </p>
+    ) : (
+      <a class="to" href={url("updates")}>
+        All updates, and where to follow us
+      </a>
+    )}
   </div>
   <ul>
     {LATEST.map((c) => (
@@ -32,6 +55,7 @@ const LATEST = CARDS.map((card) => ({
               widths={[320, 480, 720]}
               sizes="(max-width: 760px) 66vw, 20vw"
               format="webp"
+              loading={own ? "eager" : "lazy"}
             />
             {c.film && (
               <svg class="pl" viewBox="0 0 20 20" aria-hidden="true">

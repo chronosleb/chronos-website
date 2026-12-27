@@ -16,7 +16,7 @@ import {
 } from "../data/identity.js";
 import { equipment } from "../data/equipment.js";
 import { PROJECTS } from "../data/projects.js";
-import { ROUTES } from "../data/routes.js";
+import { ROUTES, programPage } from "../data/routes.js";
 import { ORGANIZATION, SITE_NAME, pageMeta } from "../data/seo.js";
 import { programs } from "../data/programs.js";
 import { FILMS } from "../data/updates.js";
@@ -41,8 +41,7 @@ export function GET({ site }) {
     return `- [${title.replace(` — ${SITE_NAME}`, "")}](${url(route.path)}): ${description}`;
   };
   const program = (p) => {
-    const route = ROUTES.find((r) => r.program === p.n);
-    return `- [${p.title}](${url(route.path)}): ${p.summary} For: ${p.aud}. Format: ${p.duration}. ${p.schedule}. ${p.status}${p.signup ? ` Sign-up form: ${p.signup}` : ""}`;
+    return `- [${p.title}](${url(programPage(p.n).path)}): ${p.summary} For: ${p.aud}. Format: ${p.duration}. ${p.schedule}. ${p.status}${p.signup ? ` Sign-up form: ${p.signup}` : ""}`;
   };
   const text = [
     `# ${ORGANIZATION.name}`,
@@ -51,7 +50,7 @@ export function GET({ site }) {
     "",
     DESCRIPTION.join("\n\n"),
     "",
-    `Founded ${FOUNDED} in ${CITY}, ${COUNTRY}. Registered in Lebanon as a ${LEGAL_FORM} (${LEGAL_FORM_NATIVE.text}). Works in ${languages}. ${VISITS}. Contact: ${EMAIL}, WhatsApp ${PHONE}, or the contact page. Address: ${STREET}, ${CITY}, ${COUNTRY}.`,
+    `Founded ${FOUNDED} in ${CITY}, ${COUNTRY}. Registered in Lebanon as a ${LEGAL_FORM} (${LEGAL_FORM_NATIVE.text}). Works in ${languages}. ${VISITS}. Contact: ${EMAIL}, WhatsApp ${PHONE}, or the contact form. Address: ${STREET}, ${CITY}, ${COUNTRY}.`,
     "",
     `Official profiles: ${PROFILES.map(([name, href]) => `${name} ${href}`).join(", ")}.`,
     "",
@@ -72,13 +71,11 @@ export function GET({ site }) {
     "",
     ...[
       "about",
-      "projects",
-      "space",
       "services",
+      "program-03",
       "final-year-projects",
       "updates",
       ...FILMS.map((film) => `film-${film.slug}`),
-      "contact",
     ].map(page),
     "",
     "## Questions",

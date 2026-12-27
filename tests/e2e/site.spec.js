@@ -1,7 +1,5 @@
 // Behaviour of the shared site: layout, navigation and every interaction.
-import { readdirSync } from "node:fs";
 import { equipment } from "../../src/data/equipment.js";
-import { services } from "../../src/data/services.js";
 import {
   FOUNDED,
   KIND,
@@ -9,11 +7,11 @@ import {
   PROFILES,
   PURPOSE,
 } from "../../src/data/identity.js";
-import { programs } from "../../src/data/programs.js";
-import { programPage } from "../../src/data/routes.js";
-import { people, personalSites } from "../../src/data/people.js";
-import { TEAM } from "../../src/data/redesign.js";
-import { ROUTES } from "../site.js";
+import { people } from "../../src/data/people.js";
+import { TEAM_LINE, sectionOf } from "../../src/data/redesign.js";
+import { MENU } from "../../src/data/routes.js";
+import { services } from "../../src/data/services.js";
+import { ROUTES, route } from "../site.js";
 import {
   expect,
   expectAt,
@@ -24,17 +22,7 @@ import {
   test,
 } from "./helpers.js";
 
-const pages = ROUTES.filter((r) => !r.rover).map((r) => r.name);
-
-// The people with a portrait: a file in src/assets/people/ named by their slug.
-const PORTRAITS = new Set(
-  readdirSync(new URL("../../src/assets/people/", import.meta.url))
-    .filter((file) => /\.(jpe?g|png|webp|avif)$/.test(file))
-    .map((file) => file.slice(0, file.lastIndexOf("."))),
-);
-// Rami, 2026-12-17: the people with a portrait first, then the rest by name.
-const PICTURED = TEAM.filter(({ slug }) => PORTRAITS.has(slug));
-const NAMED = TEAM.filter(({ slug }) => !PORTRAITS.has(slug));
+const pages = ROUTES.map((r) => r.name);
 
 for (const [width, height] of [
   [1440, 1000],
@@ -57,7 +45,7 @@ for (const [width, height] of [
 }
 
 test("the navigation marks the current page", async ({ page }) => {
-  await go(page, "programs");
+  await go(page, "program-02");
   await expect(page.locator('.bar-nav a[aria-current="true"]')).toHaveText(
     "Programs",
   );
@@ -68,164 +56,143 @@ test("the navigation marks the current page", async ({ page }) => {
   );
 });
 
-test("the programs page names the four, and leads to each program's page and back", async ({
+test("each page says on its first screen where one is, the facts and the way in", async ({
   page,
 }) => {
-  await go(page, "programs");
-  await expect(page.locator(".page-toc a")).toHaveCount(programs.length);
-  const cards = page.locator(".prog-card");
-  await expect(cards).toHaveCount(programs.length);
-  for (const [i, p] of programs.entries())
-    await expect(cards.nth(i).locator("h3")).toHaveText(p.title);
-  await cards.nth(3).getByRole("link", { name: "Explore the program" }).click();
-  await expectAt(page, "program-04");
-  await expect(page.locator("h1")).toContainText("Expertise put to work");
-  await page.goBack();
-  await expectAt(page, "programs");
-  await page.goForward();
-  await expectAt(page, "program-04");
-  await page.reload();
-  expect(await page.evaluate(() => scrollY)).toBe(0);
-});
-
-test("the programs have posters, not the lab's objects, each marking its stage", async ({
-  page,
-}) => {
-  const stages = ["School", "University", "Startup", "Industry"];
-  for (const [name, stage] of [
-    ["program-02", "University"],
-    ["program-03", "Startup"],
-    ["program-04", "Industry"],
+  for (const [width, height] of [
+    [1440, 900],
+    [1366, 650],
+    [390, 844],
+    [375, 667],
   ]) {
+    await page.setViewportSize({ width, height });
+    for (const { name, label } of MENU.filter((r) => r.name !== "updates")) {
+      await go(page, name);
+      const at = `${name}, ${width} × ${height}`;
+      // Where one is, with the way back to the homepage's section.
+      const trail = page.locator("main .tr").first();
+      await expect(trail, at).toContainText(label);
+      await expect(trail.locator("a"), at).toHaveAttribute(
+        "href",
+        `/#${sectionOf(route(name)).id}`,
+      );
+      await expect(page.locator("main h1"), at).toHaveCount(1);
+      for (const fact of await page.locator(".p-tx dl > div").all())
+        await expect(fact, at).toBeInViewport({ ratio: 1 });
+      if (name !== "about")
+        await expect(page.locator(".p-tx .go").first(), at).toBeInViewport({
+          ratio: 1,
+        });
+    }
+  }
+});
+
+test("a page's way back leads to its homepage section", async ({ page }) => {
+  await go(page, "services");
+  await page.locator("main .tr a").click();
+  await expect(page).toHaveURL(/\/#lab$/);
+  await expect
+    .poll(() =>
+      page.locator("#lab").evaluate((el) => el.getBoundingClientRect().top),
+    )
+    .toBeLessThan(120);
+});
+
+test("the pages' machines load their frames and turn", async ({ page }) => {
+  for (const name of ["services", "program-03", "e-shara"]) {
     await go(page, name);
-    await expect(page.locator("[data-exhibit]"), name).toHaveCount(0);
-    const poster = page.locator(".page-head .prog-poster");
-    await expect(poster.locator(".stage-path li"), name).toHaveText(stages);
-    await expect(poster.locator('li[aria-current="step"]'), name).toHaveText(
-      stage,
-    );
-    // The path fills to it once on screen.
-    await expect(poster, name).toHaveClass(/\bin\b/);
-  }
-  await go(page, "programs");
-  await expect(page.locator("[data-exhibit], .reel-obj")).toHaveCount(0);
-  await expect(page.locator(".prog-card .prog-poster")).toHaveCount(
-    programs.length,
-  );
-});
-
-test("the moved pages' objects load their frames and turn", async ({
-  page,
-}) => {
-  for (const name of ["projects", "e-shara", "space"]) {
-    await go(page, name);
-    const exhibit = page.locator("[data-exhibit]");
-    await expect(exhibit, name).toHaveAttribute("aria-label", /\w/);
-    // The still is in the page before any script runs; the frames follow.
-    await expect(exhibit.locator("img"), name).toHaveCount(1);
-    await expect(exhibit.locator("canvas.on"), name).toHaveCount(1);
+    for (const machine of await page.locator("[data-exhibit]").all()) {
+      await expect(machine, name).toHaveAttribute("aria-label", /\w/);
+      // The still is in the page before any script runs; the frames follow.
+      await expect(machine.locator("img"), name).toHaveCount(1);
+      await machine.scrollIntoViewIfNeeded();
+      await expect(machine.locator("canvas.on"), name).toHaveCount(1);
+    }
   }
 });
 
-test("the space lists its areas of work", async ({ page }) => {
-  await go(page, "space");
-  const areas = page.locator(".equip li");
-  await expect(areas).toHaveCount(equipment.length);
-  for (const [i, [category, name]] of equipment.entries()) {
-    await expect(areas.nth(i).locator("h3")).toHaveText(name);
-    await expect(areas.nth(i)).toContainText(category);
-  }
-});
-
-test("each service's tile opens its details under its row, at the service's address", async ({
+test("each service is at its own address on Services, where the homepage leads", async ({
   page,
 }) => {
   await go(page, "services");
-  // Named beside the title, and as tiles that each lead to their details.
-  await expect(page.locator(".page-toc a")).toHaveCount(services.length);
-  const tiles = page.locator("[data-tiles] [data-tile]");
-  await expect(tiles).toHaveCount(services.length);
-  for (const [i, [name, note]] of services.entries()) {
-    await expect(tiles.nth(i)).toContainText(name);
-    await expect(tiles.nth(i)).toContainText(note);
+  for (const { id, name } of services) {
+    await page.goto("about:blank");
+    await page.goto(`${hrefFor("services")}#${id}`);
+    const service = page.locator(`[id="${id}"]`);
+    await expect(service, name).toBeInViewport();
+    await expect(service, name).toContainText(name);
   }
-  await expect(page.locator(".svc-panel:visible")).toHaveCount(0);
-  // Pressing a tile opens its details, and only its; again closes them.
-  const tile = tiles.nth(2);
-  const id = await tile.getAttribute("data-tile");
-  await tile.click();
-  await expect(tile).toHaveAttribute("aria-expanded", "true");
-  await expect(page.locator(`[id="${id}"]`)).toBeVisible();
-  await expect(page.locator(".svc-panel:visible")).toHaveCount(1);
-  await expect(page).toHaveURL(new RegExp(`#${id}$`));
-  await tile.click();
-  await expect(tile).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator(".svc-panel:visible")).toHaveCount(0);
-  // The homepage's reel leads to a service by its address; it opens there.
-  await page.goto(`${hrefFor("services")}#3d-printing`);
-  const printing = page.locator('[id="3d-printing"]');
-  await expect(printing).toBeVisible();
-  await expect(printing).toContainText("PLA");
-  await printing.getByRole("button", { name: /^Close/ }).click();
-  await expect(printing).toBeHidden();
+  // The lab: its printers and its soldering stations, as equipment.js counts them.
+  for (const [, item] of equipment.filter(([, item]) => /^\d/.test(item)))
+    await expect(
+      page.locator("#lab li").filter({ hasText: item.split(" ").at(-1) }),
+    ).toContainText(String(item.match(/^\d+/)));
 });
 
-test("the team", async ({ page }) => {
+test("scrolling goes through incubation's five steps, one machine each", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 664],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await go(page, "program-03");
+    const steps = page.locator(".p-path .steps li");
+    await expect(steps).toHaveCount(5);
+    // On the first screen the machine is there, and not on the words.
+    const canvas = page.locator(".p-path canvas");
+    await expect(canvas).toBeInViewport({ ratio: 0.15 });
+    if (width < 900) {
+      const words = await page.locator(".p-path .first").boundingBox();
+      const machine = await canvas.boundingBox();
+      expect(machine.y).toBeGreaterThanOrEqual(words.y + words.height);
+    }
+    for (let i = 0; i < 5; i++) {
+      await page.evaluate(
+        (share) => {
+          const el = document.querySelector(".p-path");
+          const bar = document.querySelector(".bar").offsetHeight;
+          const top = el.getBoundingClientRect().top + scrollY - bar;
+          scrollTo({
+            top: top + (el.offsetHeight - innerHeight + bar) * share,
+            behavior: "instant",
+          });
+        },
+        0.08 + (0.92 * (i + 0.5)) / 5,
+      );
+      await expect(steps.nth(i)).toHaveClass(/\bon\b/);
+      await expect(page.locator(".p-path .steps li.on")).toHaveCount(1);
+      await expect(steps.nth(i).locator("p")).toBeInViewport({ ratio: 1 });
+      await expect(page.locator(".p-path .first")).toBeHidden();
+      await expect
+        .poll(() =>
+          page.locator(".p-path canvas").evaluate((c) => {
+            const { data } = c
+              .getContext("2d")
+              .getImageData(0, 0, c.width, c.height);
+            let n = 0;
+            for (let k = 3; k < data.length; k += 4) if (data[k]) n++;
+            return n;
+          }),
+        )
+        .toBeGreaterThan(1000);
+    }
+  }
+});
+
+test("Our story says what Chronos is, and has the whole team", async ({
+  page,
+}) => {
   await go(page, "about");
-  await expect(page.locator(".team .person")).toHaveCount(people.length);
-  // Each with their one title and nothing more (Rami, 2026-12-17: no role
-  // or bio); only names with a personal site are links, to it.
+  const facts = page.locator(".p-tx dl");
+  for (const fact of [KIND, FOUNDED, PURPOSE, TEAM_LINE])
+    await expect(facts).toContainText(fact);
+  await expect(page.locator("#people li")).toHaveCount(people.length);
   for (const [name, title] of people)
     await expect(
-      page.locator(".person", { has: page.locator("h3", { hasText: name }) }),
+      page.locator("#people li").filter({ hasText: name }),
     ).toContainText(title);
-  await expect(page.locator(".team .person p")).toHaveCount(people.length);
-  // The people with a portrait first, each named for the person; the rest
-  // with no picture and no placeholder.
-  const cards = page.locator(".team .person");
-  for (const [i, { name }] of [...PICTURED, ...NAMED].entries())
-    await expect(cards.nth(i).locator("h3")).toHaveText(name);
-  for (const [i, { name }] of PICTURED.entries())
-    await expect(cards.nth(i).locator("img.person-photo")).toHaveAttribute(
-      "alt",
-      name,
-    );
-  await expect(page.locator(".team .person.named")).toHaveCount(NAMED.length);
-  await expect(page.locator(".team .person.named img")).toHaveCount(0);
-  const linked = Object.entries(personalSites);
-  await expect(page.locator(".team a")).toHaveCount(linked.length);
-  for (const [name, site] of linked)
-    await expect(
-      page.locator(".person h3 a", { hasText: name }),
-    ).toHaveAttribute("href", site.url);
-});
-
-test("Our story gives Chronos at a glance", async ({ page }) => {
-  await go(page, "about");
-  const glance = page.locator("#at-a-glance");
-  const fact = (label) =>
-    glance.locator(".facts > div", {
-      has: page.locator("dt", { hasText: new RegExp(`^${label}$`) }),
-    });
-  await expect(fact("What it is").locator("dd")).toHaveText(KIND);
-  await expect(fact("Founded").locator("dd")).toHaveText(FOUNDED);
-  await expect(fact("Based in").locator("dd")).toHaveText("Beirut, Lebanon");
-  await expect(fact("Team").locator("dd")).toHaveText(
-    "Eight engineers and software developers",
-  );
-  await expect(fact("Team").locator("a")).toHaveAttribute("href", "#people");
-  await expect(fact("Purpose").locator("dd")).toHaveText(`${PURPOSE}.`);
-  // Each program, linked to its page.
-  const links = fact("Programs").locator("a");
-  await expect(links).toHaveText(programs.map((p) => p.title));
-  for (const p of programs)
-    await expect(links.filter({ hasText: p.title })).toHaveAttribute(
-      "href",
-      hrefFor(`program-${p.n}`),
-    );
-  await expect(
-    fact("Contact").locator('a[href="mailto:team@chronosleb.com"]'),
-  ).toBeVisible();
 });
 
 test("the contact form opens an email or a WhatsApp message, ready to send", async ({
@@ -235,9 +202,9 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   await page.addInitScript(() => {
     window.open = (url) => (document.documentElement.dataset.opened = url);
   });
-  await go(page, "contact");
+  await go(page, "home");
   // The details beside the form, as links.
-  const reach = page.locator("#contact .reach");
+  const reach = page.locator("#contact .re");
   await expect(
     reach.locator('a[href="mailto:team@chronosleb.com"] b'),
   ).toHaveText("team@chronosleb.com");
@@ -246,7 +213,7 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
   ).toHaveText("+961 71 170 226");
   // The address, written as on the Google Business Profile, opens the map.
   await expect(reach.locator(`a[href="${MAP}"] b`)).toHaveText(
-    "VFWM+H44, Makdisi, Beirut, Lebanon",
+    "VFWM+H44, Makdisi, Beirut",
   );
   // And Chronos's GitHub.
   await expect(
@@ -270,7 +237,7 @@ test("the contact form opens an email or a WhatsApp message, ready to send", asy
 test("every page's footer gives the email, WhatsApp, the address and the profiles", async ({
   page,
 }) => {
-  for (const name of ["home", "about", "contact"]) {
+  for (const name of ["home", "about", "privacy"]) {
     await go(page, name);
     await expect(
       page.locator('.footer-contact a[href="mailto:team@chronosleb.com"]'),
@@ -298,7 +265,7 @@ test("every page's footer gives the email, WhatsApp, the address and the profile
 test("without JavaScript: the contact form can't send", async ({ browser }) => {
   const context = await newContext(browser, { javaScriptEnabled: false });
   const page = await context.newPage();
-  await go(page, "contact");
+  await go(page, "home");
   await page.fill("#name", "Browser QA");
   await page.fill("#email", "qa@example.com");
   await page.fill("#message", "Test inquiry, not sent.");
@@ -320,145 +287,29 @@ test("without IntersectionObserver, the homepage, the exhibit films and the rove
   await go(page, "home");
   await expect(page.locator("#film .t.on .pill.red")).toBeVisible();
   await expect(page.locator("#lab .pane.see")).toHaveCount(1);
-  await go(page, "space");
+  await go(page, "e-shara");
   await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);
   await go(page, "program-01");
   await expect(page.locator(".hs-build")).toHaveClass(/\bdrawn\b/);
   await expect(page.locator(".hs-sessions article.on")).toHaveCount(1);
 });
 
-test("the redesigned pages have the homepage's navbar and a way back to their section", async ({
+test("the footer links to every page, so each can be found from the others", async ({
   page,
 }) => {
-  await go(page, "services");
-  // The navbar leads to the homepage's sections and marks this page's.
-  await expect(page.locator('.bar-nav a[href="/#lab"]')).toHaveAttribute(
-    "aria-current",
-    "true",
-  );
-  // The trail matches the structured data's (Home, Services).
-  await expect(page.locator(".page-trail li")).toHaveText(["Home", "Services"]);
-  // Back: to the homepage's What we build.
-  const back = page.locator("[data-back]");
-  await expect(back).toHaveAttribute("href", "/#lab");
-  await back.click();
-  await expect(page).toHaveURL(/\/#lab$/);
-  await expect(page.locator("#lab")).toBeAttached();
-  // Each moved page's way back leads to its homepage section.
-  for (const [name, section] of [
-    ["programs", "programs"],
-    ["program-02", "programs"],
-    ["program-03", "programs"],
-    ["program-04", "programs"],
-    ["final-year-projects", "programs"],
-    ["projects", "products"],
-    ["e-shara", "products"],
-    ["about", "people"],
-    ["space", "lab"],
-    ["contact", "contact"],
-  ]) {
-    await go(page, name);
-    await expect(page.locator("[data-back]"), name).toHaveAttribute(
-      "href",
-      `/#${section}`,
-    );
-    await expect(page.locator(".page-trail li").first(), name).toHaveText(
-      "Home",
-    );
-  }
-});
-
-test("on a phone, the pages behind the cards say one thing: one button up top, facts in a card, no tags", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  // A program's page: no back pill or second link, the aim in the serif,
-  // the long description left to a desktop, the fields a plain list.
-  await go(page, "program-02");
-  await expect(page.locator(".page-back")).toBeHidden();
-  await expect(page.locator(".page-head-acts .more")).toBeHidden();
-  await expect(page.locator(".page-head-acts .pill")).toBeVisible();
-  await expect(page.locator(".prog-detail")).toBeHidden();
-  await expect(page.locator(".prog-aim")).toBeVisible();
-  await expect(page.locator(".page-prose > .acts")).toBeHidden();
-  const tag = page.locator(".chips li").first();
-  await expect(tag).toHaveCSS("border-radius", "0px");
-  await expect(tag).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  // Services: the facts first, then the work, then how a job goes.
-  await go(page, "services");
-  const top = (selector) =>
-    page.locator(selector).evaluate((el) => el.getBoundingClientRect().top);
-  expect(await top(".svc-short")).toBeLessThan(await top(".svc-band"));
-  expect(await top(".svc-band")).toBeLessThan(await top(".svc-how"));
-  await expect(page.locator(".svc-how")).toBeVisible();
-  // The Programs page: each card opens its program's page.
-  await go(page, "programs");
-  const card = page.locator(".prog-card").nth(1);
-  const [c, l] = await Promise.all([
-    card.boundingBox(),
-    card.locator(".prog-open").boundingBox(),
-  ]);
-  expect(Math.abs((l?.height ?? 0) - (c?.height ?? 0))).toBeLessThan(4);
-  // A desktop gets none of it, but no tags there either: the fields are a
-  // plain list in two columns.
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await go(page, "services");
-  await expect(page.locator(".svc-how")).toBeHidden();
-  await expect(page.locator(".page-back")).toBeVisible();
-  await go(page, "program-02");
-  const field = page.locator(".chips li").first();
-  await expect(field).toHaveCSS("border-radius", "0px");
-  await expect(field).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(page.locator(".chips")).toHaveCSS("display", "grid");
-});
-
-test("on a phone, Services lists its work once; other pages keep their cards", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await go(page, "services");
-  await expect(page.locator(".svc-offers")).toBeHidden();
-  await go(page, "projects");
-  await expect(page.locator(".offers").first()).toBeVisible();
-});
-
-test("the redesigned pages' footer links to every page, so each can be found from the others", async ({
-  page,
-}) => {
-  for (const name of [
-    "home",
-    "services",
-    "programs",
-    "program-03",
-    "projects",
-    "about",
-    "space",
-    "contact",
-    "program-01",
-  ]) {
+  for (const name of ["home", "services", "program-01", "privacy"]) {
     await go(page, name);
     const footer = page.locator("footer.curtain");
-    for (const target of [
-      "programs",
-      "projects",
-      "space",
-      "services",
-      "final-year-projects",
-      "about",
-      "contact",
-    ])
+    for (const target of [...MENU, route("privacy")])
       await expect(
-        footer.locator(`a[href="${hrefFor(target)}"]`),
-        `${name} → ${target}`,
+        footer.locator(`a[href="${target.path}"]`),
+        `${name} → ${target.name}`,
       ).toHaveCount(1);
-    for (const p of programs)
+    // 3D printing and the lab: their own addresses on Services.
+    for (const id of ["3d-printing", "lab"])
       await expect(
-        footer.locator(`a[href="${programPage(p.n).path}"]`),
+        footer.locator(`a[href="${hrefFor("services")}#${id}"]`),
       ).toHaveCount(1);
-    // 3D printing: its field on Services.
-    await expect(
-      footer.locator(`a[href="${hrefFor("services")}#3d-printing"]`),
-    ).toHaveCount(1);
   }
 });
 
@@ -517,12 +368,7 @@ test("the homepage menu opens, closes with Escape, and closes on navigation", as
   await go(page, "services");
   await toggle.click();
   await expect(menu.getByRole("link")).toHaveText([
-    "Programs",
-    "Services",
-    "Projects",
-    "The space",
-    "Our story",
-    "Updates",
+    ...MENU.map(({ label }) => label),
     "Contact",
     "Talk to us",
   ]);
@@ -530,8 +376,8 @@ test("the homepage menu opens, closes with Escape, and closes on navigation", as
     "aria-current",
     "page",
   );
-  await menu.getByRole("link", { name: "Projects" }).click();
-  await expectAt(page, "projects");
+  await menu.getByRole("link", { name: "Incubation" }).click();
+  await expectAt(page, "program-03");
 });
 
 test("the menu opened further down a page keeps the navbar and its close button on screen", async ({
@@ -608,39 +454,12 @@ test("content is in place as the page loads, without fading in", async ({
   });
   const page = await context.newPage();
   await go(page, "about");
-  const persons = page.locator(".person");
+  const persons = page.locator("#people li");
   await expect(persons).toHaveCount(people.length);
   // The last person, far below the fold, before any scrolling.
   await expect(persons.last()).toHaveCSS("opacity", "1");
   await expect(persons.last()).toHaveCSS("transform", "none");
   await context.close();
-});
-
-test("on a phone, long text is shortened, without a More button; on a desktop it's whole", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await go(page, "services");
-  // The title's lead arrives short (PageHead.astro), so nothing on the first
-  // screen moves; a paragraph further down is shortened in the browser.
-  const lead = page.locator(".page-lead");
-  await expect(lead.locator(".phone-rest")).toHaveCount(1);
-  await expect(lead.locator(".phone-rest")).toBeHidden();
-  expect((await lead.innerText()).trim()).toMatch(/\.$/);
-  const below = page.locator(".head-row .lead .phone-rest").first();
-  await expect(below).toBeAttached();
-  await expect(below).toBeHidden();
-  await expect(page.locator(".fold-more")).toHaveCount(0);
-  // A section of several paragraphs shows whole, its lead too.
-  await go(page, "about");
-  for (const p of await page.locator("#why .page-prose > p").all())
-    await expect(p).toBeVisible();
-  // A desktop gets none of it.
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await go(page, "services");
-  await expect(page.locator(".page-lead .phone-rest")).toBeVisible();
-  await expect(page.locator(".phone-stop")).toHaveCount(0);
-  await expect(page.locator(".head-row .lead .phone-rest")).toHaveCount(0);
 });
 
 test("with a mouse, the site's own scrollbar replaces the browser's, follows the page and drags it", async ({

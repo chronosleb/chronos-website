@@ -30,7 +30,7 @@ Everyone uses the same Node and npm (`.nvmrc`, and `engines` and
 to install; `npm install <package>` only to add or change a dependency.
 
 Then `npm run dev` and open http://localhost:4321/. The rover experience is
-http://localhost:4321/programs/pre-university/. To check the production build instead:
+http://localhost:4321/high-school-program/. To check the production build instead:
 `npm run build && npm run serve` (http://127.0.0.1:4173/).
 
 ## What runs when
@@ -160,9 +160,9 @@ src/pages/          one file per page (index.astro, about.astro, programs/[slug]
 src/layouts/        RedesignLayout.astro (the homepage) and RedesignPage.astro (every other page)
 src/components/     Head, and by place:
   home/             the homepage's sections: Opening, Lab, Programs, Products, People, ...
-  redesign/         what the pages share: Header, Footer, PageHead, PageCta, QA, ...
+  redesign/         what every page shares: Header, Footer, ...
+  page/             the parts of the pages behind the homepage's cards: Hero, Machine, Columns, ...
   program/          the high school program's page: the rover, the ten sessions, the projects
-  lab/              Title, Arrow and Exhibit
 src/scripts/        browser code the components start: home/ (the homepage), redesign/
                     (the navbar, scrolling, the cursor), program/ (the high school program)
 src/data/           the facts: programs, people, equipment, services, rover, journey; every page's

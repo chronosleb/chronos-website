@@ -168,7 +168,7 @@ test("once the group's last day is over, the page says what to do next", async (
   await expect(page.locator(".hs-build dl")).not.toContainText("27 Dec");
   for (const link of [
     page.locator(".hs-build .go").first(),
-    page.locator(".page-join .go").first(),
+    page.locator(".p-join .go").first(),
   ]) {
     await expect(link).toHaveText("Ask about the next group");
     await expect(link).toHaveAttribute("href", "/#contact");

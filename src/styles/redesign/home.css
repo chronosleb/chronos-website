@@ -221,7 +221,6 @@
 .lb {
   position: relative;
   overflow: clip;
-  scroll-margin-top: var(--nav);
 }
 
 .lb h2 {
@@ -584,7 +583,6 @@
 .pg {
   position: relative;
   overflow: clip;
-  scroll-margin-top: var(--nav);
 }
 
 .pg h2,
@@ -879,7 +877,6 @@
 .px {
   position: relative;
   overflow: clip;
-  scroll-margin-top: var(--nav);
 }
 
 .px h2,
@@ -1191,7 +1188,6 @@
 .pe {
   position: relative;
   overflow: clip;
-  scroll-margin-top: var(--nav);
   min-height: calc(100svh - var(--nav));
 }
 
@@ -1489,7 +1485,6 @@
 .ti {
   position: relative;
   overflow: clip;
-  scroll-margin-top: var(--nav);
 }
 
 .ti h2 {
@@ -1639,7 +1634,6 @@
 .up {
   position: relative;
   overflow: clip;
-  scroll-margin-top: var(--nav);
   color: #0b161d;
 }
 
@@ -1826,7 +1820,6 @@
 .ctc {
   position: relative;
   overflow: clip;
-  scroll-margin-top: var(--nav);
 }
 
 .ctc h2 {

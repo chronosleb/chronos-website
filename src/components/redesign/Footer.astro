@@ -3,7 +3,7 @@
 // the screen, and at the end the page lifts away to reveal it, in the brand
 // red, with the CHRONOS wordmark rising into place across its full width
 // (src/scripts/redesign/curtain.js). Above the wordmark: what Chronos is for,
-// every page of the site and every program (plain links, so search engines
+// every page of the site (plain links, so search engines
 // find each page from every other, which the navbar's links to the
 // homepage's sections don't give them), and how to reach it (email,
 // WhatsApp, the address on a map, and the profiles, marked rel="me" like
@@ -20,25 +20,30 @@ import {
   STREET,
   WHATSAPP,
 } from "../../data/identity.js";
-import { PROGRAMS } from "../../data/redesign.js";
-import { url } from "../../data/routes.js";
+import { route, url } from "../../data/routes.js";
 
 const year = new Date().getFullYear();
+const [about, services, incubation, eShara, updates] = [
+  "about",
+  "services",
+  "program-03",
+  "e-shara",
+  "updates",
+].map((name) => [url(name), route(name).label]);
 const PAGES = [
-  [url("about"), "Our story"],
-  [url("space"), "The space"],
-  [url("projects"), "Projects"],
-  [url("services"), "Services"],
-  // 3D printing is a field of Services, with its own address there.
+  about,
+  services,
+  // 3D printing and the lab have their own addresses on Services.
   [`${url("services")}#3d-printing`, "3D printing"],
-  [url("updates"), "Updates"],
-  [url("contact"), "Contact"],
+  [`${url("services")}#lab`, "The lab"],
+  incubation,
+  eShara,
+  updates,
+  ["/#contact", "Contact"],
 ];
-const PROGRAM_LINKS = [
-  [url("programs"), "All programs"],
-  ...PROGRAMS.map((p) => [p.page, p.title]),
-  [url("final-year-projects"), "Final-year projects"],
-];
+const PROGRAM_LINKS = ["program-01", "program-02", "final-year-projects"].map(
+  (name) => [url(name), route(name).label],
+);
 ---
 
 <footer class="footer curtain" id="curtain">

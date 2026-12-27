@@ -1,39 +1,10 @@
 ---
-// Updates: the row of cards that the homepage shows too (UpdateCards.astro),
-// with the networks we post on beside its title.
-import NetworkMark from "../../components/redesign/NetworkMark.astro";
-import Trail from "../../components/redesign/Trail.astro";
-import UpdateCards from "../../components/redesign/UpdateCards.astro";
-import RedesignPage from "../../layouts/RedesignPage.astro";
-import { PROFILES } from "../../data/identity.js";
+// Updates: the cards that the homepage shows in a row, all at a glance.
+import Updates from "../../components/home/Updates.astro";
 import { route } from "../../data/routes.js";
-
-const page = route("updates");
-// The networks we post on.
-const FOLLOW = ["Instagram", "LinkedIn", "X", "TikTok", "Facebook"];
-const follow = PROFILES.filter(([name]) => FOLLOW.includes(name));
+import RedesignPage from "../../layouts/RedesignPage.astro";
 ---
 
-<RedesignPage route={page}>
-  <section class="b-light updates" aria-labelledby="updates-h">
-    <div class="wrap updates-head">
-      <div>
-        <Trail route={page} />
-        <h1 class="display" id="updates-h">
-          The latest from the lab.
-        </h1>
-        <p class="lead">
-          Short films about why Chronos exists, what we build and who can join.
-        </p>
-      </div>
-      <div class="follow">
-        {follow.map(([name, href]) => (
-          <a href={href} rel="me" aria-label={`Chronos on ${name}`}>
-            <NetworkMark name={name} />
-          </a>
-        ))}
-      </div>
-    </div>
-    <UpdateCards eager={2} />
-  </section>
+<RedesignPage route={route("updates")}>
+  <Updates own />
 </RedesignPage>

@@ -1,0 +1,81 @@
+---
+// E-Shara, the glove for Lebanese Sign Language: what it is and where it stands,
+// how it will read a sign, where it came from, with its first team credited, and
+// who should write to the team. Its facts are in eshara.js, which the project's
+// own site (eshara/) reads too.
+import { Image } from "astro:assets";
+import glove from "../assets/work/e-shara-1.jpg";
+import Answers from "../components/page/Answers.astro";
+import Hero from "../components/page/Hero.astro";
+import Machine from "../components/page/Machine.astro";
+import { EMAIL } from "../data/identity.js";
+import { E_SHARA as page } from "../data/pages.js";
+import { PROJECTS } from "../data/projects.js";
+import { route as named } from "../data/routes.js";
+import RedesignPage from "../layouts/RedesignPage.astro";
+
+const route = named("e-shara");
+const project = PROJECTS.find((p) => p.route === route.name);
+---
+
+<RedesignPage route={route}>
+  <Hero route={route} {...page} lead={project?.summary} tone="light">
+    <Machine kind="glove" eager />
+  </Hero>
+  <section class="p-sec p-how t-white" id="how" aria-labelledby="how-h">
+    <h2 id="how-h">{page.howTitle}</h2>
+    <Image
+      src={glove}
+      alt="A 3D model of the glove from the palm and the back, with a close-up of its wrist unit showing the word Hello in Arabic and English"
+      widths={[800, 1400, 2000]}
+      sizes="100vw"
+      format="webp"
+      loading="lazy"
+    />
+    <ul class="p-col n4">
+      {page.how.map(([part, does]) => (
+        <li>
+          <h3>{part}</h3>
+          <p>{does}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="nt">The pictures are 3D models.</p>
+  </section>
+  <section class="p-sec t-slate" id="story" aria-labelledby="story-h">
+    <h2 id="story-h">{page.storyTitle}</h2>
+    <ol class="p-col n3">
+      {page.story.map(([when, what, link]) => (
+        <li>
+          <h3>{when}</h3>
+          <p>{what}</p>
+          {link && (
+            <p>
+              <a href={link[1]}>{link[0]}</a>
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  </section>
+  <section class="p-sec p-talk t-night" id="talk" aria-labelledby="talk-h">
+    <div class="hd">
+      <h2 id="talk-h">{page.talkTitle}</h2>
+      <p>
+        {page.talkLead} Or email{" "}
+        <a href={`mailto:${EMAIL}?subject=E-Shara`}>{EMAIL}</a>.
+      </p>
+    </div>
+    <ul class="p-col n4">
+      {page.talk.map(([who, text, href]) => (
+        <li>
+          <a href={href} data-word="WhatsApp">
+            <h3>{who}</h3>
+            <p>{text}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Answers name={route.name} />
+</RedesignPage>

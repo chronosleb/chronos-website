@@ -1,0 +1,45 @@
+---
+// University bootcamps (Program 02, Applied Skills Training): who, when, how
+// long, then the six fields, the questions and the way in.
+import { Image } from "astro:assets";
+import parts from "../assets/work/fpv-drone-2.jpg";
+import Answers from "../components/page/Answers.astro";
+import Hero from "../components/page/Hero.astro";
+import Join from "../components/page/Join.astro";
+import { BOOTCAMPS as page } from "../data/pages.js";
+import { programPage } from "../data/routes.js";
+import RedesignPage from "../layouts/RedesignPage.astro";
+
+const route = programPage("02");
+---
+
+<RedesignPage route={route}>
+  <Hero route={route} {...page} tone="blue" cover>
+    <Image
+      src={parts}
+      alt="A drone in parts on a workbench: its frame, motors, wires and screws"
+      widths={[480, 800, 1200]}
+      sizes="(max-width: 900px) 100vw, 52vw"
+      format="webp"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </Hero>
+  <section class="p-sec p-big t-white" id="fields" aria-labelledby="fields-h">
+    <div class="hd">
+      <h2 id="fields-h">{page.fieldsTitle}</h2>
+      <p>{page.fieldsLead}</p>
+    </div>
+    <ul>
+      {page.fields.map((field) => (
+        <li>{field}</li>
+      ))}
+    </ul>
+  </section>
+  <Answers name={route.name} />
+  <Join
+    title="Build what you know."
+    action={page.actions[0]}
+    whatsapp={page.actions[1][1]}
+  />
+</RedesignPage>

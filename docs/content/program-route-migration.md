@@ -1,5 +1,10 @@
 # Four-program website organization
 
+> Since 27 December 2026 every page stands on one level: 01 is
+> `/high-school-program/`, 02 `/university-bootcamps/`, 03 `/incubation/`, and 04
+> is part of `/services/`. The addresses below redirect there
+> (`public/_redirects`).
+
 The current website structure supersedes the historical five-program brief.
 It comes from the restructuring brief supplied by Chronos (Raghad's PR #27):
 

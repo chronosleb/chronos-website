@@ -11,8 +11,9 @@ import {
   WHATSAPP,
 } from "./identity.js";
 import { programs } from "./programs.js";
-import { FILM, LAB, TEAM_LINE } from "./redesign.js";
+import { FILM, TEAM_LINE } from "./redesign.js";
 import { url } from "./routes.js";
+import { services } from "./services.js";
 
 /** The opening: a word to read, then its line (the film's own titles). */
 export const OPENING = [
@@ -23,13 +24,6 @@ export const OPENING = [
 ];
 
 const SERVICES = "Business / technical services";
-const NAMES = ["Software", "Mechanics", "Electronics", "3D printing"];
-/** @type {Record<string, string>} */
-const NOTES = {
-  print: "Prototypes, spare parts and enclosures, on three printers.",
-  robot:
-    "Circuits, PCBs, firmware, sensors and robots, on seven soldering stations.",
-};
 
 /**
  * What the lab builds, in five parts: four services, then automation and
@@ -37,16 +31,16 @@ const NOTES = {
  * really do. We incubate startups and products and ideas").
  */
 export const LAB_PARTS = [
-  ...LAB.slice(0, 4).map((service, i) => ({
-    name: NAMES[i],
-    words: [NAMES[i]],
-    exhibit: service.exhibit,
-    note: NOTES[service.exhibit] ?? service.note,
+  ...services.map(({ id, name, exhibit, note }) => ({
+    name,
+    words: [name],
+    exhibit,
+    note,
     ask: "Bring us a project",
     topic: SERVICES,
     more: [
-      `More on ${i === 3 ? NAMES[i] : NAMES[i].toLowerCase()}`,
-      service.href,
+      `More on ${name === "3D printing" ? name : name.toLowerCase()}`,
+      `${url("services")}#${id}`,
     ],
   })),
   {

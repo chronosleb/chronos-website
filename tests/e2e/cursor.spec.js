@@ -1,6 +1,7 @@
 // The cursor: the browser's own pointer with our arrow (redesign.css, "The
 // cursor"), and the small word beside it that names what a click will do, where
 // the thing under it doesn't say so itself (src/scripts/redesign/cursor.js).
+import { FILMS } from "../../src/data/updates.js";
 import { expect, go, test } from "./helpers.js";
 
 const cursorOf = (locator) =>
@@ -10,15 +11,16 @@ test("with a mouse, the pointer is our arrow, and text fields keep theirs", asyn
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await go(page, "contact");
-  // On the page, over a link and over the dark footer: three colours of it.
+  await go(page, "e-shara");
+  // On a light ground, over a link and on the dark navbar: three colours of it.
   const looks = new Set();
-  for (const spot of [".page-lead", ".bar .pill", "footer.curtain p"]) {
+  for (const spot of [".p-hero .ld", ".bar .pill", ".bar"]) {
     const cursor = await cursorOf(page.locator(spot).first());
     expect(cursor, spot).toContain("data:image/svg+xml");
     looks.add(cursor);
   }
   expect(looks.size).toBe(3);
+  await go(page, "home");
   expect(await cursorOf(page.locator("textarea").first())).toBe("text");
 });
 
@@ -39,13 +41,13 @@ test("the word beside the pointer names what a click will do, and only where the
   await github.hover();
   await expect(word).toBeVisible();
   await expect(word).toHaveText("GitHub");
-  // A question says Open, then Close under a pointer that hasn't moved.
-  await go(page, "contact");
+  // A film's words say Close, then Open under a pointer that hasn't moved.
+  await go(page, `film-${FILMS[0].slug}`);
   await word.waitFor({ state: "attached" });
-  const question = page.locator("summary").first();
-  await question.scrollIntoViewIfNeeded();
-  await question.hover();
-  await expect(word).toHaveText("Open");
-  await question.click();
+  const words = page.locator("summary");
+  await words.scrollIntoViewIfNeeded();
+  await words.hover();
   await expect(word).toHaveText("Close");
+  await words.click();
+  await expect(word).toHaveText("Open");
 });

@@ -6,18 +6,24 @@ that reads without JavaScript; scripts add the interactions and the films.
 
 ## Pages
 
-- `src/data/routes.js` lists every page once: its URL, its old `#` address,
-  and which navigation item it belongs to. Program URLs come from each
-  program's `slug` in `src/data/programs.js`. `OLD_HASHES` keeps the `#`
-  links of the old five-program numbering working
-  ([docs/content/program-route-migration.md](content/program-route-migration.md)). The navigation, the redirects
-  from old `#` links and every test read this list.
-- `src/pages/` has one file per page. `programs/[slug].astro` builds the
-  pages of programs 02 and 04 from the data; `programs/pre-university.astro`
-  is the high school program and `programs/product-development.astro` is Program 03
-  with its two streams. `index.astro` is the homepage and `programs/index.astro` names
-  the four programs. `404.astro` is the page for unknown addresses;
-  `robots.txt.js` and `llms.txt.js` are generated from `src/data`.
+- **One level only** (Rami, 2026-12-27): each page stands behind a card of the
+  homepage, and nothing stands under a page but the films under Updates.
+  `src/data/routes.js` lists every page once: its URL, its name in the menus
+  (`label`), the homepage section it belongs to (`nav`) and its old `#` address.
+  The menus, the footer, the redirects from old `#` links and every test read
+  this list. The addresses that went (`/programs/…`, `/projects/…`, `/space/`,
+  `/contact/`, `/coming-soon/`) are 301s in `public/_redirects`.
+- `src/pages/` has one file per page. `404.astro` is the page for unknown
+  addresses; `robots.txt.js` and `llms.txt.js` are generated from `src/data`.
+
+| Homepage section | Its pages                                                                  |
+| ---------------- | -------------------------------------------------------------------------- |
+| The lab          | Services, with 3D printing and the lab itself (and Program 04, Consulting) |
+| Programs         | High school program (01), University bootcamps (02), Final-year projects   |
+| Products         | Incubation (Program 03, Product Development), E-Shara                      |
+| People           | Our story                                                                  |
+| Updates          | Updates, and a page for each film                                          |
+
 - The homepage uses `RedesignLayout.astro`; every other page uses
   `RedesignPage.astro`: see "The redesigned homepage" below. The parts pages
   share are in `src/components/redesign/`.
@@ -36,8 +42,7 @@ them into one file, the only one a page loads (25 KB at most, zipped).
   height), then the navbar, the footer, the cursor and every part the pages
   share.
 - `redesign/home.css`: the homepage's own sections.
-- `redesign/page.css`: the pages under the homepage, as they are being redone
-  (the high school program first).
+- `redesign/page.css`: the pages behind the homepage's cards.
 
 ## Scripts
 
@@ -47,15 +52,38 @@ per page that uses the component, so a page only loads what it shows.
 
 - `redesign/chrome.js`: the navbar's menu, smooth scrolling, the scrollbar and
   the word beside the cursor.
-- `home/`: the homepage's sections, below.
+- `home/`: the homepage's sections, below; `program/` and `page/`: the pages'.
 - `lab-controls.js`: the contact form, which opens the visitor's email app
   (to the address in `src/data/identity.js`) or WhatsApp with the inquiry,
   ready to send. The site itself sends nothing.
 
+## The pages
+
+Each page is for somebody who looks for details (Rami, 2026-12-27): short, the
+facts and the way in on the first screen, one message a section, the answers
+open. Its words are in `src/data/pages.js`, taken from the files that keep the
+owners' answers in full (`programs.js`, `final-year.js`, `engineering.js`,
+`printing.js`, `eshara.js`). Its parts are in `src/components/page/`:
+
+- **Hero**: where one is, the title, the facts, the way in, and a picture out to
+  the edge or a machine. Its ground is one of the tones at the top of `page.css`
+  (`t-night`, `t-slate`, `t-blue`, `t-red`, `t-light`, `t-pale`, `t-white`).
+- **Machine**: one of the lab's machines, turning under the pointer, by dragging
+  or slowly by itself (`redesign/exhibit.js`).
+- **Columns**: a few short things side by side.
+- **Path** (`page/path.js`): Incubation's first screen, then the five steps from a
+  need to a company, one machine each, as one scrolls.
+- **Answers**: the questions a page's own words don't answer already
+  (`ON_PAGE` in `questions.js`; `llms.txt` has them all).
+- **Join**: the way in, at the end.
+
+Our story and Updates use the homepage's own People and Updates sections
+(`own`). The Work page (`/work/`, out of search and out of the menus) keeps its
+earlier parts: `PageHead`, `PageCta` and the `Work*` components.
+
 ## The high school program
 
-`/programs/pre-university/` (Program 01) is for somebody who looks for details:
-short, one message a section (Rami, 2026-12-27). Its words are in
+`/high-school-program/` (Program 01) has its own parts. Its words are in
 `src/data/high-school.js`, its parts in `src/components/program/`, its scripts
 in `src/scripts/program/`.
 
@@ -66,8 +94,6 @@ in `src/scripts/program/`.
 - **Sessions** (`Sessions.astro`, `sessions.js`): all ten by name and day, and
   the film of the one that's on. Scrolling goes from one to the next.
 - **Choices** (`Choices.astro`, `films.js`): the three projects, as films.
-- **Answers** and **Join** (`src/components/redesign/`): the questions, all
-  open, and the way in; for the other pages too.
 
 When the group's last day is over (`ends` in `programs.js`), its dates and the
 sign-up give way to "Ask about the next group" by themselves (`dates.js`).
@@ -163,33 +189,8 @@ with a chip but under strain draws the in-between pictures only while a film
 moves slowly. After changing a film's pictures, make its map again:
 `node scripts/make-motion.mjs` (a unit test checks they match).
 
-The other pages move into the redesign one at a time, as Rami pictured it:
-the homepage is the one long page, and what's clickable in a section opens
-that section's full page, with a way back to the same spot. So far Services
-and 3D printing have moved. A moved page uses `src/layouts/RedesignPage.astro`:
-the homepage's own navbar and footer (their links lead back to its sections,
-and the navbar marks the page's section) and the same stylesheet. It starts
-with `PageHead.astro`: "Back to <section>" (`src/scripts/redesign/back.js`
-goes back in history when the visitor came from the homepage, and
-`chrome.js` then puts them where they were; otherwise it's a link to
-`/#<section>`), the trail (`breadcrumbs()` in `seo.js`, the same as the
-structured data's), the title and its lead. `QA.astro` shows a page's
-questions (each an `h3` inside `[data-questions]`, as `seo.spec.js` checks)
-and `PageCta.astro` ends it. Which homepage section a page belongs to is
-`sectionOf()` in `redesign.js`, by its route's navigation item. On Services,
-the six services are named beside the title and shown as tiles just below
-(`ServiceTiles.astro`, `tiles.js`). Pressing a tile opens that service's
-details under its row, in one section every service shares, so each has
-the same layout (`SERVICES_IN_FULL` in `redesign.js`: a title, what it is,
-lists, facts, steps and a way to start). The details have the service's
-address (`/services/#<service>`), where the homepage's lab leads. `Exhibit.astro` (`exhibit.js`) puts one
-of the lab's objects, turning, in a page's head, as on the program pages;
-Programs names its four beside the title (`.page-toc`, as Services does its
-six) and shows them as cards. Every page uses it now, Coming soon and the
-404 too; the high school program has a page of its own kind (above). `Head` takes `fonts` and
-`inPageHashes` so a page can preload its own fonts and
-keep `/#programs` and `/#contact` on the homepage instead of redirecting them
-to the old pages.
+`Head` takes `fonts` and `inPageHashes` so a page can preload its own fonts and
+keep `/#programs` and `/#contact` on the homepage instead of redirecting them.
 
 ### Colours
 
@@ -268,7 +269,7 @@ its own Worker (`eshara/worker.js`, `eshara/wrangler.jsonc`), which sends the
 name's other spellings (ishara., e-shara.) to it with a 301.
 
 - **Facts** come from `src/data/eshara.js`, which the project's page here
-  (`/projects/e-shara/`), Projects, `seo.js` and `llms.txt` read too. Both
+  (`/e-shara/`), `seo.js` and `llms.txt` read too. Both
   sites' structured data gives the project one address (`ENTITY_ID`), so
   search engines count them as one thing. Every page has an Arabic
   twin under `/ar/`, with its words in `eshara/src/data/arabic.js`; the two

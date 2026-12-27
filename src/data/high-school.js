@@ -1,4 +1,4 @@
-// The words of the high school program's page (/programs/pre-university/), as
+// The words of the high school program's page (/high-school-program/), as
 // short as they can be. Its facts (dates, price, place) are in programs.js, its
 // ten sessions in full in pre-university-curriculum.js: these lines say the same
 // in one sentence each.

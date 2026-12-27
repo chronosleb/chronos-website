@@ -1,11 +1,10 @@
 ---
 // The redesigned homepage's navbar: the wordmark, the page's sections in the
-// order they come and one call to action, "Talk to us". Below 1100px the sections move into a menu. On the other pages
-// (RedesignPage) the same navbar leads back to the homepage's sections. On a
-// phone the menu lists the site's pages instead (the mobile audit,
-// 2026-12-14): each section has its page, and the page says more.
+// order they come and one call to action, "Talk to us". Below 1100px the
+// sections move into a menu. On the other pages (RedesignPage) the same navbar leads back to the homepage's sections. On a
+// phone the menu lists the pages behind the sections' cards instead.
 import wordmark from "../../assets/brand/chronos-wordmark-white.svg?url";
-import { url } from "../../data/routes.js";
+import { MENU } from "../../data/routes.js";
 
 // Props: base, "/" on the other pages ("" on the homepage itself); current,
 // the homepage section a page belongs to, marked in the navbar.
@@ -19,15 +18,11 @@ const LINKS = [
   ["people", "People"],
   ["updates", "Updates"],
 ];
+// Every page, by name, then the contact form.
 const PAGES = [
-  ["programs", "Programs"],
-  ["services", "Services"],
-  ["projects", "Projects"],
-  ["space", "The space"],
-  ["about", "Our story"],
-  ["updates", "Updates"],
-  ["contact", "Contact"],
-].map(([name, text]) => ({ href: url(name), text }));
+  ...MENU.map(({ path, label }) => ({ href: path, text: label })),
+  { href: "/#contact", text: "Contact" },
+];
 const here = Astro.url.pathname;
 ---
 

@@ -2,12 +2,12 @@
 // The end of a page: one sentence, the way in, and the team's WhatsApp.
 import { PHONE, WHATSAPP } from "../../data/identity.js";
 
-// Props: title; action, [words, address]; ends, the day after which `after`
-// ([words, address]) takes the action's place.
-const { title, action, ends, after } = Astro.props;
+// Props: title; action, [words, address]; whatsapp, WhatsApp with a first line;
+// ends, the day after which `after` ([words, address]) takes the action's place.
+const { title, action, whatsapp = WHATSAPP, ends, after } = Astro.props;
 ---
 
-<section class="page-join" aria-labelledby="join-h">
+<section class="p-join t-night" aria-labelledby="join-h">
   <h2 id="join-h">{title}</h2>
   <p class="acts">
     <a
@@ -19,8 +19,8 @@ const { title, action, ends, after } = Astro.props;
     >
       {action[0]}
     </a>
-    <a class="go ln" href={WHATSAPP} aria-label={`Ask on WhatsApp, ${PHONE}`}>
-      Ask on WhatsApp
+    <a class="go ln" href={whatsapp} aria-label={`WhatsApp, ${PHONE}`}>
+      WhatsApp
     </a>
   </p>
 </section>

@@ -1,0 +1,27 @@
+---
+// One of the lab's machines, turning under the pointer or slowly by itself
+// (src/scripts/redesign/exhibit.js); its still shows at once and stays with
+// reduced motion.
+// Props: kind (EXHIBIT_LABELS in redesign.js); eager, for the first screen.
+import { EXHIBIT_LABELS } from "../../data/redesign.js";
+import { still } from "../redesign/stills.js";
+
+const { kind, eager = false } = Astro.props;
+---
+
+<figure class="p-mc" role="img" aria-label={EXHIBIT_LABELS[kind]} data-exhibit>
+  <img
+    src={still(kind)}
+    alt=""
+    width="1200"
+    height="840"
+    loading={eager ? "eager" : "lazy"}
+    decoding="async"
+  />
+  <canvas data-spin={kind} aria-hidden="true"></canvas>
+</figure>
+
+<script>
+  import { startExhibits } from "../../scripts/redesign/exhibit.js";
+  startExhibits();
+</script>

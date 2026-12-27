@@ -1,78 +1,89 @@
-// Every page of the site: its URL, the navigation item it belongs to, and the
-// old `#` address that redirects to it. The pages, the navigation, the
-// redirects and every test read this list.
+// Every page of the site: its URL, its name in the menus, the homepage section
+// it belongs to (`nav`, redesign.js), and the old `#` address that redirects to
+// it. The pages, the menus, the redirects and every test read this list.
+//
+// One level only (Rami, 2026-12-27): each page stands behind a card of the
+// homepage, and nothing stands under a page. The addresses that went are in
+// public/_redirects.
 import { programs } from "./programs.js";
 import { FILMS, filmPath } from "./updates.js";
 
-/** The program whose page is the scroll-driven rover story. */
-export const ROVER_PROGRAM = "01";
-
-const page = (name, path, extra = {}) => ({
+const page = (name, path, label, extra = {}) => ({
   name,
+  label,
   hash: name,
   path,
   nav: name,
   ...extra,
 });
 
+/** A page that tells one of the official programs (programs.js), by its number. */
+const program = (n, path, label, nav = "programs") =>
+  page(`program-${n}`, path, label, { hash: `programs/${n}`, nav, program: n });
+
 export const ROUTES = [
-  page("home", "/"),
-  page("programs", "/programs/"),
-  ...programs.map((p) => ({
-    name: `program-${p.n}`,
-    hash: `programs/${p.n}`,
-    path: `/programs/${p.slug}/`,
+  page("home", "/", "Home"),
+  program("01", "/high-school-program/", "High school program"),
+  // Applied Skills Training.
+  program("02", "/university-bootcamps/", "University bootcamps"),
+  page("final-year-projects", "/final-year-projects/", "Final-year projects", {
     nav: "programs",
-    program: p.n,
-    ...(p.n === ROVER_PROGRAM ? { rover: true } : {}),
-  })),
-  // Product Development's university stream, by the name students search.
-  page("final-year-projects", "/final-year-projects/", { nav: "programs" }),
-  page("projects", "/projects/"),
-  page("e-shara", "/projects/e-shara/", {
+  }),
+  // With 3D printing, the lab itself, and what was Consulting (program 04).
+  page("services", "/services/", "Services"),
+  // Product Development.
+  program("03", "/incubation/", "Incubation", "projects"),
+  page("e-shara", "/e-shara/", "E-Shara", {
     hash: "projects/e-shara",
     nav: "projects",
   }),
-  // Our work, made for Rami's INJAZ application (2026-12-16) with the projects
-  // he kept (2026-12-17). Out of search until he says it can be indexed.
-  page("work", "/work/", { nav: "projects", noindex: true }),
-  page("space", "/space/"),
-  page("services", "/services/"),
-  page("about", "/about/"),
-  page("contact", "/contact/"),
+  page("about", "/about/", "Our story"),
   // Our posts as cards, and the films about Chronos, each on its own page
   // (updates.js).
-  page("updates", "/updates/"),
-  ...FILMS.map(({ slug }) =>
-    page(`film-${slug}`, filmPath(slug), {
+  page("updates", "/updates/", "Updates"),
+  ...FILMS.map(({ slug, title }) =>
+    page(`film-${slug}`, filmPath(slug), title, {
       hash: `updates/${slug}`,
       nav: "updates",
       film: slug,
     }),
   ),
+  // Our work, made for Rami's INJAZ application (2026-12-16) with the projects
+  // he kept (2026-12-17). Out of search until he says it can be indexed, and in
+  // no menu.
+  page("work", "/work/", "Our work", { nav: "projects", noindex: true }),
   // What the site and the team's tools collect (2026-12-19). Google asks for
   // it, on chronosleb.com, before the team's "Continue with Google" sign-in
   // can leave testing. It belongs to no navigation item; the footer links it.
-  page("privacy", "/privacy/", { nav: "" }),
-  // What isn't ready yet. It belongs to no navigation item, and it stays out
-  // of search (noindex, not in the sitemap): a list of what Chronos doesn't
-  // have yet isn't what search engines and AI assistants should lead with.
-  page("coming-soon", "/coming-soon/", { nav: "", noindex: true }),
+  page("privacy", "/privacy/", "Privacy policy", { nav: "" }),
 ];
+
+/** The pages behind the homepage's cards, in the homepage's order: the menus. */
+export const MENU = [
+  "program-01",
+  "program-02",
+  "final-year-projects",
+  "services",
+  "program-03",
+  "e-shara",
+  "about",
+  "updates",
+].map(route);
 
 /**
  * Older `#` addresses that still lead somewhere, by the page they open. The
  * programs were renumbered from five to four (docs/content/
- * program-route-migration.md): the old 05 is now 04, and the old 04's
- * program is part of 03. `#programs/04` itself opens the new 04, which says
- * where the old one went. The Sign Language Project became E-Shara
- * (2026-12-24); its old address redirects too (public/_redirects).
+ * program-route-migration.md): the old 05 became 04, whose page is Services
+ * now. The Sign Language Project became E-Shara (2026-12-24).
  */
 export const OLD_HASHES = {
-  "programs/05": "program-04",
+  "programs/04": "services",
+  "programs/05": "services",
   "projects/sign-language": "e-shara",
   "programs/product-development": "program-03",
   "programs/product-development-and-enterprise-support": "program-03",
+  projects: "program-03",
+  space: "services",
 };
 
 /** A page by name ("about", "program-03", ...). */
@@ -85,5 +96,8 @@ export function route(name) {
 /** The URL of a page by name. */
 export const url = (name) => route(name).path;
 
-/** The page of a program, by its number ("01" … "04"). */
-export const programPage = (n) => route(`program-${n}`);
+/** The page that tells a program, by its number ("01" … "04"). */
+export const programPage = (n) =>
+  programs.some((p) => p.n === n) && n === "04"
+    ? route("services")
+    : route(`program-${n}`);

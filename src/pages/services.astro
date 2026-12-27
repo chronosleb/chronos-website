@@ -1,183 +1,85 @@
 ---
-// Services: the page for businesses (SEO-GEO roadmap item 10). The six
-// services first: named beside the title, then as tiles that each open the
-// service's details under their row (ServiceTiles.astro), at the service's
-// address (/services/#<service>) where the homepage's reel leads; then on
-// what terms and for whom (src/data/engineering.js) and the questions. In the redesign's look (RedesignPage): its way back
-// leads to the homepage's What we build.
-import PageCta from "../components/redesign/PageCta.astro";
-import PageHead from "../components/redesign/PageHead.astro";
-import QA from "../components/redesign/QA.astro";
-import ServiceTiles from "../components/redesign/ServiceTiles.astro";
-import Slate from "../components/redesign/Slate.astro";
+// Services: the four services as in the homepage's lab, each at its own address
+// (/services/#<service>), 3D printing in detail, and the lab itself.
+import Answers from "../components/page/Answers.astro";
+import Hero from "../components/page/Hero.astro";
+import Join from "../components/page/Join.astro";
+import Machine from "../components/page/Machine.astro";
+import { SERVICES_PAGE as page } from "../data/pages.js";
+import { route as named, url } from "../data/routes.js";
+import { services } from "../data/services.js";
 import RedesignPage from "../layouts/RedesignPage.astro";
-import {
-  CLIENTS,
-  CONFIDENTIAL,
-  OFFERS,
-  TERMS,
-  WHERE,
-} from "../data/engineering.js";
-import { LAB } from "../data/redesign.js";
-import { route } from "../data/routes.js";
 
-const page = route("services");
-const facts = [
-  ["Status", "Open now"],
-  ["For", CLIENTS.join(", ")],
-  ["Where", WHERE],
-  ["Confidentiality", CONFIDENTIAL],
-  ["Each job", TERMS],
-];
-const AUDIENCES = [
-  {
-    label: "Individuals & teams",
-    title: ["Develop your", "idea"],
-    copy: "Discuss engineering assistance, prototyping guidance, software-related work, and technical consultation.",
-    link: "Discuss your needs",
-  },
-  {
-    label: "Businesses & institutions",
-    title: ["Strengthen your", "capacity"],
-    copy: "Software, mechanical design, electronic and robotic systems, custom engineering, and product development support.",
-    link: "Discuss a technical brief",
-  },
-];
+const route = named("services");
+const TONES = ["slate", "light", "blue"];
 ---
 
-<RedesignPage route={page}>
-  <PageHead route={page}>
-    <Fragment slot="title">
-      Expertise. Put to <em>work</em>.
-    </Fragment>
-    Electronics and embedded systems, machines and automation, software, product
-    design and prototyping, and 3D printing, for factories, startups, farms and
-    institutions. The lab’s engineers work from Beirut, for clients across
-    Lebanon and abroad. What the services earn goes back into the lab.
-    <div slot="extra" class="acts page-head-acts">
-      <a class="pill red" href="/#contact">
-        Describe the job
-      </a>
-      <a class="more" href="#3d-printing">
-        3D printing in Beirut
-      </a>
+<RedesignPage route={route}>
+  <Hero route={route} {...page} tone="pale">
+    <Machine kind="line" eager />
+  </Hero>
+  <section class="p-serv" aria-label={page.whatTitle}>
+    {services.slice(0, 3).map((s, i) => (
+      <article class={`t-${TONES[i]}`} id={s.id}>
+        <h2>{s.name}</h2>
+        <ul>
+          {s.what.map((what) => (
+            <li>{what}</li>
+          ))}
+        </ul>
+        <Machine kind={s.exhibit} />
+      </article>
+    ))}
+  </section>
+  <section class="p-print t-white" id="3d-printing" aria-labelledby="print-h">
+    <Machine kind="print" />
+    <div>
+      <p class="kind">3D printing</p>
+      <h2 id="print-h">{page.printTitle}</h2>
+      <p class="ld">{page.printLead}</p>
+      <dl>
+        {page.print.map(([what, fact]) => (
+          <div>
+            <dt>{what}</dt>
+            <dd>{fact}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="acts">
+        <a class="go" href={page.printAction[1]}>
+          {page.printAction[0]}
+        </a>
+      </p>
     </div>
-    <nav slot="visual" class="page-toc toc-skip" aria-label="The six services">
-      <ol>
-        {LAB.map((s) => (
+  </section>
+  <section class="p-lab t-slate" id="lab" aria-labelledby="lab-h">
+    <div>
+      <h2 id="lab-h">{page.labTitle}</h2>
+      <p class="ld">{page.labLead}</p>
+      <ul>
+        {page.lab.map(([count, what]) => (
           <li>
-            <a href={`#${s.id}`}>
-              <span class="svc-n">{s.n}</span>
-              <span class="page-toc-name">{s.name}</span>
-              <svg
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <path d="M12 5v14M6 13l6 6 6-6" />
-              </svg>
-            </a>
+            <b>{count}</b> {what}
           </li>
         ))}
-      </ol>
-    </nav>
-  </PageHead>
-
-  <section class="band b-alt svc-band" id="what-we-do" aria-labelledby="svc-h">
-    <div class="wrap">
-      <Slate label="What we do" />
-      <div class="head-row">
-        <h2 class="display" id="svc-h">
-          Engineering, in <em>context</em>.
-        </h2>
-        <p class="lead">
-          Done by the lab’s team. Each job’s scope and timing are agreed before
-          work starts. Define the technical need, constraints, and intended use
-          with the team before agreeing a scope.
-        </p>
-      </div>
-      <ServiceTiles />
+      </ul>
+      <p>{page.labMore}</p>
+      <p class="acts">
+        <a class="go" href={page.labAction[1]}>
+          {page.labAction[0]}
+        </a>
+      </p>
     </div>
+    <Machine kind="lab" />
   </section>
-
-  <section class="band b-alt svc-short" aria-labelledby="short-h">
-    <div class="wrap page-cols">
-      <div>
-        <Slate label="In short" />
-        <h2 id="short-h">Engineering services</h2>
-        <dl class="facts">
-          {facts.map(([k, v]) => (
-            <div>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-      <div class="page-prose">
-        <h3>What businesses hire us for</h3>
-        <div class="offers svc-offers">
-          {OFFERS.map(([name, what]) => (
-            <article>
-              <h4>{name}</h4>
-              <p>{what}.</p>
-            </article>
-          ))}
-        </div>
-        <h3>Who it’s for</h3>
-        <div class="audiences">
-          {AUDIENCES.map((a) => (
-            <article>
-              <span class="aud-label">{a.label}</span>
-              <h4>
-                {a.title[0]} <em>{a.title[1]}</em>.
-              </h4>
-              <p>{a.copy}</p>
-              <a class="more" href="/#contact">
-                {a.link}
-              </a>
-            </article>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {/* On a phone only: how a job goes, in order (the same facts as the
-       questions and the facts above). */}
-  <section class="band b-light phone-only svc-how" aria-labelledby="how-h">
-    <div class="wrap">
-      <Slate label="How a job works" />
-      <h2 class="display" id="how-h">
-        Three steps, agreed up front.
-      </h2>
-      <ol class="how-steps">
-        <li>
-          <b>Describe the job</b>
-          <span>On the contact page, by WhatsApp or by email.</span>
-        </li>
-        <li>
-          <b>Agree the scope, timing and cost</b>
-          <span>Before work starts. {CONFIDENTIAL}.</span>
-        </li>
-        <li>
-          <b>The lab does the work</b>
-          <span>{WHERE}.</span>
-        </li>
-      </ol>
-    </div>
-  </section>
-
-  <QA name="services" />
-
-  <PageCta>
-    A real challenge. A shared <em>brief</em>.
-    <Fragment slot="copy">
-      Tell us what you need to develop, test, or improve.
-    </Fragment>
-  </PageCta>
+  <Answers name={route.name} />
+  <p class="p-next t-white">
+    A product of your own?{" "}
+    <a href={url("program-03")}>See how we incubate it</a>
+  </p>
+  <Join
+    title="Tell us what you need."
+    action={page.actions[0]}
+    whatsapp={page.actions[1][1]}
+  />
 </RedesignPage>

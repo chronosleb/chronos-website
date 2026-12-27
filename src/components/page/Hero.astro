@@ -1,0 +1,56 @@
+---
+// The first screen of a page: where one is, what it is, the facts one looks for
+// and the way in, beside a picture. Every page behind a homepage card begins so.
+//
+// Props: route; title, lead, facts ([what, fact]), actions ([words, address], the
+// first is the main one); tone, the ground (page.css, "Grounds"); cover, for a
+// photo out to the edge. Slot: the picture.
+import { sectionOf } from "../../data/redesign.js";
+import { pairs, titleLines } from "./props.js";
+
+const { route, title, lead, tone, cover } = Astro.props;
+const facts = pairs(Astro.props.facts);
+const actions = pairs(Astro.props.actions);
+const section = sectionOf(route);
+---
+
+<section
+  class:list={["p-hero", `t-${tone}`, { cover }]}
+  aria-labelledby="page-h"
+>
+  <div class="p-tx">
+    <p class="tr">
+      <a href={`/#${section.id}`}>{section.label}</a>{" "}
+      <span aria-hidden="true">/</span> {route.label}
+    </p>
+    <h1 id="page-h">
+      {titleLines(title).map((parts, i) => (
+        <Fragment>
+          {i > 0 && <br />}
+          {parts.map((part) =>
+            part.includes("-") ? <span class="nb">{part}</span> : part,
+          )}
+        </Fragment>
+      ))}
+    </h1>
+    <p class="ld">{lead}</p>
+    <dl>
+      {facts.map(([what, fact]) => (
+        <div>
+          <dt>{what}</dt>
+          <dd>{fact}</dd>
+        </div>
+      ))}
+    </dl>
+    <p class="acts">
+      {actions.map(([text, href], i) => (
+        <a class:list={["go", { ln: i }]} href={href}>
+          {text}
+        </a>
+      ))}
+    </p>
+  </div>
+  <div class="vs">
+    <slot />
+  </div>
+</section>

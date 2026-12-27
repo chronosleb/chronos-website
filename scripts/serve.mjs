@@ -142,7 +142,10 @@ const server = http.createServer((req, res) => {
   }
   const moved = redirects.get(pathname);
   if (moved) {
-    res.writeHead(moved[1], { Location: `${moved[0]}${url.search}` }).end();
+    // The search goes before the # of an address with one ("/services/#lab").
+    const [to, hash] = moved[0].split("#");
+    const Location = `${to}${url.search}${hash ? `#${hash}` : ""}`;
+    res.writeHead(moved[1], { Location }).end();
     return;
   }
   const file = path.join(root, path.normalize(pathname));

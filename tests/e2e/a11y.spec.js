@@ -66,22 +66,6 @@ async function seriousViolations(page) {
 async function settle(page) {
   await page.locator("#app > *").first().waitFor();
   await page.evaluate(() => document.fonts.ready);
-  // The homepage journey, and each exhibit of the Programs page, once it has
-  // loaded (or given up).
-  if (await page.locator(".chronos-journey").count())
-    await page.locator(".chronos-journey[data-journey-ready]").waitFor();
-  for (const kind of ["rover", "network", "glove", "workspace"]) {
-    const exhibit = page.locator(`.pe-${kind}`);
-    if (!(await exhibit.count())) continue;
-    await exhibit.scrollIntoViewIfNeeded();
-    await page.locator(`.pe-${kind}[data-${kind}-ready]`).waitFor();
-  }
-  // The exhibit films on Projects, E-Shara and The space.
-  for (const film of await page.locator("[data-film]").all()) {
-    const kind = await film.getAttribute("data-film");
-    await film.scrollIntoViewIfNeeded();
-    await page.locator(`[data-film][data-${kind}-ready]`).first().waitFor();
-  }
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await page.evaluate(() => {
     for (const details of document.querySelectorAll("details"))
