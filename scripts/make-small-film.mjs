@@ -42,6 +42,12 @@ const FILMS = [
 ];
 
 const STEP = 8;
+// One part of an arrow as a byte, never past its ends (0 to 254).
+const byte = (share) => {
+  const most = Math.floor(127 / STEP);
+  const steps = Math.round((share * 127) / STEP);
+  return 127 + STEP * Math.max(-most, Math.min(most, steps));
+};
 /**
  * A film's map with a quarter of the arrows: each one the average of four. An
  * arrow is its direction (red, green: 127 is none) times its length (blue), a
@@ -74,8 +80,8 @@ async function smallMap(name, count) {
         // Few different values pack far better, and are exact enough.
         const blue = [8, 16, 32, 64, 128].find((l) => l >= long) ?? 255;
         const o = ((pair * h + y) * w + x) * 3;
-        small[o] = 127 + STEP * Math.round((dx / n / blue) * (127 / STEP));
-        small[o + 1] = 127 + STEP * Math.round((dy / n / blue) * (127 / STEP));
+        small[o] = byte(dx / n / blue);
+        small[o + 1] = byte(dy / n / blue);
         small[o + 2] = blue;
       }
   const target = path.join(out, "motion", `${name}.webp`);

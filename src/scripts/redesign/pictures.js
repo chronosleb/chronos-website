@@ -254,7 +254,6 @@ function unpackMore() {
       continue;
     }
     for (const [n, i] of set.wanted().entries()) {
-      if (unpacking >= HANDS) return;
       const { full, small } = set.files[i];
       // Turning sharp waits until the films can be scrolled.
       const wish =
@@ -269,10 +268,14 @@ function unpackMore() {
         (!slowLine || !small || (n < 2 && set.rests() && rounds > 1))
       )
         get(set, wish, true);
-      // Until it's here, its other copy will do, or the pictures either side.
-      const near = wish.blob || !small ? [wish] : set.around(i, wish);
-      for (const copy of near)
-        if (copy.blob && !copy.busy && !sharp(set, copy)) unpack(set, copy);
+    }
+    for (const i of set.plan()) {
+      if (unpacking >= HANDS) return;
+      const { full, small } = set.files[i];
+      const wish = !small || set.sharpAt(i) ? full : small;
+      // Until it's here, its other copy will do.
+      const copy = wish.blob || !small ? wish : wish === full ? small : full;
+      if (copy.blob && !copy.busy && !sharp(set, copy)) unpack(set, copy);
     }
   }
 }
@@ -454,19 +457,26 @@ export class Pictures {
     return queue.splice(best, 1)[0];
   }
 
-  // What's here of picture i, or else of the nearest ones before and after it.
-  around(i, wish) {
-    const here = ({ full, small }) =>
-      wish.little ? (small.blob ? small : full) : full.blob ? full : small;
-    if (here(this.files[i]).blob) return [here(this.files[i])];
+  // The pictures to hold unpacked: the wanted ones, or, for one that isn't here
+  // yet, the nearest before and after it. Never more than are kept (trim).
+  plan() {
+    const list = new Set();
+    const most = KEEP - this.stills.length;
+    for (const i of this.wanted())
+      for (const near of this.around(i)) if (list.size < most) list.add(near);
+    return list;
+  }
+
+  around(i) {
+    const here = (file) => file?.full.blob || file?.small?.blob;
+    if (!this.small || here(this.files[i])) return [i];
     const found = [];
     for (const way of [-1, 1])
-      for (let d = 1; d <= GAP; d++) {
-        const file = this.files[i + way * d];
-        if (!file || !here(file).blob) continue;
-        found.push(here(file));
-        break;
-      }
+      for (let d = 1; d <= GAP; d++)
+        if (here(this.files[i + way * d])) {
+          found.push(i + way * d);
+          break;
+        }
     return found;
   }
 
@@ -547,9 +557,9 @@ export class Pictures {
   }
 
   trim() {
-    const wanted = this.wanted();
+    const wanted = this.plan();
     const held = this.files.filter((f) => f.full.bitmap || f.small?.bitmap);
-    const spare = held.filter((f) => !wanted.includes(this.files.indexOf(f)));
+    const spare = held.filter((f) => !wanted.has(this.files.indexOf(f)));
     const far = (f) => Math.abs(this.files.indexOf(f) - this.at);
     spare.sort((a, b) => far(b) - far(a));
     for (const file of spare.slice(0, Math.max(0, held.length - KEEP)))
@@ -601,7 +611,7 @@ export class Pictures {
     let place = at;
     if (this.behind !== null && past < 0.5)
       place = at + (this.behind - at) * Math.exp(-14 * past);
-    const plain = !lens || (usual > STRAIN && this.speed > FAST);
+    const plain = weak || !lens || (usual > STRAIN && this.speed > FAST);
     let i = -1;
     let n = 1; // how many pictures on the second one is
     let part = 0;
@@ -609,7 +619,11 @@ export class Pictures {
       const before = this.side(Math.floor(place), -1);
       const after = this.side(Math.ceil(place), 1);
       const wide = after - before;
-      if (before >= 0 && after >= 0 && (wide < 2 || this.map)) {
+      if (
+        before >= 0 &&
+        after >= 0 &&
+        (wide < 2 || (wide <= GAP && this.map))
+      ) {
         [i, n] = [before, Math.max(1, wide)];
         part = Math.round((place - before) * 100) / 100 / n;
         if (part * n < 0.02) part = 0;
