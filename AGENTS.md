@@ -175,9 +175,13 @@ docs/              architecture, the refactor plan, official content, decisions 
   content" link stays the first focusable element on every page.
 - **Releases.** Pull requests go into `development`, each with one `type:`
   label. Only a release (a pull request from `development` into `main`,
-  labelled `release`) changes `main`. After its deploy, tag it and publish
-  the notes (README, Releases). Never push a tag or release without the
-  owners asking.
+  labelled `release`) changes `main`. That pull request opens itself and
+  lists every merge into `development` by itself (`release-pr.yml`): don't
+  open one by hand, and don't edit the list between its two
+  `chronos:release` marks. What has to happen before the release goes under
+  "Waiting before release". After its deploy, tag it and publish
+  the notes (README, Releases). Never merge it, and never push a tag or
+  release, without the owners asking.
 - **Tag WebGL tests `@webgl`.** The site draws no 3D, but a graphics chip
   draws the motion between a film's pictures. A browser test that checks that
   ends its title with `@webgl` and runs one at a time; every other test runs
