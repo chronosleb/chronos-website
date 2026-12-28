@@ -22,4 +22,9 @@ export default film(
     query: "?url&no-inline",
     import: "default",
   }),
+  import.meta.glob("../assets/small/motion/wide-*.webp", {
+    eager: true,
+    query: "?url&no-inline",
+    import: "default",
+  }),
 );

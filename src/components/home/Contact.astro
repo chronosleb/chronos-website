@@ -87,6 +87,12 @@ import { TOPICS } from "../../data/topics.js";
 <script>
   import { startContactForm } from "../../scripts/lab-controls.js";
   import { startTopics } from "../../scripts/redesign/chrome.js";
+  import { watchVisibility } from "../../scripts/visibility.js";
   startContactForm();
   startTopics();
+  const contact = document.getElementById("contact");
+  // The font of the empty field's words (home.css).
+  watchVisibility(contact, { rootMargin: "150% 0px" }, (near) => {
+    if (near) contact?.classList.add("near");
+  });
 </script>

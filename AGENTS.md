@@ -208,8 +208,9 @@ docs/              architecture, the refactor plan, official content, decisions 
   (`src/assets/rover-story/`) come from `rover-blender/story/`.
 - **The opening and the lab must work for a stranger on a slow line.** One
   small picture of every film comes before anything else, so no part is ever
-  empty; slow lines and slow devices keep to the small pictures
-  (`src/scripts/redesign/pictures.js`). After changing the film's or a
+  empty. Then every fifth picture of the films to come, so they move, with the
+  graphics chip drawing the way in between; slow lines and slow devices keep to
+  the small pictures (`src/scripts/redesign/pictures.js`, `lens.js`). After changing the film's or a
   machine's pictures, run `node scripts/make-small-film.mjs`; after changing the
   opening's words or the headline font, `node scripts/make-opening-letters.mjs`.
   `tests/e2e/smooth.spec.js`, `tests/unit/small-film.test.mjs` and

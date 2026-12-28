@@ -30,7 +30,12 @@ export const shots = (shape, rank, changed, stills, played) =>
     opening = f.frames.map(
       (frames, i) =>
         new Pictures(
-          { frames, small: f.small[i], motion: f.motion[i] },
+          {
+            frames,
+            small: f.small[i],
+            motion: f.motion[i],
+            smallMotion: f.smallMotion[i],
+          },
           {
             rank: () => rank(i),
             changed,
