@@ -207,14 +207,17 @@ test("the first film draws each of its pictures once, not sixty times a second",
 }) => {
   await page.addInitScript(() => {
     window.drawings = 0;
+    window.pictures = new Set();
     const { drawImage } = CanvasRenderingContext2D.prototype;
     CanvasRenderingContext2D.prototype.drawImage = function (...how) {
       // The film's own pictures, not the ground around the word.
       if (
         this.canvas.classList.contains("pic") &&
         how[0] instanceof ImageBitmap
-      )
+      ) {
         window.drawings++;
+        window.pictures.add(how[0]);
+      }
       return drawImage.apply(this, how);
     };
   });
@@ -222,9 +225,9 @@ test("the first film draws each of its pictures once, not sixty times a second",
   // Once the film is all the way up in the letters.
   await page.waitForTimeout(4500);
   // It does play: more and more pictures.
-  const playing = await page.evaluate(() => window.drawings);
+  const playing = await page.evaluate(() => window.pictures.size);
   await expect
-    .poll(() => page.evaluate(() => window.drawings))
+    .poll(() => page.evaluate(() => window.pictures.size))
     .toBeGreaterThan(playing + 5);
   const [drawings, seconds] = await page.evaluate(async () => {
     const from = [window.drawings, performance.now()];
@@ -232,6 +235,7 @@ test("the first film draws each of its pictures once, not sixty times a second",
     return [window.drawings - from[0], (performance.now() - from[1]) / 1000];
   });
   // 48 pictures in 5 seconds; some turn from small to large on the way.
+  expect(drawings).toBeGreaterThan(0);
   expect(drawings / seconds).toBeLessThan(25);
 });
 

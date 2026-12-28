@@ -520,7 +520,7 @@ export class Pictures {
    */
   has(i) {
     const { full, small } = this.files[weak ? i - (i % this.skip) : i];
-    return Boolean(full.blob || small?.blob || (small ?? full).failed);
+    return Boolean(full.blob || small?.blob || full.failed || small?.failed);
   }
 
   /** The picture nearest to i that can be shown now, or -1. */
