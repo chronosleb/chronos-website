@@ -66,7 +66,9 @@ export function startLab() {
     pin = el.querySelector(".pin"),
     P = [...el.querySelectorAll(".pane")],
     near = nearby(el, "100%", () => S.at(-1).prepare?.()),
-    n = P.length;
+    n = P.length,
+    // On a phone, the line over a part's own name fills as it goes by.
+    names = P.map((p) => p.querySelector("li.on button"));
   let cur = 0;
   const S = P.map((p, i) => {
     const a = [
@@ -110,11 +112,13 @@ export function startLab() {
       q = cur - i,
       wipe = i < n - 1 ? smooth(0.74, 1, q) : 0,
       work = (k) => smooth(k ? -0.2 : 0, 0.72, cur - k);
-    el.style.setProperty("--q", q.toFixed(3));
     P.forEach((p, k) => {
       const see = k === i || (k === i + 1 && wipe > 0);
       p.classList.toggle("see", see);
-      p.inert = !(k === i ? wipe < 0.5 : see && wipe >= 0.5);
+      // Only what changes, and only where it shows: this runs on every screen frame, and each new value makes the browser style all that's inside again.
+      const off = !(k === i ? wipe < 0.5 : see && wipe >= 0.5);
+      if (p.inert !== off) p.inert = off;
+      if (see) names[k].style.setProperty("--q", q.toFixed(3));
       if (see)
         p.style.clipPath =
           k === i ? "" : `inset(${((1 - wipe) * 100).toFixed(2)}% 0 0 0)`;

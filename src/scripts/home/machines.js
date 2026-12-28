@@ -1,19 +1,20 @@
 // The lab's machines on the homepage: their pictures are the exhibits' films (32
 // each, on a clear ground), drawn on one canvas each.
-import { fit } from "./shots.js";
+import { fit, loaded, still } from "./shots.js";
 import { Pictures, draw, light } from "../redesign/pictures.js";
 import { watchVisibility } from "../visibility.js";
 // The picture every machine has ready before it's needed: about where it stands
 // when its colour slides in; for the glove, the one its drawing is of (lab.js).
-export const still = (name) => (name === "glove" ? 10 : 9);
+export const ready = (name) => (name === "glove" ? 10 : 9);
 const machine = (name, rank, changed, hold) =>
-  import("./machine-frames.js").then(
+  loaded(() => import("./machine-frames.js")).then(
     ({ film }) =>
       new Pictures(film(name), {
         rank,
         changed,
-        stills: [still(name)],
+        stills: [ready(name)],
         hold,
+        glides: !still,
         skip: 2,
       }),
   );

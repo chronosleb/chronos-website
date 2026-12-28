@@ -15,19 +15,17 @@ const MACHINES = ["software", "mechanism", "robot", "print", "glove"];
 const three = (i) => `${String(i).padStart(3, "0")}.avif`;
 
 test("every picture of the opening and the lab has a small copy", async () => {
+  // Named by their place in the film: the page takes them in that order.
+  const same = (small, large) =>
+    assert.deepEqual(
+      fs.readdirSync(path.join(assets, "small", small)).sort(),
+      Array.from({ length: count(large) }, (_, i) => three(i)),
+      small,
+    );
   for (const aspect of ["wide", "tall"])
     for (const shot of [0, 1, 3, 4])
-      assert.equal(
-        count(`small/${aspect}-${shot}/*.avif`),
-        count(`journey/${aspect}/${shot}-*.avif`),
-        `${aspect} ${shot}`,
-      );
-  for (const kind of MACHINES)
-    assert.equal(
-      count(`small/${kind}/*.avif`),
-      count(`exhibits/${kind}/*.avif`),
-      kind,
-    );
+      same(`${aspect}-${shot}`, `journey/${aspect}/${shot}-*.avif`);
+  for (const kind of MACHINES) same(kind, `exhibits/${kind}/*.avif`);
   for (const [name, width] of [
     ["wide-0", 880],
     ["tall-0", 432],

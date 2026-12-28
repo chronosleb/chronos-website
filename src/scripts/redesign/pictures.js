@@ -165,7 +165,14 @@ function get(set, copy, urgent) {
         else if (took > quickest * 3) room = Math.max(4, room - 1);
       },
       () => {
-        copy.failed = true;
+        // A line that dropped out for a moment gets two more tries.
+        copy.tries = (copy.tries ?? 0) + 1;
+        if (copy.tries < 3)
+          setTimeout(() => {
+            copy.asked = false;
+            if (sets.has(set)) get(set, copy, urgent);
+          }, 1500 * copy.tries);
+        else copy.failed = true;
         set.changed();
       },
     )
@@ -266,6 +273,7 @@ export class Pictures {
    * draw, `order` the only pictures to fetch until `all()`, `stills` the
    * pictures to have ready before the film is needed, best first, `from` where
    * a film that plays by itself begins, `hold()` whether to wait for others,
+   * `glides` whether it's drawn on every screen frame, so that it can catch up,
    * and `skip` how many steps to take at a time the light way, while it's fast.
    */
   constructor(
@@ -277,6 +285,7 @@ export class Pictures {
       stills = [],
       from,
       hold = () => false,
+      glides = false,
       skip = 1,
     },
   ) {
@@ -293,6 +302,7 @@ export class Pictures {
     this.sharper = null; // what's left of the large ones, once they're worth it
     this.rank = rank;
     this.hold = hold;
+    this.glides = glides;
     this.changed = changed;
     this.skip = skip;
     this.at = this.goal = this.speed = 0;
@@ -486,7 +496,7 @@ export class Pictures {
     // Nothing near enough, and nothing further on: the film waits where it is.
     if (Math.abs(i + part - place) > 1.5 && this.nearest(Math.round(at)) === i)
       place = i;
-    this.behind = Math.abs(place - at) > 0.3 ? place : null;
+    this.behind = this.glides && Math.abs(place - at) > 0.3 ? place : null;
     return {
       set: this,
       i,
@@ -504,10 +514,13 @@ export class Pictures {
     unpackMore();
   }
 
-  /** Whether picture i is here, packed or not (the light way: the one it shows for it). */
+  /**
+   * Whether there's no need to wait for picture i (the light way: the one it
+   * shows for it): it's here, packed or not, or it won't come.
+   */
   has(i) {
     const { full, small } = this.files[weak ? i - (i % this.skip) : i];
-    return Boolean(full.blob || small?.blob);
+    return Boolean(full.blob || small?.blob || (small ?? full).failed);
   }
 
   /** The picture nearest to i that can be shown now, or -1. */

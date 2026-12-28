@@ -10,6 +10,14 @@ const from = {
   wide: () => import("../journey-frames-wide.js"),
   tall: () => import("../journey-frames-tall.js"),
 };
+/** Load a script the page asks for later, with two more tries on a line that drops out. */
+export const loaded = (load, tries = 3) =>
+  load().catch((error) => {
+    if (tries < 2) throw error;
+    return new Promise((done) => setTimeout(done, 4500 - 1000 * tries)).then(
+      () => loaded(load, tries - 1),
+    );
+  });
 let opening = null;
 /** Whether the opening has asked for its own stills: everything else waits for that. */
 export const opened = () => Boolean(opening?.every((film) => film.settled));
@@ -18,7 +26,7 @@ export const opened = () => Boolean(opening?.every((film) => film.settled));
  * `played`: the shot that plays by itself, whose pictures come in that order.
  */
 export const shots = (shape, rank, changed, stills, played) =>
-  from[shape]().then(({ default: f }) => {
+  loaded(from[shape]).then(({ default: f }) => {
     opening = f.frames.map(
       (frames, i) =>
         new Pictures(
@@ -28,6 +36,7 @@ export const shots = (shape, rank, changed, stills, played) =>
             changed,
             stills: stills[i],
             from: i === played ? stills[i][0] : undefined,
+            glides: !still,
             skip: 2,
           },
         ),

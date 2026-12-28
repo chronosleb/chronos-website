@@ -221,6 +221,11 @@ test("the first film draws each of its pictures once, not sixty times a second",
   await go(page, "home");
   // Once the film is all the way up in the letters.
   await page.waitForTimeout(4500);
+  // It does play: more and more pictures.
+  const playing = await page.evaluate(() => window.drawings);
+  await expect
+    .poll(() => page.evaluate(() => window.drawings))
+    .toBeGreaterThan(playing + 5);
   const [drawings, seconds] = await page.evaluate(async () => {
     const from = [window.drawings, performance.now()];
     await new Promise((done) => setTimeout(done, 2000));
@@ -228,4 +233,71 @@ test("the first film draws each of its pictures once, not sixty times a second",
   });
   // 48 pictures in 5 seconds; some turn from small to large on the way.
   expect(drawings / seconds).toBeLessThan(25);
+});
+
+test("scrolling through a part of the lab leaves the other parts alone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "home");
+  await along(page, "#lab", 0.03);
+  const first = page.locator("#lab .pane").first();
+  await expect(first).toHaveClass(/\bsee\b/);
+  // The film glides on for a moment.
+  await page.waitForTimeout(1500);
+  const touched = await page.evaluate(async () => {
+    const lab = document.querySelector("#lab");
+    const seen = lab.querySelector(".pane.see");
+    let others = 0;
+    const watch = new MutationObserver((changes) => {
+      others += changes.filter(({ target }) => !seen.contains(target)).length;
+    });
+    watch.observe(lab, { attributes: true, subtree: true });
+    const from = scrollY;
+    for (let i = 1; i <= 40; i++) {
+      scrollTo({ top: from + i * 2, behavior: "instant" });
+      await new Promise(requestAnimationFrame);
+    }
+    watch.disconnect();
+    return others;
+  });
+  // Each change makes the browser style a whole part again: on a slow phone
+  // that was half of all the work, sixty times a second.
+  expect(touched).toBeLessThan(5);
+});
+
+test("a film goes on when the line drops out for a moment", async ({
+  page,
+  errors,
+}) => {
+  await page.setViewportSize({ width: 1000, height: 640 });
+  // Every picture fails the first time it's asked for by the page's scripts.
+  const failed = new Set();
+  await page.route(/\.avif(\?|$)/, (route) => {
+    const url = route.request().url();
+    if (failed.has(url)) return route.continue();
+    failed.add(url);
+    return route.abort();
+  });
+  await go(page, "home");
+  await along(page, "#lab", 0.09);
+  await expect
+    .poll(() =>
+      page
+        .locator("#lab .pane canvas")
+        .first()
+        .evaluate((c) => {
+          const { data } = c
+            .getContext("2d")
+            .getImageData(0, 0, c.width, c.height);
+          return data.some((v, i) => i % 4 === 3 && v);
+        }),
+    )
+    .toBe(true);
+  // The failed ones are expected here.
+  errors.splice(
+    0,
+    errors.length,
+    ...errors.filter((e) => !/ERR_FAILED|Failed to (fetch|load)/.test(e)),
+  );
 });
