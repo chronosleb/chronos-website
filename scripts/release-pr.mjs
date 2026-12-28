@@ -5,8 +5,9 @@
 //   node scripts/release-pr.mjs             open it or bring it up to date
 //   node scripts/release-pr.mjs --dry-run   print the list, change nothing
 //
-// It reads GH_TOKEN and GITHUB_REPOSITORY (owner/name) from the environment;
-// a dry run also takes BASE and HEAD (branches or commits) to replay the past.
+// It reads GH_TOKEN, GITHUB_REPOSITORY (owner/name) and SHA (the commit the
+// workflow runs on) from the environment; a dry run also takes BASE and HEAD
+// (branches or commits) to replay the past.
 //
 // It only writes the block between START and END in the description. What
 // people write around it stays, and so does the preview's notice
@@ -204,7 +205,7 @@ async function main() {
         if (!--tries) throw error;
         await sleep(2000);
       });
-    const data = await response.json();
+    const data = response.status === 204 ? {} : await response.json();
     if (response.ok && !data.errors) return data;
     const why = [data.message, ...(data.errors ?? []).map((e) => e.message)];
     throw new Error(`${method} ${path}: ${response.status} ${why.join(" ")}`);
@@ -340,6 +341,14 @@ async function main() {
     runs.some((run) => run.conclusion !== "action_required")
   )
     return console.log("Its checks have started.");
+  // This run checks the commit it runs on (SHA). After a release that is
+  // main's, and with two merges in a row it can be the older one.
+  if (head !== env.SHA) {
+    await call("POST", `${here}/actions/workflows/release-pr.yml/dispatches`, {
+      ref: branch,
+    });
+    return console.log("Started a run on development for its checks.");
+  }
   const report = (context, state, description) =>
     call("POST", `${here}/statuses/${head}`, {
       context,

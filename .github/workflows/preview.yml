@@ -25,10 +25,6 @@ on:
         description: The pull request's number
         type: string
         required: true
-      ref:
-        description: The commit to show
-        type: string
-        required: true
     secrets:
       CLOUDFLARE_API_TOKEN:
         required: false # previews can be off
@@ -52,13 +48,11 @@ jobs:
       github.event.pull_request.user.login != 'dependabot[bot]'))
     env:
       PR: ${{ inputs.pull || github.event.pull_request.number }}
-      SHA: ${{ inputs.ref || github.event.pull_request.head.sha }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref }} # empty on a pull request: its own commit
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc

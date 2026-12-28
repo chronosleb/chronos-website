@@ -256,6 +256,10 @@ async function github(state, act) {
       return json;
     },
     "GET runs": () => ({ workflow_runs: state.runs ?? [] }),
+    "POST dispatches": ({ ref }) => {
+      state.started = ref;
+      return [204];
+    },
   };
   const server = createServer(async (request, response) => {
     let text = "";
@@ -271,7 +275,7 @@ async function github(state, act) {
     const answer = answers[key]?.(text && JSON.parse(text)) ?? [404, {}];
     const [code, json] = typeof answer[0] === "number" ? answer : [200, answer];
     response.writeHead(code, { "content-type": "application/json" });
-    response.end(JSON.stringify(json));
+    response.end(json && JSON.stringify(json));
   });
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   const folder = await mkdtemp(join(tmpdir(), "release-pr-"));
@@ -290,6 +294,7 @@ async function github(state, act) {
           GITHUB_RUN_ID: "1",
           GITHUB_OUTPUT: output,
           GH_TOKEN: "none",
+          SHA: state.sha ?? state.commits.at(-1)?.sha ?? "",
           SETTLE_MS: "50",
         },
       },
@@ -372,6 +377,22 @@ test("checks that only wait for a click don't count as started", async () => {
   await github(state, async (run) =>
     assert.match((await run()).output, /^unchecked=/),
   );
+});
+
+test("a run on another commit starts one on development for the checks", async () => {
+  // After a release this runs on main, whose caches the deploy uses.
+  const state = { commits: merged(1, "One"), sha: sha(500) };
+  await github(state, async (run) => {
+    const { code, output } = await run();
+    assert.equal(code, 0);
+    assert.equal(output, "");
+    assert.match(state.pull.body, /- One/);
+    assert.equal(state.started, "development");
+    assert.deepEqual(state.statuses, []);
+    // That run is on development's own commit.
+    state.sha = sha(1);
+    assert.match((await run()).output, /^unchecked=/);
+  });
 });
 
 test("the preview's workflow and this one don't undo each other", async () => {
