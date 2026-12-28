@@ -1,6 +1,7 @@
 import { draw, fit, light, shots, smooth, still, whileSeen } from "./shots.js";
 import { glide } from "../redesign/glide.js";
 import { makeEnding } from "./ending.js";
+import { PHONE, block, outline, STILLS } from "./letters.js";
 // Each part: its lines, the shot, the ground, the letters before the film is in them, the tone over the film (multiply keeps it dark, screen keeps it bright), white text on it? And where it begins, as a share of the scroll.
 const PARTS = [
   {
@@ -40,8 +41,6 @@ const PARTS = [
 ];
 const LAST = PARTS.length - 1,
   NAME = 0.77; // from here the last shot turns into the name
-const FONT = '"Bricolage Grotesque", Arial, sans-serif',
-  GAP = 0.012; // the space between letters, in ems
 const clamp = (x) => Math.min(1, Math.max(0, x)),
   begin = (i) => PARTS[i]?.from ?? NAME;
 export function startOpening() {
@@ -50,27 +49,26 @@ export function startOpening() {
     stage = $(".stage"),
     cv = $(".pic"),
     ctx = cv.getContext("2d"),
+    letters = JSON.parse(cv.dataset.letters),
     end = $(".end"),
     stay = $(".stay"),
     over = $(".over"),
     mark = $(".st"),
     bar = document.querySelector("header.bar"),
     T = [...el.querySelectorAll(".t")];
-  const make = () => {
-      const c = document.createElement("canvas");
-      return [c, c.getContext("2d")];
-    },
-    [word, wx] = make(),
-    [tone, tc] = make();
   let films = [],
     cur = 0,
-    hero = 0.5,
+    // The first picture of the opening is the one the page asks for by itself.
+    hero = STILLS[PARTS[0].shot][0] / 47,
+    going = 0,
     seen = 0,
     shown = "",
     boxes = [],
     ended = -1,
     since = 0;
-  const phone = () => innerWidth < 761,
+  const there = PARTS.map(() => 0); // how far each part's film has faded in
+  const narrow = matchMedia(PHONE),
+    phone = () => narrow.matches,
     now = () => {
       let i = LAST;
       while (i && cur < PARTS[i].from) i--;
@@ -79,144 +77,107 @@ export function startOpening() {
   T.forEach((t, i) =>
     t.classList.toggle("lite", Boolean(PARTS[i]?.lite) || i > LAST),
   );
-  shots(
-    phone() ? "tall" : "wide",
-    (s) => {
-      const i = now();
-      return s === PARTS[i].shot
-        ? 0
-        : s === PARTS[Math.min(LAST, i + 1)].shot
-          ? 1
-          : Infinity;
-    },
-    () => (shown = ""),
-  ).then((f) => (films = f));
-  document.fonts.load(`800 100px ${FONT}`, "STAY").then(() => {
-    boxes = [];
-    shown = "";
+  // The film for the shape of the screen, and the other one once it's turned.
+  const load = () => {
+    const shape = phone() ? "tall" : "wide";
+    shots(
+      shape,
+      (s) => {
+        const ahead = PARTS.findIndex((p) => p.shot === s) - now();
+        // The shot that isn't in the opening; one gone by; one to come.
+        if (!PARTS.some((p) => p.shot === s)) return Infinity;
+        return ahead < 0 ? 1 - ahead : ahead;
+      },
+      () => (shown = ""),
+      STILLS,
+      PARTS[0].shot,
+    ).then((f) => {
+      if (shape !== (phone() ? "tall" : "wide"))
+        return f.forEach((set) => set.dispose());
+      films.forEach((set) => set.dispose());
+      films = f;
+      shown = "";
+    });
+  };
+  load();
+  narrow.addEventListener("change", load);
+  const box = (i) =>
+    (boxes[i] ??= block(
+      letters,
+      PARTS[i].say,
+      cv.width,
+      cv.height,
+      phone(),
+      i,
+    ));
+  const picture = (i, at) => {
+    const f = films[PARTS[i].shot];
+    return f?.pick(at * f.last, Math.min(1, at + 0.05) * f.last);
+  };
+  // A part's ground with its word cut out of it, `zoom` times as large. Two are kept: the part on screen and the next one.
+  const cuts = [0, 1].map(() => {
+    const c = document.createElement("canvas");
+    return { c, x: c.getContext("2d"), of: "" };
   });
-  const font = (c, s) => {
-    c.font = `800 ${s}px ${FONT}`;
-    if ("letterSpacing" in c) c.letterSpacing = `${GAP * s}px`;
-  };
-  // Every line as wide as the screen allows. On a phone a word stands upright, reading up.
-  const box = (i) => {
-    if (boxes[i]) return boxes[i];
-    const p = phone(),
-      up = p && i > 0,
-      w = up ? cv.height * 0.76 : cv.width,
-      h = up ? cv.width : cv.height * (i ? 0.72 : 0.78),
-      lines = p && !i ? ["BUILD", "IT", "HERE"] : PARTS[i].say;
-    font(ctx, 100);
-    const sizes = lines.map((l) => (w * 0.92 * 100) / ctx.measureText(l).width),
-      gap = 0.026 * w;
-    if (p && !i) sizes.fill(Math.min(...sizes));
-    const high =
-        sizes.reduce((a, s) => a + s * 0.72, 0) + (lines.length - 1) * gap,
-      k = Math.min(1, (h * 0.96) / high);
-    return (boxes[i] = {
-      up,
-      lines,
-      sizes: sizes.map((s) => s * k),
-      gap: gap * k,
-      high: high * k,
-    });
-  };
-  const middle = (b, h) => h * (b.up ? 0.42 : 0.43);
-  // The letters in one colour; when `zoom` grows, they open up around the stem of STAY's T.
-  const letters = (i, zoom, colour) => {
+  const cut = (i, zoom) => {
     const { width: w, height: h } = cv,
-      b = box(i),
-      c = wx;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.globalCompositeOperation = "source-over";
-    c.clearRect(0, 0, w, h);
-    c.textBaseline = "alphabetic";
-    c.textAlign = "center";
-    c.fillStyle = colour;
-    c.translate(w / 2, middle(b, h));
-    font(c, b.sizes[0]);
-    if (zoom > 1) {
-      const x =
-          -c.measureText("STAY").width / 2 +
-          (c.measureText("S").width + c.measureText("ST").width) / 2,
-        y = b.high * 0.12;
-      b.up
-        ? c.translate(y * (1 - zoom), -x * (1 - zoom))
-        : c.translate(x * (1 - zoom), y * (1 - zoom));
-      c.scale(zoom, zoom);
+      { c, x, of } = cuts[i % 2],
+      now = [i, zoom, w, h].join();
+    if (of === now) return c;
+    cuts[i % 2].of = now;
+    if (c.width !== w || c.height !== h) {
+      c.width = w;
+      c.height = h;
     }
-    if (b.up) c.rotate(-Math.PI / 2);
-    let y = -b.high / 2;
-    b.lines.forEach((l, k) => {
-      const s = b.sizes[k];
-      font(c, s);
-      y += s * 0.72;
-      c.fillText(l, (GAP * s) / 2, y);
-      y += b.gap;
-    });
-    c.setTransform(1, 0, 0, 1, 0, 0);
-  };
-  const picture = (c, i, at) => {
-    const f = films[PARTS[i].shot],
-      pick = f?.pick(at * f.last, Math.min(1, at + 0.05) * f.last);
-    if (pick) draw(c, pick, { cover: true });
-    return pick;
-  };
-  // A tone over what's already painted, and only there.
-  const tint = (c, [mode, colour], w, h) => {
-    tone.width = w;
-    tone.height = h;
-    tc.globalCompositeOperation = "source-over";
-    tc.drawImage(word, 0, 0);
-    tc.globalCompositeOperation = mode;
-    tc.fillStyle = colour;
-    tc.fillRect(0, 0, w, h);
-    tc.globalCompositeOperation = "destination-in";
-    tc.drawImage(word, 0, 0);
-    c.drawImage(tone, 0, 0);
+    x.globalCompositeOperation = "copy";
+    x.fillStyle = PARTS[i].ground;
+    x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = "destination-out";
+    x.fill(outline(box(i), zoom, w));
+    return c;
   };
   // One part between two heights: its ground, its word, and the film risen to `level` in it.
-  const paint = (i, at, level, zoom, y0, y1) => {
+  const paint = (i, pick, level, zoom, y0, y1) => {
     const { width: w, height: h } = cv,
       p = PARTS[i],
       b = box(i),
       tall = b.up ? h * 0.8 : b.high,
-      line = middle(b, h) - tall / 2 + tall * (1 - level);
+      line = zoom > 1 ? 0 : b.middle - tall / 2 + tall * (1 - level),
+      film = pick && level > 0,
+      whole = film && there[i] === 1;
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, y0, w, y1 - y0);
     ctx.clip();
-    if (zoom > 200) picture(ctx, i, at);
-    else {
-      letters(i, zoom, p.ink);
-      if (level > 0) {
-        const c = wx;
-        c.save();
-        c.beginPath();
-        c.rect(0, zoom > 1 ? 0 : line, w, h);
-        c.clip();
-        c.globalCompositeOperation = "source-atop";
-        picture(c, i, at);
-        const k = 1 - smooth(1.5, 30, zoom);
-        if (k > 0) {
-          c.globalAlpha = k;
-          tint(c, p.tone, w, h);
-        }
-        c.restore();
-      }
-      ctx.fillStyle = p.ground;
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(word, 0, 0);
+    // First what shows through the word, then the ground around it. Once the word fills the screen, there's only the film, or the word's colour until it's here.
+    if (!whole || line > 0) {
+      ctx.fillStyle = p.ink;
+      ctx.fillRect(0, 0, w, whole ? line : h);
     }
+    if (film) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, line, w, h);
+      ctx.clip();
+      draw(ctx, pick, { cover: true, alpha: there[i] });
+      // A tone over the film, so the word stays easy to read.
+      const k = (1 - smooth(1.5, 30, zoom)) * there[i];
+      if (k > 0) {
+        ctx.globalAlpha = k;
+        [ctx.globalCompositeOperation, ctx.fillStyle] = p.tone;
+        ctx.fillRect(0, line, w, h - line);
+      }
+      ctx.restore();
+    }
+    if (zoom <= 200) ctx.drawImage(cut(i, zoom), 0, 0);
     ctx.restore();
   };
   const dust = makeEnding(
     end,
     () => {
-      const f = films[PARTS[LAST].shot];
-      const pick = f?.pick(f.last);
-      return [pick?.a, pick?.i === f?.last];
+      const f = films[PARTS[LAST].shot],
+        i = f ? f.nearest(f.last) : -1;
+      return [i < 0 ? null : f.bitmap(i), i === f?.last];
     },
     () => (ended = -1),
   );
@@ -229,13 +190,9 @@ export function startOpening() {
   new ResizeObserver(place).observe(el);
   whileSeen(el, (dt) => {
     if (fit(cv, light() ? 1000 : 1700)) {
-      word.width = cv.width;
-      word.height = cv.height;
       boxes = [];
       shown = "";
     }
-    seen += dt;
-    if (!still) hero = (hero + dt / 5) % 1;
     const goal = clamp(
       (top() - el.getBoundingClientRect().top) /
         Math.max(1, el.offsetHeight - stage.offsetHeight),
@@ -250,6 +207,17 @@ export function startOpening() {
         k
           ? clamp((cur - begin(k) + 0.05) / (begin(k + 1) - begin(k) + 0.03))
           : hero;
+    // The first film plays by itself once the next few of its pictures are here, and waits for them if it has to.
+    const first = films[PARTS[0].shot];
+    if (!i && !still && first) {
+      const near = [1, 2, 3].every((k) =>
+        first.has((Math.floor(hero * first.last) + k) % first.files.length),
+      );
+      going += ((near ? 1 : 0) - going) * Math.min(1, dt * 5);
+      hero = (hero + (going > 0.02 ? going * dt : 0) / 5) % 1;
+    }
+    const pick = picture(i, at(i));
+    if (pick) seen += dt;
     // The word is read first (solid), then the film rises in it; the last one opens up until the film fills the screen.
     const level = i
         ? smooth(0.02, last ? 0.24 : 0.36, q)
@@ -259,6 +227,13 @@ export function startOpening() {
       z = last ? smooth(0.36, 0.78, q) : 0,
       zoom = z ? Math.pow(260, z) : 1,
       open = z > 0.84;
+    // A film that comes when its word is already open fades in.
+    there[i] = !pick ? 0 : level > 0 ? Math.min(1, there[i] + dt / 0.35) : 1;
+    // The next one gets ready while this one plays.
+    if (!last && q > 0.4) {
+      const next = films[PARTS[i + 1].shot];
+      next?.expect(at(i + 1) * next.last);
+    }
     const h = cv.height,
       y = Math.round(h * (1 - wipe)),
       key = [
@@ -266,13 +241,15 @@ export function startOpening() {
         y,
         level.toFixed(3),
         zoom.toFixed(3),
-        films.length,
-        at(i).toFixed(3),
+        level > 0 && pick?.key,
+        there[i].toFixed(2),
       ].join();
     if (key !== shown) {
+      // The page's own words have done their work: the film draws them now.
+      if (!shown) stage.classList.add("drawn");
       shown = key;
-      paint(i, at(i), level, zoom, 0, y);
-      if (y < h) paint(i + 1, at(i + 1), 0, 1, y, h);
+      paint(i, pick, level, zoom, 0, y);
+      if (y < h) paint(i + 1, null, 0, 1, y, h);
     }
     const o = clamp((cur - NAME) / (1 - NAME)),
       k = last ? (open ? LAST + 1 : i) : q > 0.86 ? i + 1 : i,

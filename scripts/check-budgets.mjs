@@ -6,6 +6,8 @@
 //   the story loads: 40 KB or less.
 // - CSS: one stylesheet per page, 25 KB or less.
 // - The rover story's pictures: 4.5 MB or less, turntable included.
+// - The homepage's scripts: all named in the page, with the film's lists 40 KB
+//   or less, and no picture packed into them.
 // - The logo: 15 KB or less. Not enforced yet: getting there needs an SVG or
 //   an approved re-encode (docs/GO-LIVE.md), so it only warns.
 import fs from "node:fs";
@@ -87,6 +89,27 @@ for (const page of pages) {
 }
 
 const assets = fs.readdirSync(path.join(DIST, "_astro"));
+
+// What the homepage needs before its opening can be scrolled: every script is
+// named in the page (postbuild.mjs), so none is found out about late, and no
+// picture is packed into one.
+{
+  const html = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+  const named = new Set(
+    [...html.matchAll(/(?:src|href)="\/([^"]+\.js)"/g)].map((m) => m[1]),
+  );
+  const scripts = [...html.matchAll(/<script[^>]*\bsrc="\/([^"]+)"/g)];
+  for (const [, entry] of scripts)
+    for (const file of chunks(entry, false))
+      if (!named.has(file)) problems.push(`homepage: ${file} isn't preloaded`);
+  for (const file of named)
+    if (/data:image\/avif/.test(fs.readFileSync(path.join(DIST, file), "utf8")))
+      problems.push(`homepage: ${file} has pictures packed into it`);
+  const bytes = [...named].reduce((sum, f) => sum + gz(path.join(DIST, f)), 0);
+  rows.push(["/ scripts, with the film's lists", "", fmt(bytes), ""]);
+  if (bytes > 40 * KB)
+    problems.push(`homepage: ${fmt(bytes)} of scripts named (budget 40 KB)`);
+}
 
 // The rover story's pictures: the build ships them as they are.
 const story = fs

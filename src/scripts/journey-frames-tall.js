@@ -17,4 +17,9 @@ export default film(
     query: "?url",
     import: "default",
   }),
+  import.meta.glob("../assets/small/tall-*/*.avif", {
+    eager: true,
+    query: "?url&no-inline",
+    import: "default",
+  }),
 );

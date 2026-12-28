@@ -206,6 +206,15 @@ docs/              architecture, the refactor plan, official content, decisions 
   draw the same pictures (`src/scripts/home/`).
   The rover story is a film too: its pictures and their places
   (`src/assets/rover-story/`) come from `rover-blender/story/`.
+- **The opening and the lab must work for a stranger on a slow line.** One
+  small picture of every film comes before anything else, so no part is ever
+  empty; slow lines and slow devices keep to the small pictures
+  (`src/scripts/redesign/pictures.js`). After changing the film's or a
+  machine's pictures, run `node scripts/make-small-film.mjs`; after changing the
+  opening's words or the headline font, `node scripts/make-opening-letters.mjs`.
+  `tests/e2e/smooth.spec.js`, `tests/unit/small-film.test.mjs` and
+  `npm run test:budgets` fail when these two sections get heavier or lose that
+  order.
 - Facts live in `src/data/` (`programs.js`, `people.js`, `equipment.js`,
   `services.js`, `rover.js`); titles, descriptions and structured data in
   `src/data/seo.js`. Structured

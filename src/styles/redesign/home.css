@@ -76,6 +76,35 @@
   height: 100%;
 }
 
+/* "Build it here" before the film draws it: where letters.js puts it (92% of the
+   width, at most 74.88% of the height, its middle at 43%). */
+.op-three .big {
+  position: absolute;
+  top: 5.56%;
+  left: 4%;
+  width: 92%;
+  height: 74.88%;
+  fill: #fff;
+}
+
+.op-three .big.narrow {
+  display: none;
+}
+
+.op-three .drawn .big {
+  visibility: hidden;
+}
+
+@media (max-width: 760px) {
+  .op-three .big.wide {
+    display: none;
+  }
+
+  .op-three .big.narrow {
+    display: block;
+  }
+}
+
 .op-three .t {
   position: absolute;
   left: var(--pad);
@@ -191,6 +220,7 @@
   }
 
   .op-three canvas,
+  .op-three .big,
   .op-three .over,
   .rn-sc canvas {
     display: none;

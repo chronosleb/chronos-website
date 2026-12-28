@@ -3,31 +3,26 @@
 import { fit } from "./shots.js";
 import { Pictures, draw, light } from "../redesign/pictures.js";
 import { watchVisibility } from "../visibility.js";
-const urls = import.meta.glob(
-  "../../assets/exhibits/{software,mechanism,robot,print,glove}/*.avif",
-  { eager: true, query: "?url", import: "default" },
-);
-const maps = import.meta.glob(
-  "../../assets/motion/{software,mechanism,robot,print,glove}.webp",
-  { eager: true, query: "?url", import: "default" },
-);
-const frames = (name) =>
-  Object.keys(urls)
-    .filter((p) => p.includes(`/${name}/`))
-    .sort()
-    .map((p) => urls[p]);
-const motion = (name) =>
-  Object.entries(maps).find(([p]) => p.endsWith(`/${name}.webp`))?.[1];
-const machine = (name, rank, changed) =>
-  new Pictures(
-    { frames: frames(name), motion: motion(name) },
-    { rank, changed, skip: 2 },
+// The picture every machine has ready before it's needed: about where it stands
+// when its colour slides in; for the glove, the one its drawing is of (lab.js).
+export const still = (name) => (name === "glove" ? 10 : 9);
+const machine = (name, rank, changed, hold) =>
+  import("./machine-frames.js").then(
+    ({ film }) =>
+      new Pictures(film(name), {
+        rank,
+        changed,
+        stills: [still(name)],
+        hold,
+        skip: 2,
+      }),
   );
 /** Whether an element is on the screen or a screen away from it. */
-export function nearby(el, margin = "100%") {
+export function nearby(el, margin = "100%", arrives = () => {}) {
   let near = false;
   watchVisibility(el, { rootMargin: `${margin} 0px` }, (visible) => {
     near = visible;
+    if (near) arrives();
   });
   return () => near;
 }
@@ -39,23 +34,36 @@ export function show(ctx, pictures, t, to = t, { clear = true, box } = {}) {
   draw(ctx, p, { box });
   return p.key;
 }
+/** A picture that came late fades in, instead of popping up. */
+export function appear(stage) {
+  stage.late = false;
+  stage.canvas.animate([{ opacity: 0 }, { opacity: 1 }], 220);
+}
 /** One machine on one canvas. `draw(t)` shows it at a moment of its work (0 to 1). */
 export class Stage {
-  constructor(canvas, name, rank, max = 1400) {
+  constructor(canvas, name, rank, max = 1400, hold = undefined) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.max = max;
     this.key = "";
-    this.pictures = machine(name, rank, () => {
+    const changed = () => {
       this.key = "";
       this.ready?.();
+    };
+    this.pictures = null; // once the list of them is here
+    machine(name, rank, changed, hold).then((pictures) => {
+      this.pictures = pictures;
+      changed();
     });
   }
   draw(t, to = t) {
     const big = fit(this.canvas, light() ? Math.min(800, this.max) : this.max),
-      p = this.pictures.pick(t * this.pictures.last, to * this.pictures.last);
+      film = this.pictures,
+      p = film?.pick(t * film.last, to * film.last);
+    if (!p) this.late = true;
     if (!p || (p.key === this.key && !big)) return;
+    if (this.late) appear(this);
     this.key = p.key;
-    show(this.ctx, this.pictures, t, to);
+    show(this.ctx, film, t, to);
   }
 }
