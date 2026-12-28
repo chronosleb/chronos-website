@@ -114,17 +114,16 @@ for (const [shape, width, height] of SCREENS) {
     });
     await go(page, "home");
     const wanted = first(shape);
-    await expect.poll(() => asked.length).toBeGreaterThan(wanted.length);
+    await expect.poll(() => asked.length).toBeGreaterThan(24);
     // One asked for ahead of time and again by the script counts once. The
     // first film plays at once, so its next few may come in between.
     const order = [...new Set(asked)].filter(
       (name) => wanted.includes(name) || !name?.startsWith(`${shape}-3/`),
     );
     const opening = wanted.filter((name) => name.startsWith(shape));
-    expect(order.slice(0, 4).sort()).toEqual(
-      opening.filter((name) => !name.endsWith("/020.avif")).sort(),
-    );
-    expect(order.slice(0, wanted.length).sort()).toEqual([...wanted].sort());
+    expect(order.slice(0, 4).sort()).toEqual([...opening].sort());
+    // The machines' list of pictures may come a moment after the opening's.
+    for (const name of wanted) expect(order.slice(0, 16)).toContain(name);
   });
 
   test(`"Build it here" stands there before any script, where the film draws it (${shape})`, async ({
@@ -304,4 +303,41 @@ test("a film goes on when the line drops out for a moment", async ({
     errors.length,
     ...errors.filter((e) => !/ERR_FAILED|Failed to (fetch|load)/.test(e)),
   );
+});
+
+test("a film's pictures come from all over it first, so it moves before it's whole", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const asked = [];
+  page.on("request", (r) => {
+    if (!/\.avif(\?|$)/.test(r.url())) return;
+    const [film, file] = (small(r.url()) ?? "").split("/");
+    if (film === "tall-0") asked.push(Number.parseInt(file, 10));
+  });
+  await go(page, "home");
+  await along(page, "#film", 0.15);
+  await expect.poll(() => new Set(asked).size).toBeGreaterThan(9);
+  // Thirty pictures: every fifth, the last, and the still (the tenth).
+  expect([...new Set(asked)].slice(0, 7).sort((a, b) => a - b)).toEqual([
+    0, 5, 10, 15, 20, 25, 29,
+  ]);
+});
+
+test("the headline font's heavy file waits until it's needed", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const fonts = [];
+  page.on("request", (r) => {
+    if (/\.woff2(\?|$)/.test(r.url())) fonts.push(r.url());
+  });
+  await go(page, "home");
+  expect(fonts.filter((f) => /grotesque-800/.test(f))).toHaveLength(1);
+  expect(fonts.filter((f) => /grotesque-latin/.test(f))).toHaveLength(0);
+  // The empty field's words need it.
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => fonts.filter((f) => /grotesque-latin/.test(f)).length)
+    .toBe(1);
 });

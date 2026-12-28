@@ -31,7 +31,7 @@ export function makeEnding(canvas, lastPicture, changed) {
     const m = document.createElement("canvas");
     m.width = w;
     m.height = h;
-    const mc = m.getContext("2d"),
+    const mc = m.getContext("2d", { willReadFrequently: true }),
       ratio = 1919 / 512,
       mw = Math.min(w * (w < 200 ? 0.92 : 0.86), h * 0.6 * ratio),
       mh = mw / ratio;

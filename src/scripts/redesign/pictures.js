@@ -20,7 +20,12 @@
 //   film has been seen to struggle (pace).
 
 const KEEP = 7; // unpacked pictures held, for each film
-const AWAY_MS = 2000; // a film not shown for this long lets them go
+// A film with small pictures comes in rounds: every fifth picture of it, then
+// one more in each gap, then the rest. Its map of the motion comes with the
+// first round, so the chip can already draw all of the way in between.
+export const GAP = 5;
+const AWAY_MS = 2000; // a film not shown for this long lets them go,
+const PASSED_MS = 700; // and one that has its stills lets go of the rest sooner
 // Seconds: a screen frame slower than this is a struggle; one far slower is
 // the browser pausing a page that's out of sight, which says nothing.
 const SLOW = 0.04;
@@ -30,10 +35,12 @@ const PAUSED = 0.4;
 // picture to the chip is most of the work of a fast scroll.
 const STRAIN = 0.021; // seconds
 const FAST = 0.3; // pictures passed in one screen frame
+const BRISK = 900; // how wide an in-between picture is drawn at most, then
 // What the large pictures need: a line of 12 Mbit/s, and a device that unpacks
 // one in 45 ms. A line has to be clearly faster before it's trusted again.
 const LINE = 1500; // bytes in a millisecond
 const TRUSTED = 2200;
+const PACE = 260;
 const UNPACK_MS = 45;
 const REST_MS = 120; // a film standing still this long turns sharp
 // How many are unpacked at a time.
@@ -58,6 +65,8 @@ let arriving = 0;
 let since = 0;
 let spent = 0;
 let got = 0;
+let busy = 0; // how long anything was on its way, in ms
+let busySince = 0;
 function arrives() {
   if (!arriving++) since = performance.now();
 }
@@ -69,12 +78,17 @@ function arrived(bytes) {
   arriving--;
   if (got < 30000) return;
   const speed = got / Math.max(1, spent);
+  // A few that come in one go look fast on any line. So all of them together,
+  // the waiting included, have to have come at a good pace too.
+  const all = got / Math.max(1, busy + now - busySince);
   if (speed < LINE) slowLine = true;
-  else if (speed > TRUSTED) slowLine = false;
+  else if (speed > TRUSTED && all > PACE) slowLine = false;
   // What came long ago counts for less and less.
   if (got > 400000) {
     got /= 2;
     spent /= 2;
+    busy = (busy + now - busySince) / 2;
+    busySince = now;
   }
 }
 
@@ -93,6 +107,27 @@ function lighten() {
   }
 }
 
+// Starting the chip holds the page up for a tenth of a second and more, so the
+// first pictures are asked for, and shown, before that.
+let starting = 0;
+function startLens() {
+  import("./lens.js")
+    .then(({ makeLens }) => {
+      const made = makeLens(() => {
+        lens = null;
+        lighten();
+      });
+      // It gets a moment to put its program together.
+      return made && new Promise((done) => setTimeout(done, 100)).then(made);
+    })
+    .catch(() => null)
+    .then((made) => {
+      lens = made;
+      if (!lens) lighten();
+      for (const set of sets) set.changed();
+    });
+}
+
 /** Say how long a moving film's last screen frame took, in seconds. */
 export function pace(seconds) {
   if (seconds > PAUSED || document.hidden) return;
@@ -107,6 +142,22 @@ const coarseToFine = (n) => {
   for (const stride of [16, 8, 4, 2, 1])
     for (let i = 0; i < n; i += stride) order.add(i);
   return [...order];
+};
+
+/** The rounds of a film with small pictures, and how many are asked for by the end of the first two. */
+const inRounds = (n) => {
+  const order = new Set();
+  // The still stands near the tenth: the far ones first, for a visitor who is
+  // through before the rest is here.
+  for (let i = 4 * GAP; i < n; i += 2 * GAP) order.add(i);
+  order.add(n - 1);
+  for (let i = GAP; i < n; i += GAP) order.add(i);
+  order.add(0);
+  const ends = [order.size];
+  for (let i = 2; i < n; i += GAP) order.add(i);
+  ends.push(order.size);
+  for (let i = 0; i < n; i++) order.add(i);
+  return [[...order], ends];
 };
 
 let asking = false;
@@ -137,19 +188,21 @@ function ask() {
 function get(set, copy, urgent) {
   if (copy.asked) return;
   copy.asked = true;
-  fetching++;
   const asked = performance.now();
+  if (!fetching++) busySince = asked;
+  // The page itself asked for some stills early: they say nothing of the line.
+  const still = set.stills.some((i) => set.files[i].small === copy);
   fetch(copy.url, { priority: urgent ? "high" : "low" })
     .then((r) => {
       if (!r.ok) return Promise.reject(r.status);
-      arrives();
+      if (!still) arrives();
       return r.blob().then(
         (blob) => {
-          arrived(blob.size);
+          if (!still) arrived(blob.size);
           copy.blob = blob;
         },
         (error) => {
-          arrived(0);
+          if (!still) arrived(0);
           throw error;
         },
       );
@@ -162,7 +215,8 @@ function get(set, copy, urgent) {
         const took = performance.now() - asked;
         quickest = Math.min(quickest, took);
         if (took < quickest * 1.7) room = Math.min(20, room + 1);
-        else if (took > quickest * 3) room = Math.max(4, room - 1);
+        else if (took > quickest * 3)
+          room = Math.max(copy.little ? 9 : 4, room - 1);
       },
       () => {
         // A line that dropped out for a moment gets two more tries.
@@ -177,7 +231,7 @@ function get(set, copy, urgent) {
       },
     )
     .finally(() => {
-      fetching--;
+      if (!--fetching) busy += performance.now() - busySince;
       unpackMore();
       fetchMore();
     });
@@ -195,12 +249,11 @@ function unpackMore() {
       const copy = set.files[i].small;
       if (copy?.blob && !copy.busy && !copy.bitmap) unpack(set, copy);
     }
-    if (now - set.shown > AWAY_MS) {
+    if (now - set.shown > (set.glides ? PASSED_MS : AWAY_MS)) {
       set.drop();
       continue;
     }
     for (const [n, i] of set.wanted().entries()) {
-      if (unpacking >= HANDS) return;
       const { full, small } = set.files[i];
       // Turning sharp waits until the films can be scrolled.
       const wish =
@@ -208,8 +261,18 @@ function unpackMore() {
           ? full
           : small;
       // One that's about to be shown doesn't wait for its turn.
-      if (!wish.asked && fetching < room + 3 && !waits && (n < 2 || !slowLine))
+      if (
+        !wish.asked &&
+        fetching < room + 3 &&
+        !waits &&
+        (!slowLine || !small || (n < 2 && set.rests() && rounds > 1))
+      )
         get(set, wish, true);
+    }
+    for (const i of set.plan()) {
+      if (unpacking >= HANDS) return;
+      const { full, small } = set.files[i];
+      const wish = !small || set.sharpAt(i) ? full : small;
       // Until it's here, its other copy will do.
       const copy = wish.blob || !small ? wish : wish === full ? small : full;
       if (copy.blob && !copy.busy && !sharp(set, copy)) unpack(set, copy);
@@ -220,7 +283,7 @@ function unpackMore() {
 // Unpacked, and large enough for the size it's shown at now.
 const sharp = (set, { bitmap, little }) =>
   bitmap &&
-  (little || bitmap.width >= Math.min(set.width, set.size[0] * 0.75) * 0.95);
+  (little || bitmap.width >= Math.min(set.wide(), set.size[0] * 0.75) * 0.95);
 
 async function unpack(set, copy) {
   copy.busy = true;
@@ -232,7 +295,8 @@ async function unpack(set, copy) {
     copy.bitmap = bitmap;
     if (!copy.little) {
       const took = performance.now() - begun;
-      unpackTime += (took - unpackTime) * (unpackTime ? 0.15 : 0.5);
+      // The quickest of late: the others only waited for each other.
+      unpackTime = unpackTime ? Math.min(took, unpackTime * 1.03) : took;
       set.size ??= [bitmap.width, bitmap.height];
     }
     set.trim();
@@ -254,12 +318,12 @@ function bitmapOf(set, { blob, little }) {
   if (
     !weak &&
     !little &&
-    set.width &&
+    set.wide() &&
     set.size &&
-    set.width < set.size[0] * 0.75
+    set.wide() < set.size[0] * 0.75
   ) {
-    options.resizeWidth = set.width;
-    options.resizeHeight = Math.round((set.width * set.size[1]) / set.size[0]);
+    options.resizeWidth = set.wide();
+    options.resizeHeight = Math.round((set.wide() * set.size[1]) / set.size[0]);
     options.resizeQuality = "medium";
   }
   return createImageBitmap(blob, options);
@@ -267,8 +331,8 @@ function bitmapOf(set, { blob, little }) {
 
 export class Pictures {
   /**
-   * `film` is { frames: [url, …], small: [url, …], motion: url }; `small` may
-   * be missing. `rank()` says how soon it's needed (the lowest first;
+   * `film` is { frames: [url, …], small: [url, …], motion: url, smallMotion:
+   * url }; the small ones may be missing. `rank()` says how soon it's needed (the lowest first;
    * Infinity, not now), `changed()` is called when there's something new to
    * draw, `order` the only pictures to fetch until `all()`, `stills` the
    * pictures to have ready before the film is needed, best first, `from` where
@@ -298,6 +362,7 @@ export class Pictures {
     this.stills = film.small ? stills : [];
     this.ahead = [...this.stills];
     this.from = from;
+    this.ends = [0, 0];
     this.order = order ?? this.every();
     this.sharper = null; // what's left of the large ones, once they're worth it
     this.rank = rank;
@@ -307,15 +372,16 @@ export class Pictures {
     this.skip = skip;
     this.at = this.goal = this.speed = 0;
     this.moved = 0;
+    this.waiting = false;
     this.behind = null; // where a film that was missing pictures has got to
     this.shown = -Infinity;
     this.width = 0; // how wide it's drawn, in pixels
     this.size = null; // how large the pictures are
     this.motion = film.motion;
+    this.smallMotion = film.smallMotion;
     this.map = null;
     sets.add(this);
-    lens ??= weak ? null : makeLens();
-    if (!lens) weak = true;
+    if (!weak && !starting) starting = setTimeout(startLens, 50);
     fetchMore();
   }
 
@@ -343,21 +409,75 @@ export class Pictures {
     }
     const left = this.queue().length;
     if (!left || rank === Infinity) return Infinity;
-    const share = left / this.files.length;
-    const round = share > 0.94 ? 0 : share > 0.87 ? 1 : share > 0.75 ? 2 : 3;
-    // Two films ahead, a few pictures are enough for now.
-    if (this.small && rank > 1 && round) return Infinity;
+    if (!this.small) {
+      const share = left / this.files.length;
+      return (
+        rank * 1.2 +
+        (share > 0.94 ? 0 : share > 0.87 ? 1 : share > 0.75 ? 2 : 3)
+      );
+    }
+    const done = this.files.length - left;
+    const round = done < this.ends[0] ? 0 : done < this.ends[1] ? 1 : 2;
+    // Two films ahead, the first round is enough for now; and for a good
+    // line, one that's still far off can wait altogether.
+    if (rank > 1 && (round || (rank > 3 && !lean()))) return Infinity;
+    // One that flies by has gone before more of it is here: the next first.
+    const flies = !rank && slowLine && this.speed > 0.7 && !this.rests();
+    // And one that has come to its end needs no more.
+    const over = !rank && this.from === undefined && this.at > this.last - 2;
     // A film that plays by itself isn't what a visitor scrolls to next.
-    return rank * 1.2 + round + (this.from === undefined ? 0 : 0.5);
+    const later = this.from === undefined ? 0 : 0.9;
+    return rank * 0.3 + round * 1.2 + (over ? 2.4 : flies ? 0.7 : 0) + later;
   }
 
   next() {
     if (this.ahead.length) return this.files[this.ahead.shift()].small;
     const queue = this.queue();
-    const i = queue.shift();
-    if (this.skips(i)) return null;
+    const i = this.nearestOf(queue);
+    const done = this.files.length - queue.length;
+    if (this.small && !weak && done >= (slowLine ? this.ends[0] : 3))
+      this.motionMap();
+    if ((!this.small || done > this.ends[1]) && this.skips(i)) return null;
     const { full, small } = this.files[i];
     return queue === this.order && this.small ? small : full;
+  }
+
+  // Takes the next picture off the list. After the first round, that's the one
+  // the film comes to first.
+  nearestOf(queue) {
+    const done = this.files.length - queue.length;
+    const { ends, at } = this;
+    if (!this.small || this.from !== undefined || done < ends[0])
+      return queue.shift();
+    const round = (done < ends[1] ? ends[1] : this.files.length) - done;
+    const far = (i) => (i < at ? 3 * (at - i) : i - at);
+    let best = 0;
+    for (let k = 1; k < round; k++)
+      if (far(queue[k]) < far(queue[best])) best = k;
+    return queue.splice(best, 1)[0];
+  }
+
+  // The pictures to hold unpacked: the wanted ones, or, for one that isn't here
+  // yet, the nearest before and after it. Never more than are kept (trim).
+  plan() {
+    const list = new Set();
+    const most = KEEP - this.stills.length;
+    for (const i of this.wanted())
+      for (const near of this.around(i)) if (list.size < most) list.add(near);
+    return list;
+  }
+
+  around(i) {
+    const here = (file) => file?.full.blob || file?.small?.blob;
+    if (!this.small || here(this.files[i])) return [i];
+    const found = [];
+    for (const way of [-1, 1])
+      for (let d = 1; d <= GAP; d++)
+        if (here(this.files[i + way * d])) {
+          found.push(i + way * d);
+          break;
+        }
+    return found;
   }
 
   // Whether picture i should be a large one now.
@@ -388,9 +508,14 @@ export class Pictures {
   // Every picture, in the order to fetch them.
   every() {
     const n = this.files.length;
-    return this.from === undefined
-      ? coarseToFine(n)
-      : Array.from({ length: n }, (_, i) => (this.from + i) % n);
+    if (this.from !== undefined) {
+      this.ends = [8, 24];
+      return Array.from({ length: n }, (_, i) => (this.from + i) % n);
+    }
+    if (!this.small) return coarseToFine(n);
+    const [order, ends] = inRounds(n);
+    this.ends = ends;
+    return order;
   }
 
   /** Whether its first still is asked for. */
@@ -409,6 +534,9 @@ export class Pictures {
     const { at, goal, last } = this;
     if (this.still) return [Math.round(at)];
     if (this.small && lean() && this.rests()) return this.here();
+    // One that's only getting ready needs no more than where it begins.
+    if (this.waiting)
+      return [Math.round(at), Math.min(last, Math.round(at) + GAP)];
     const fast = at !== goal && this.speed > 0.5;
     // The faster it plays, the more pictures it can do without.
     const step = fast
@@ -418,6 +546,10 @@ export class Pictures {
     const places = [Math.floor(at), Math.ceil(at), Math.floor(goal)];
     places.push(Math.ceil(goal), (at + goal) / 2);
     for (let k = 1; k < 4; k++) places.push(at + way * k);
+    // Unpacking takes a moment: when it plays fast, the pictures it will have
+    // come to by then go first.
+    if (fast && this.small)
+      places.unshift(at + way, at + way * 2, at, at + way * 3);
     const list = places.map((x) =>
       Math.min(last, Math.max(0, Math.round(x / step) * step)),
     );
@@ -425,9 +557,9 @@ export class Pictures {
   }
 
   trim() {
-    const wanted = this.wanted();
+    const wanted = this.plan();
     const held = this.files.filter((f) => f.full.bitmap || f.small?.bitmap);
-    const spare = held.filter((f) => !wanted.includes(this.files.indexOf(f)));
+    const spare = held.filter((f) => !wanted.has(this.files.indexOf(f)));
     const far = (f) => Math.abs(this.files.indexOf(f) - this.at);
     spare.sort((a, b) => far(b) - far(a));
     for (const file of spare.slice(0, Math.max(0, held.length - KEEP)))
@@ -471,6 +603,7 @@ export class Pictures {
     this.at = at;
     this.goal = goal;
     this.shown = now;
+    this.waiting = false;
     fetchMore();
     unpackMore();
     // Pictures that were missing and are here now: the film catches up with
@@ -478,39 +611,49 @@ export class Pictures {
     let place = at;
     if (this.behind !== null && past < 0.5)
       place = at + (this.behind - at) * Math.exp(-14 * past);
-    let i = Math.floor(place);
-    let part = Math.round((place - i) * 100) / 100;
-    const plain = weak || (usual > STRAIN && this.speed > FAST);
-    if (plain || part < 0.02 || part > 0.98) {
-      i = Math.round(place);
-      part = 0;
+    const plain = weak || !lens || (usual > STRAIN && this.speed > FAST);
+    let i = -1;
+    let n = 1; // how many pictures on the second one is
+    let part = 0;
+    if (!plain) {
+      const before = this.side(Math.floor(place), -1);
+      const after = this.side(Math.ceil(place), 1);
+      const wide = after - before;
+      if (
+        before >= 0 &&
+        after >= 0 &&
+        (wide < 2 || (wide <= GAP && this.map))
+      ) {
+        [i, n] = [before, Math.max(1, wide)];
+        part = Math.round((place - before) * 100) / 100 / n;
+        if (part * n < 0.02) part = 0;
+        else if ((1 - part) * n < 0.02) [i, part] = [after, 0];
+      }
     }
-    let a = this.bitmap(i);
-    let b = part ? this.bitmap(i + 1) : null;
-    if (!a || (part && !b)) {
-      b = part = 0;
-      i = this.nearest(Math.round(place));
-      a = this.bitmap(i);
-    }
+    if (i < 0) i = this.nearest(Math.round(place));
+    const a = this.bitmap(i);
+    const b = part ? this.bitmap(i + n) : null;
     if (!a) return null;
     // Nothing near enough, and nothing further on: the film waits where it is.
-    if (Math.abs(i + part - place) > 1.5 && this.nearest(Math.round(at)) === i)
+    const got = i + part * n;
+    if (Math.abs(got - place) > 1.5 && this.nearest(Math.round(at)) === i)
       place = i;
     this.behind = this.glides && Math.abs(place - at) > 0.3 ? place : null;
-    return {
-      set: this,
-      i,
-      part,
-      a,
-      b: part ? b : null,
-      key: `${i + part} ${a.width}`,
-    };
+    return { set: this, i, n, part, a, b, key: `${got} ${a.width}` };
+  }
+
+  // The nearest picture that can be shown, at i or up to GAP before or after it.
+  side(i, way) {
+    for (let d = 0; d <= (this.small ? GAP : 0); d++)
+      if (this.bitmap(i + way * d)) return i + way * d;
+    return -1;
   }
 
   /** Get ready to be shown at `at`, without being shown yet. */
   expect(at) {
     this.at = this.goal = at;
     this.moved = this.shown = performance.now();
+    this.waiting = true;
     unpackMore();
   }
 
@@ -538,12 +681,19 @@ export class Pictures {
     return file && (file.full.bitmap ?? file.small?.bitmap);
   }
 
+  // How wide its pictures have to be now. While it moves fast, when nobody
+  // sees the difference, small ones reach the chip in a fraction of the time.
+  wide() {
+    const brisk = this.glides && this.speed > 0.25 && !this.rests();
+    return brisk ? Math.min(this.width, BRISK) : this.width;
+  }
+
   // The map of the motion, as a texture, once there's a use for it.
   motionMap() {
-    if (this.motion) {
-      const url = this.motion;
+    if (this.motion && lens) {
+      const url = (lean() && this.smallMotion) || this.motion;
       this.motion = null;
-      fetch(url)
+      fetch(url, { priority: "high" })
         .then((r) => r.blob())
         .then((blob) =>
           createImageBitmap(blob, {
@@ -578,140 +728,9 @@ export function draw(context, pick, { cover = false, alpha = 1, box } = {}) {
   const dw = a.width * s;
   const dh = a.height * s;
   set.width = Math.round(dw);
-  const image = b && lens ? lens.between(pick, Math.min(dw, a.width)) : a;
+  const image =
+    b && lens ? lens.between(pick, Math.min(dw, a.width, set.wide())) : a;
   context.globalAlpha = alpha;
   context.drawImage(image, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
   context.globalAlpha = 1;
-}
-
-// ---- The in-between pictures. Both pictures slide along the map of their
-// motion to the same moment, and are mixed there. One small canvas off the
-// page serves every film.
-const VERTEX = `
-attribute vec2 q;
-varying vec2 p;
-void main() {
-  p = vec2(q.x, 1.0 - q.y);
-  gl_Position = vec4(q * 2.0 - 1.0, 0.0, 1.0);
-}`;
-// `row`: where this pair's map starts and how tall it is in the stack, half
-// a cell of it, and whether there's a map yet. See motion.py for the colours.
-const FRAGMENT = `
-precision highp float;
-varying vec2 p;
-uniform sampler2D a, b, map;
-uniform vec4 row;
-uniform float part;
-void main() {
-  float y = clamp(p.y, row.z, 1.0 - row.z);
-  vec3 m = texture2D(map, vec2(p.x, row.x + y * row.y)).rgb * 255.0;
-  vec2 way = (m.rg - 127.0) / 127.0 * m.b / 1000.0 * row.w;
-  gl_FragColor = mix(
-    texture2D(a, p - way * part),
-    texture2D(b, p + way * (1.0 - part)),
-    part
-  );
-}`;
-
-function makeLens() {
-  const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl", {
-    depth: false,
-    antialias: false,
-    failIfMajorPerformanceCaveat: true,
-  });
-  if (!gl) return null;
-  // Some browsers stand in for a missing chip with a program, and don't say
-  // so: that's slower than drawing no in-between pictures at all.
-  const info = gl.getExtension("WEBGL_debug_renderer_info");
-  const chip = gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
-  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(chip))
-    return null;
-  canvas.addEventListener("webglcontextlost", () => {
-    lens = null;
-    lighten();
-  });
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  const corners = new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]);
-  gl.bufferData(gl.ARRAY_BUFFER, corners, gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(
-    gl.getAttribLocation(program, "q"),
-    2,
-    gl.FLOAT,
-    false,
-    0,
-    0,
-  );
-  const at = (name) => gl.getUniformLocation(program, name);
-  ["a", "b", "map"].forEach((name, unit) => gl.uniform1i(at(name), unit));
-  const row = at("row");
-  const part = at("part");
-
-  const fill = (texture, image) => {
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
-  };
-  const texture = (image) => {
-    const made = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE3);
-    fill(made, image);
-    for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
-      gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    return made;
-  };
-  // The last few pictures stay on the chip: each is sent there once.
-  const sent = new Map();
-  const use = (unit, image) => {
-    let made = sent.get(image);
-    if (made) sent.delete(image);
-    else if (sent.size > 4) {
-      const [oldest] = sent.keys();
-      made = sent.get(oldest);
-      sent.delete(oldest);
-      gl.activeTexture(gl.TEXTURE3);
-      fill(made, image);
-    } else made = texture(image);
-    sent.set(image, made);
-    gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, made);
-  };
-
-  return {
-    texture,
-    between(pick, width) {
-      const { set, a, b, i } = pick;
-      const w = Math.round(width);
-      const h = Math.round((width * a.height) / a.width);
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-        gl.viewport(0, 0, w, h);
-      }
-      use(0, a);
-      use(1, b);
-      const map = set.motionMap();
-      gl.activeTexture(gl.TEXTURE2);
-      gl.bindTexture(gl.TEXTURE_2D, map);
-      const tall = 1 / set.last;
-      gl.uniform4f(row, i * tall, tall, 0.5 / (set.mapRows ?? 1), map ? 1 : 0);
-      gl.uniform1f(part, pick.part);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      return canvas;
-    },
-  };
 }

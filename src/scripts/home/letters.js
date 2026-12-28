@@ -6,7 +6,7 @@
 /** Where the words stand upright and the film is a tall one. */
 export const PHONE = "(max-width: 760px)";
 /** Each shot's small pictures to have ready first, by the shot's number. */
-export const STILLS = [[10], [12], [], [24], [39, 20]];
+export const STILLS = [[10], [12], [], [24], [39]];
 const HIGH = 0.72, // a capital, in ems
   BETWEEN = 0.026; // the space between two lines, as a share of the width
 const FIRST = ["BUILD", "IT", "HERE"]; // the first part on a phone

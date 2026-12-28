@@ -2,12 +2,23 @@
  * The site's fonts, self-hosted (src/assets/fonts/LICENSE.md):
  * Bricolage Grotesque for headlines (its optical size axis draws it tighter
  * as it grows) and Figtree for everything else.
- * Latin subsets, cut down to the weights in use.
+ * Latin subsets, cut down to the weights in use. Nearly every headline is 800,
+ * so that weight has a file of its own, about half as heavy; the lighter ones
+ * come only where a page uses them.
  */
 @font-face {
   font-family: "Bricolage Grotesque";
   font-style: normal;
-  font-weight: 600 800;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../../assets/fonts/bricolage-grotesque-800-latin.woff2")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 600 799;
   font-display: swap;
   src: url("../../assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
 }

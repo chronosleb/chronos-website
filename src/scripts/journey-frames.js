@@ -2,13 +2,14 @@
 // scripts/encode-film.mjs) into the five shots. A frame is named
 // "<shot number>-<shot>-<frame>.avif", a still "<aspect>-<shot number>-<shot>.webp".
 // `small` has the shots the homepage plays in a small size too
-// (src/assets/small/<aspect>-<shot number>/, scripts/make-small-film.mjs).
+// (src/assets/small/<aspect>-<shot number>/, scripts/make-small-film.mjs), and
+// `smallMotion` their lighter motion maps (src/assets/small/motion/).
 // `motion` has each shot's motion map ("<aspect>-<shot number>.webp", written
 // by scripts/make-motion.mjs), for the redesigned film.
 const SHOTS = 5;
 const name = (path) => path.slice(path.lastIndexOf("/") + 1);
 
-export function film(frames, stills, motion, little) {
+export function film(frames, stills, motion, little, littleMotion) {
   const shots = Array.from({ length: SHOTS }, () => []);
   for (const path of Object.keys(frames).sort())
     shots[Number(name(path)[0])]?.push(frames[path]);
@@ -18,6 +19,12 @@ export function film(frames, stills, motion, little) {
   return {
     frames: shots,
     small: small.map((files) => (files.length ? files : undefined)),
+    smallMotion: Object.fromEntries(
+      Object.entries(littleMotion).map(([path, url]) => [
+        /-(\d)\.webp$/.exec(path)?.[1],
+        url,
+      ]),
+    ),
     motion: Object.keys(motion)
       .sort()
       .map((path) => motion[path]),

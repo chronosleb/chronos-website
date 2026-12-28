@@ -84,9 +84,9 @@ export function startOpening() {
       shape,
       (s) => {
         const ahead = PARTS.findIndex((p) => p.shot === s) - now();
-        // The shot that isn't in the opening; one gone by; one to come.
+        // The shot that isn't in the opening, one gone by, or one to come.
         if (!PARTS.some((p) => p.shot === s)) return Infinity;
-        return ahead < 0 ? 1 - ahead : ahead;
+        return ahead < 0 ? Infinity : ahead;
       },
       () => (shown = ""),
       STILLS,

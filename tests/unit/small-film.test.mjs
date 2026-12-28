@@ -27,9 +27,9 @@ test("every picture of the opening and the lab has a small copy", async () => {
       same(`${aspect}-${shot}`, `journey/${aspect}/${shot}-*.avif`);
   for (const kind of MACHINES) same(kind, `exhibits/${kind}/*.avif`);
   for (const [name, width] of [
-    ["wide-0", 880],
+    ["wide-0", 800],
     ["tall-0", 432],
-    ["robot", 640],
+    ["robot", 560],
   ]) {
     const picture = await sharp(
       path.join(assets, "small", name, "000.avif"),

@@ -74,7 +74,11 @@ export function startLab() {
     const a = [
       p.querySelector("canvas"),
       p.dataset.m,
-      () => (near() ? Math.abs(i - Math.floor(cur)) : Infinity),
+      // One gone by, one to come, or all of them while the lab is still far off.
+      () => {
+        const ahead = i - Math.floor(cur);
+        return ahead < 0 ? Infinity : near() ? ahead : 4 + i;
+      },
       1500,
       () => !opened() && !near(),
     ];
@@ -112,6 +116,8 @@ export function startLab() {
       q = cur - i,
       wipe = i < n - 1 ? smooth(0.74, 1, q) : 0,
       work = (k) => smooth(k ? -0.2 : 0, 0.72, cur - k);
+    // The next machine gets ready while this one works.
+    if (q > 0.35) S[i + 1]?.pictures?.expect(S[i + 1] instanceof Idea ? 10 : 2);
     P.forEach((p, k) => {
       const see = k === i || (k === i + 1 && wipe > 0);
       p.classList.toggle("see", see);

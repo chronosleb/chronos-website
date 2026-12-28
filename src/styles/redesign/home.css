@@ -2300,3 +2300,12 @@
     padding: 0 10px;
   }
 }
+
+/* The empty field's words are in a lighter weight of the headline font, a file
+   of its own (fonts.css). It comes as the page gets near (Contact.astro), not
+   before the opening's film. */
+@media (scripting: enabled) {
+  .ctc-d:not(.near) ::placeholder {
+    font-family: var(--text);
+  }
+}

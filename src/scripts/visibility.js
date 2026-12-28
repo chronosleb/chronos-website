@@ -6,6 +6,9 @@
 /**
  * Call onChange(visible) when the element enters or leaves the screen.
  * Returns an object with disconnect(), like the observer it wraps.
+ * @param {Element | null} element
+ * @param {IntersectionObserverInit} options
+ * @param {(visible: boolean) => void} onChange
  */
 export function watchVisibility(element, options, onChange) {
   if (!("IntersectionObserver" in window)) {

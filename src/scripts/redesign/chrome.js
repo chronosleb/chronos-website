@@ -13,6 +13,14 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 function startMenu() {
   const button = document.getElementById("menu-btn");
   const sheet = document.getElementById("sheet-menu");
+  // The menu's weight of the headline font is a file of its own (fonts.css):
+  // it comes when everything else has had its time, or when it's needed.
+  const font = () => {
+    if (button.offsetParent)
+      document.fonts?.load('750 1em "Bricolage Grotesque"');
+  };
+  button.addEventListener("pointerdown", font, { once: true });
+  addEventListener("load", () => setTimeout(font, 6000), { once: true });
   const root = document.documentElement;
   let timer = 0;
   const isOpen = () => button.getAttribute("aria-expanded") === "true";
