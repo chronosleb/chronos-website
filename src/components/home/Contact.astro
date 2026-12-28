@@ -1,0 +1,92 @@
+---
+// How to reach the team, and a form that opens the visitor's own email app or
+// WhatsApp with the message ready (src/scripts/lab-controls.js, as on the Contact
+// page). The site itself sends nothing.
+import mark from "../../assets/brand/chronos-mark-red.svg?url";
+import { REACH } from "../../data/home.js";
+import { CITY } from "../../data/identity.js";
+import { TOPICS } from "../../data/topics.js";
+---
+
+<section class="ctc ctc-d ln" id="contact" aria-labelledby="contact-h">
+  <div class="dots" aria-hidden="true"></div>
+  <h2 id="contact-h">
+    Start a <em>conversation</em>.
+  </h2>
+  <div class="gr">
+    <div class="lf">
+      <ul class="re">
+        {REACH.map(([k, t, h]) => (
+          <li>
+            <a href={h}>
+              <b>{t}</b>
+              <span>{k}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="smp">
+        <img src={mark} alt="" width="52" height="54" />
+        <span>
+          <small>Stamped</small>Chronos, {CITY}
+        </span>
+      </p>
+    </div>
+    <form id="contact-form" method="post">
+      <label>
+        What is it about?
+        <select id="topic" name="topic">
+          {TOPICS.map((t) => (
+            <option>{t}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Your message
+        <textarea
+          id="message"
+          name="message"
+          rows="3"
+          required
+          placeholder="What would you like to build, learn or solve?"
+        ></textarea>
+      </label>
+      <div class="tw">
+        <label>
+          Your name
+          <input id="name" name="name" autocomplete="name" required />
+        </label>
+        <label>
+          Your email
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autocomplete="email"
+            required
+          />
+        </label>
+      </div>
+      <div class="bs">
+        <button type="submit" disabled>
+          Send by email
+        </button>
+        <button class="ol" type="submit" data-send="whatsapp" disabled>
+          Send on WhatsApp
+        </button>
+      </div>
+      <p class="fn">
+        Opens your email app or WhatsApp with the message ready.{" "}
+        <span class="nojs">
+          Without JavaScript, use the email address or the WhatsApp number.
+        </span>
+      </p>
+    </form>
+  </div>
+</section>
+<script>
+  import { startContactForm } from "../../scripts/lab-controls.js";
+  import { startTopics } from "../../scripts/redesign/chrome.js";
+  startContactForm();
+  startTopics();
+</script>

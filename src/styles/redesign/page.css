@@ -1,0 +1,1695 @@
+/* The pages behind the homepage's cards (Rami, 2026-12-27: short, clear, useful to
+   somebody who looks for details): what one needs first on the first screen, one
+   message a section, answers open, one way in at the end. */
+
+/* Grounds: --g the ground, --i the words, --m quieter words, --l lines, --b and
+   --bi the main button. By the brand kit: red grounds are #9c3231, buttons
+   #b12129, red words on light #9c3231. */
+.t-night {
+  --g: #0b161d;
+  --i: #fff;
+  --m: #9db0ba;
+  --l: #34505f;
+  --b: #b12129;
+  --bi: #fff;
+}
+
+.t-slate {
+  --g: #243b49;
+  --i: #fff;
+  --m: #c4d1d7;
+  --l: #56646d;
+  --b: #fff;
+  --bi: #0b161d;
+}
+
+.t-blue {
+  --g: #2b6f8f;
+  --i: #fff;
+  --m: #fff;
+  --l: rgb(255 255 255 / 34%);
+  --b: #fff;
+  --bi: #0b161d;
+}
+
+.t-red {
+  --g: #9c3231;
+  --i: #fff;
+  --m: #fff;
+  --l: rgb(255 255 255 / 34%);
+  --b: #fff;
+  --bi: #0b161d;
+}
+
+.t-light {
+  --g: #c4d1d7;
+  --i: #0b161d;
+  --m: #243b49;
+  --l: #9db0ba;
+  --b: #b12129;
+  --bi: #fff;
+}
+
+.t-pale {
+  --g: #e3ecef;
+  --i: #0b161d;
+  --m: #56646d;
+  --l: #c4d1d7;
+  --b: #b12129;
+  --bi: #fff;
+}
+
+.t-white {
+  --g: #fff;
+  --i: #0b161d;
+  --m: #56646d;
+  --l: #c4d1d7;
+  --b: #b12129;
+  --bi: #fff;
+}
+
+:is([class^="t-"], [class*=" t-"]):is(section, article, header, p) {
+  background: var(--g);
+  color: var(--i);
+}
+
+:is([class^="p-"], [class*=" p-"], [class^="hs-"]):is(section, header) {
+  position: relative;
+}
+
+:is([class^="p-"], [class*=" p-"], [class^="hs-"])
+  :is(h1, h2, h3, p, ol, ul, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:is([class^="p-"], [class*=" p-"], [class^="hs-"]) :is(h1, h2, h3) {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
+  text-wrap: balance;
+}
+
+:is([class^="p-"], [class*=" p-"], [class^="hs-"]) p {
+  text-wrap: pretty;
+}
+
+:is([class^="p-"], [class*=" p-"], [class^="hs-"]) h2 {
+  font-size: clamp(2.3rem, 4.4vw, 4.2rem);
+}
+
+:is([class^="p-"], [class*=" p-"], [class^="hs-"]) .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+:is([class^="p-"], [class*=" p-"], [class^="hs-"]) .go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 2px solid var(--b);
+  background: var(--b);
+  color: var(--bi);
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.16s var(--ease);
+}
+
+:is([class^="p-"], [class*=" p-"], [class^="hs-"]) .go.ln {
+  border-color: var(--i);
+  background: none;
+  color: var(--i);
+}
+
+:is([class^="p-"], [class*=" p-"], [class^="hs-"]) .go:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  :is([class^="p-"], [class*=" p-"], [class^="hs-"]) .go:hover {
+    border-color: var(--i);
+    background: var(--i);
+    color: var(--g);
+  }
+}
+
+/* The words of a first screen: where one is, the title, the facts, the way in */
+.p-tx .tr {
+  margin-bottom: 18px;
+  color: var(--m);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.p-tx .tr a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+.p-tx h1 {
+  font-size: clamp(2.7rem, 5.5vw, 5.4rem);
+}
+
+.p-tx .nb {
+  white-space: nowrap;
+}
+
+.p-tx .ld {
+  max-width: 36ch;
+  margin-top: 18px;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+:is(.p-tx, .p-print) dl {
+  display: grid;
+  margin: clamp(18px, 3.4svh, 34px) 0;
+}
+
+:is(.p-tx, .p-print) dl div {
+  display: grid;
+  grid-template-columns: 5.2em 1fr;
+  padding: 9px 0;
+  border-top: 1px solid var(--l);
+}
+
+:is(.p-tx, .p-print) dl div:last-child {
+  border-bottom: 1px solid var(--l);
+}
+
+:is(.p-tx, .p-print) dt {
+  color: var(--m);
+}
+
+:is(.p-tx, .p-print) dd {
+  font-weight: 700;
+}
+
+/* The high school program: the rover that is put together */
+.hs-build {
+  height: 360svh;
+}
+
+.hs-build .pin {
+  position: sticky;
+  top: var(--nav);
+  height: calc(100svh - var(--nav));
+  min-height: 560px;
+  overflow: hidden;
+}
+
+.hs-build canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hs-build canvas:focus-visible {
+  outline-offset: -6px;
+}
+
+/* Where the rover stands: on the first screen, and beside the steps. */
+.hs-build .slot {
+  position: absolute;
+  inset: 5% 2% 6% 49%;
+  pointer-events: none;
+}
+
+.hs-build .slot.b {
+  inset: 3% 2% 5% 36%;
+}
+
+/* The drawing, until the canvas has drawn it. */
+.hs-build picture img {
+  position: absolute;
+  inset: 5% 2% 6% 49%;
+  width: 49%;
+  height: 89%;
+  object-fit: contain;
+}
+
+.hs-build.drawn picture {
+  display: none;
+}
+
+.hs-build .first {
+  position: absolute;
+  inset: 0 auto 0 var(--pad);
+  display: flex;
+  width: min(46%, 640px);
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hs-build .steps li {
+  position: absolute;
+  top: 50%;
+  left: var(--pad);
+  width: min(36%, 520px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(-50% + 14px));
+
+  /* The one that leaves is gone before the next one comes. */
+  transition:
+    opacity 0.1s,
+    visibility 0.1s;
+}
+
+.hs-build .steps li.on {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+  transition:
+    opacity 0.25s 0.1s,
+    transform 0.4s var(--ease) 0.1s,
+    visibility 0s 0.1s;
+}
+
+.hs-build .steps h2 {
+  font-size: clamp(2.8rem, 5.8vw, 6rem);
+}
+
+.hs-build .steps p {
+  max-width: 28ch;
+  margin-top: 18px;
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hs-build .steps .tn {
+  color: #9db0ba;
+  font-size: 1rem;
+}
+
+.hs-build.done .pin {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.hs-build.done .pin:active {
+  cursor: grabbing;
+}
+
+.hs-build .tags p {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hs-build .tags i {
+  position: absolute;
+  height: 1.5px;
+  background: #9db0ba;
+  transform-origin: 0 50%;
+}
+
+/* The ten sessions: all by name on the light half, the film of one on the dark */
+.hs-sessions {
+  height: calc(100svh + 10 * 24svh);
+  background: linear-gradient(90deg, #e3ecef 42%, #0b161d 42%);
+  color: #0b161d;
+}
+
+.hs-sessions .pin {
+  position: sticky;
+  top: var(--nav);
+  display: grid;
+  grid-template-columns: 42% 58%;
+  height: calc(100svh - var(--nav));
+  min-height: 540px;
+}
+
+.hs-sessions .ls {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 3.4svh, 34px);
+  padding: 0 clamp(20px, 3vw, 48px) 0 var(--pad);
+}
+
+.hs-sessions ol button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2em 1fr auto;
+  align-items: baseline;
+  width: 100%;
+  padding: clamp(5px, 1.05svh, 11px) 0;
+  border: 0;
+  border-top: 1px solid #c4d1d7;
+  background: none;
+  color: #56646d;
+  font: 600 1rem/1.3 var(--text);
+  text-align: left;
+}
+
+.hs-sessions ol li:last-child button {
+  border-bottom: 1px solid #c4d1d7;
+}
+
+.hs-sessions ol b {
+  font: 800 clamp(1.15rem, 1.7vw, 1.55rem) / 1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.hs-sessions ol [aria-current] {
+  color: #0b161d;
+}
+
+.hs-sessions ol [aria-current] .n {
+  color: #9c3231;
+  font-weight: 800;
+}
+
+.hs-sessions ol [aria-current]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: #9c3231;
+}
+
+@media (hover: hover) {
+  .hs-sessions ol button:hover {
+    color: #0b161d;
+  }
+}
+
+.hs-sessions .st {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  color: #fff;
+}
+
+.hs-sessions .fr {
+  position: relative;
+  width: min(100%, calc((100svh - var(--nav) - 210px) / 0.7));
+  margin: 0 auto;
+  aspect-ratio: 800 / 560;
+}
+
+.hs-sessions .fr img,
+.hs-sessions .fr canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hs-sessions .fr canvas {
+  visibility: hidden;
+}
+
+.hs-sessions.plays .fr canvas {
+  visibility: visible;
+}
+
+.hs-sessions.plays .fr img {
+  visibility: hidden;
+}
+
+.hs-sessions .ph {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  color: #9db0ba;
+  font-weight: 600;
+  text-align: center;
+}
+
+.hs-sessions .tx {
+  display: grid;
+  padding: 44px clamp(20px, 4vw, 64px) 0;
+}
+
+.hs-sessions.live article {
+  grid-area: 1 / 1;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.hs-sessions.live article.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.3s;
+}
+
+.hs-sessions.live article img {
+  display: none;
+}
+
+.hs-sessions .ln {
+  max-width: 34ch;
+  margin: 0 auto;
+  font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+@media (min-width: 901px) {
+  /* The list says the name and the day already. */
+  .hs-sessions.live article h3,
+  .hs-sessions.live article .dy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* The three projects */
+.hs-choices {
+  padding: clamp(56px, 9svh, 104px) var(--pad) clamp(40px, 6svh, 72px);
+  background: #fff;
+  color: #0b161d;
+}
+
+.hs-choices .tp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px 40px;
+}
+
+.hs-choices .tp p {
+  max-width: 30ch;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.hs-choices ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(16px, 2.4vw, 36px);
+  margin-top: clamp(24px, 4svh, 48px);
+}
+
+.hs-choices video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 560;
+  object-fit: cover;
+  background: #eef3f5;
+}
+
+.hs-choices h3 {
+  margin-top: 18px;
+  font-size: clamp(1.5rem, 2.2vw, 2.1rem);
+}
+
+.hs-choices li p {
+  max-width: 34ch;
+  margin-top: 8px;
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+.hs-choices .nt {
+  margin-top: clamp(24px, 4svh, 44px);
+  color: #56646d;
+  font-size: 0.95rem;
+}
+
+.hs-choices .nt button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: #0b161d;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* The questions, answered */
+.p-ans {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+  gap: 32px clamp(24px, 4vw, 72px);
+  padding: clamp(56px, 9svh, 104px) var(--pad);
+}
+
+.p-ans .gr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 4svh, 40px) clamp(24px, 3vw, 56px);
+}
+
+.p-ans h3 {
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.p-ans .gr p {
+  max-width: 48ch;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.p-ans a {
+  color: #9c3231;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+/* The way in */
+.p-join {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px 48px;
+  padding: clamp(56px, 10svh, 112px) var(--pad);
+}
+
+.p-join h2 {
+  font-size: clamp(2.6rem, 6vw, 6rem);
+}
+
+/* A page's first screen: the words, and a picture or a machine */
+.p-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  min-height: min(900px, calc(100svh - var(--nav)));
+  overflow: clip;
+}
+
+.p-hero h1 {
+  font-size: clamp(2.7rem, 4.5vw, 4.6rem);
+}
+
+.p-hero .p-tx {
+  align-self: center;
+  padding: 40px clamp(20px, 3vw, 48px) 40px var(--pad);
+}
+
+.p-hero .vs {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  place-items: center;
+}
+
+.p-hero.cover .vs img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A machine, turning */
+.p-mc {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 1200 / 840;
+}
+
+.p-mc :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.p-mc canvas {
+  opacity: 0;
+  touch-action: pan-y;
+}
+
+.p-mc canvas.on {
+  opacity: 1;
+}
+
+.p-mc:has(canvas.on) img {
+  visibility: hidden;
+}
+
+/* A section with a title, and short things side by side */
+.p-sec {
+  padding: clamp(56px, 9svh, 104px) var(--pad);
+}
+
+.p-sec .hd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px 40px;
+}
+
+.p-sec .hd p {
+  max-width: 34ch;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.p-sec a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+.p-sec .nt {
+  margin-top: 26px;
+  color: var(--m);
+  font-size: 0.95rem;
+}
+
+.p-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 5svh, 52px) clamp(20px, 3vw, 48px);
+}
+
+.p-sec .p-col {
+  margin-top: clamp(28px, 5svh, 56px);
+}
+
+.p-col.n4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.p-col li {
+  padding-top: 18px;
+  border-top: 3px solid var(--i);
+}
+
+.p-col h3 {
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+}
+
+.p-col p {
+  max-width: 36ch;
+  margin-top: 10px;
+  font-size: 1.08rem;
+  line-height: 1.45;
+}
+
+.p-col .n {
+  display: block;
+  margin-bottom: 14px;
+  font: 800 clamp(2.6rem, 4.6vw, 4.4rem) / 0.8 var(--display);
+  letter-spacing: -0.04em;
+}
+
+/* The six fields, large enough to read across the room */
+.p-big ul {
+  margin-top: clamp(24px, 4.4svh, 48px);
+}
+
+.p-big li {
+  padding: clamp(10px, 1.8svh, 18px) 0;
+  border-top: 1px solid var(--l);
+  font: 800 clamp(1.7rem, 4vw, 3.7rem) / 1.02 var(--display);
+  letter-spacing: -0.035em;
+}
+
+.p-big li:last-child {
+  border-bottom: 1px solid var(--l);
+}
+
+/* The services: a panel each */
+.p-serv {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.p-serv article {
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 5svh, 56px) clamp(20px, 2.4vw, 40px)
+    clamp(16px, 3svh, 32px);
+}
+
+.p-serv article:first-child {
+  padding-left: var(--pad);
+}
+
+.p-serv h2 {
+  font-size: clamp(2.2rem, 3.9vw, 3.9rem);
+}
+
+.p-serv li {
+  margin-top: 8px;
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  font-weight: 600;
+}
+
+.p-serv ul {
+  margin-top: 14px;
+}
+
+.p-serv .p-mc {
+  margin-top: auto;
+}
+
+/* 3D printing, and the lab: a machine beside the facts */
+.p-print,
+.p-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px clamp(24px, 4vw, 72px);
+  align-items: center;
+  padding: clamp(48px, 8svh, 96px) var(--pad);
+}
+
+.p-print .kind {
+  margin-bottom: 12px;
+  color: #9c3231;
+  font-weight: 800;
+}
+
+.p-print dl div {
+  grid-template-columns: 6.4em 1fr;
+}
+
+:is(.p-print, .p-lab) .ld {
+  margin-top: 16px;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  font-weight: 600;
+}
+
+.p-lab ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 44px;
+  margin: clamp(20px, 4svh, 40px) 0 18px;
+}
+
+.p-lab li {
+  max-width: 12em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.p-lab b {
+  display: block;
+  font: 800 clamp(4rem, 8vw, 8rem) / 0.8 var(--display);
+  letter-spacing: -0.05em;
+  margin-bottom: 14px;
+}
+
+.p-lab .acts {
+  margin-top: 26px;
+}
+
+.p-lab p {
+  max-width: 44ch;
+}
+
+.p-next {
+  padding: 26px var(--pad);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.p-next a {
+  color: #9c3231;
+  text-underline-offset: 5px;
+}
+
+/* From a need to a company: the first screen, then five steps */
+.p-path {
+  height: 400svh;
+}
+
+.p-path .pin {
+  position: sticky;
+  top: var(--nav);
+  height: calc(100svh - var(--nav));
+  min-height: 560px;
+  overflow: hidden;
+}
+
+.p-path canvas {
+  position: absolute;
+  inset: 6% 1% 9% 42%;
+  width: 57%;
+  height: 85%;
+}
+
+.p-path .first {
+  position: absolute;
+  inset: 0 auto 0 var(--pad);
+  display: flex;
+  width: min(44%, 620px);
+  flex-direction: column;
+  justify-content: center;
+}
+
+.p-path .steps li {
+  position: absolute;
+  top: 50%;
+  left: var(--pad);
+  width: min(38%, 540px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(-50% + 14px));
+
+  /* The one that leaves is gone before the next one comes. */
+  transition:
+    opacity 0.1s,
+    visibility 0.1s;
+}
+
+.p-path .steps li.on {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+  transition:
+    opacity 0.25s 0.1s,
+    transform 0.4s var(--ease) 0.1s,
+    visibility 0s 0.1s;
+}
+
+.p-path.live .steps img {
+  display: none;
+}
+
+.p-path .steps .n {
+  font: 800 clamp(4rem, 8vw, 8.5rem) / 0.8 var(--display);
+  letter-spacing: -0.05em;
+}
+
+.p-path .steps h2 {
+  margin-top: 26px;
+  font-size: clamp(2.5rem, 4.8vw, 4.9rem);
+}
+
+.p-path .steps p {
+  max-width: 28ch;
+  margin-top: 18px;
+  font-size: clamp(1.1rem, 1.6vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.p-path .dots {
+  position: absolute;
+  right: var(--pad);
+  bottom: 26px;
+  left: var(--pad);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.p-path .dots {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.p-path.go-on .dots {
+  opacity: 1;
+}
+
+.p-path .dots li {
+  height: 4px;
+  background: linear-gradient(#fff, #fff) no-repeat 0 / calc(var(--p, 0) * 100%)
+    100% var(--l);
+}
+
+/* The two ways a project starts */
+.p-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.p-ways article {
+  position: relative;
+  min-height: min(620px, 74svh);
+  padding: clamp(40px, 8svh, 88px) var(--pad);
+  overflow: hidden;
+}
+
+.p-ways article > p {
+  max-width: 34ch;
+  margin-top: 18px;
+  font-size: clamp(1.08rem, 1.4vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.p-ways article > .also {
+  color: var(--m);
+  font-size: 1rem;
+}
+
+.p-ways .also a {
+  color: #9c3231;
+  text-underline-offset: 4px;
+}
+
+.p-ways .p-mc {
+  position: absolute;
+  right: -13%;
+  bottom: -4%;
+  width: 74%;
+}
+
+.p-ways article:last-child > p {
+  position: relative;
+  z-index: 1;
+}
+
+/* E-Shara */
+.p-how img {
+  width: 100%;
+  height: auto;
+  margin-top: clamp(20px, 4svh, 40px);
+}
+
+.p-talk .p-col li {
+  padding: 0;
+}
+
+.p-talk .p-col a {
+  display: block;
+  height: 100%;
+  padding: 18px 0 10px;
+  text-decoration: none;
+}
+
+.p-talk .p-col a:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* Our story: why, in three lines */
+.p-why {
+  display: grid;
+  gap: clamp(24px, 4svh, 44px);
+  padding: clamp(64px, 12svh, 140px) var(--pad);
+}
+
+.p-why h2 {
+  font-size: clamp(2.6rem, 7vw, 7.2rem);
+}
+
+.p-why h2 span {
+  display: block;
+}
+
+.p-why h2 span:last-child {
+  color: #9c3231;
+}
+
+.p-why p {
+  max-width: 52ch;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* A film, and words to read */
+.p-film .vs {
+  padding: 32px 0;
+}
+
+.p-film .vs > * {
+  grid-area: 1 / 1;
+  width: min(80%, calc((100svh - var(--nav) - 64px) * 9 / 16), 440px);
+  aspect-ratio: 9 / 16;
+}
+
+.p-film .nt {
+  margin-top: 24px;
+  color: var(--m);
+}
+
+.p-film .nt a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+.post-play {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Under the face and the film's own caption (at 58% to 66% of the height). */
+.post-play svg {
+  position: absolute;
+  top: 70%;
+  left: calc(50% - 40px);
+  width: 80px;
+  padding: 24px;
+  border-radius: 0;
+  background: var(--brand);
+  fill: #fff;
+}
+
+.film-words summary {
+  list-style-position: outside;
+}
+
+.film-words summary h2 {
+  display: inline;
+}
+
+.p-read {
+  max-width: 68ch;
+}
+
+.p-read p,
+.p-read h3 {
+  margin-top: 18px;
+}
+
+.p-read p {
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.p-read h3 {
+  margin-top: 34px;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+}
+
+.p-two {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+  gap: 20px clamp(24px, 5vw, 88px);
+  align-items: start;
+}
+
+.p-two .p-read > :first-child {
+  margin-top: 0;
+}
+
+.p-plain {
+  padding: clamp(48px, 9svh, 110px) var(--pad);
+}
+
+.p-plain h1 {
+  font-size: clamp(2.7rem, 6vw, 5.8rem);
+}
+
+.p-plain .ld {
+  max-width: 46ch;
+  margin: 20px 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.p-lost {
+  min-height: calc(100svh - var(--nav));
+}
+
+.p-lost .acts {
+  margin-top: 28px;
+}
+
+.p-lost ul {
+  margin-top: clamp(36px, 7svh, 72px);
+  columns: 2;
+  column-gap: 48px;
+}
+
+.p-lost li {
+  padding: 10px 0;
+  border-top: 1px solid var(--l);
+  break-inside: avoid;
+}
+
+.p-lost li a {
+  color: inherit;
+  font: 800 1.5rem/1.2 var(--display);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.p-lost li a:hover {
+  text-decoration: underline;
+}
+
+/* Updates, all at a glance */
+.up-rw.own ul {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 236px), 1fr));
+  gap: 30px 22px;
+  overflow: visible;
+}
+
+.up-rw.own h1 {
+  margin: 0;
+  font: 800 min(5.6vw, 10svh) / 0.96 var(--display);
+  letter-spacing: -0.035em;
+}
+
+.up-rw .fo {
+  font-weight: 700;
+}
+
+.up-rw .fo a {
+  margin-left: 10px;
+  color: inherit;
+  text-underline-offset: 5px;
+}
+
+/* A laptop's low screen */
+@media (max-height: 760px) and (min-width: 901px) {
+  .p-tx h1 {
+    font-size: clamp(2.6rem, 4.6vw, 4.2rem);
+  }
+
+  .p-tx dl div {
+    padding: 6px 0;
+  }
+
+  .p-tx .tr {
+    margin-bottom: 10px;
+  }
+
+  .p-tx .ld {
+    max-width: 44ch;
+    margin-top: 12px;
+    font-size: 1.08rem;
+  }
+
+  .p-tx dl {
+    margin: 16px 0;
+  }
+
+  .p-hero .p-tx {
+    padding-block: 20px;
+  }
+
+  .hs-sessions h2 {
+    font-size: 2.3rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .p-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .p-hero .p-tx {
+    padding: 22px var(--pad) 26px;
+  }
+
+  .p-hero.cover .vs {
+    aspect-ratio: 4 / 3;
+  }
+
+  :is([class^="p-"], [class*=" p-"], [class^="hs-"]) .go {
+    min-height: 48px;
+    padding: 0 15px;
+  }
+
+  .p-film .vs > * {
+    width: min(100% - 2 * var(--pad), 405px);
+  }
+
+  .p-film .vs {
+    padding: 0 0 36px;
+  }
+
+  .p-col,
+  .p-col.n4 {
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 18px;
+  }
+
+  .p-serv,
+  .p-print,
+  .p-lab,
+  .p-ways,
+  .p-two {
+    grid-template-columns: 1fr;
+  }
+
+  .p-serv article,
+  .p-serv article:first-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    padding: 30px 0 22px var(--pad);
+  }
+
+  .p-serv h2 {
+    grid-column: 1 / -1;
+  }
+
+  .p-serv .p-mc {
+    margin: 0;
+    transform: scale(1.12);
+  }
+
+  .p-ways article {
+    min-height: 0;
+  }
+
+  .p-ways .p-mc {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    margin: 0 auto -20px;
+  }
+
+  .p-path {
+    height: 380svh;
+  }
+
+  .p-path .first {
+    inset: 18px var(--pad) auto;
+    display: block;
+    width: auto;
+  }
+
+  .p-path canvas {
+    inset: auto 0 6%;
+    width: 100%;
+    height: 48%;
+  }
+
+  .p-path .steps li {
+    top: 26px;
+    right: var(--pad);
+    width: auto;
+    transform: translateY(10px);
+  }
+
+  .p-path .steps li.on {
+    transform: none;
+  }
+
+  .p-path .steps .n {
+    font-size: 4rem;
+  }
+
+  .p-path .steps h2 {
+    margin-top: 16px;
+    font-size: clamp(2.3rem, 10.6vw, 4.4rem);
+  }
+
+  .p-path .steps p {
+    margin-top: 10px;
+  }
+
+  .p-how img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: 24%;
+  }
+
+  .p-col.n3 {
+    grid-template-columns: 1fr;
+  }
+
+  .up-rw.own h1 {
+    font-size: clamp(2.4rem, 10.6vw, 4rem);
+  }
+
+  .up-rw.own .hd2 {
+    display: block;
+  }
+
+  .up-rw .fo {
+    margin-top: 14px;
+    line-height: 1.9;
+  }
+
+  .hs-build {
+    height: 340svh;
+  }
+
+  .hs-build .slot,
+  .hs-build .slot.b {
+    inset: 64% 4% 2%;
+  }
+
+  .hs-build .slot.b {
+    inset: 27% 0 11%;
+  }
+
+  .hs-build picture img {
+    inset: 64% 4% 2%;
+    width: 92%;
+    height: 34%;
+  }
+
+  .hs-build .first {
+    inset: 18px var(--pad) auto;
+    display: block;
+    width: auto;
+  }
+
+  .p-tx .tr {
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+  }
+
+  .p-tx h1 {
+    font-size: clamp(2.3rem, 10.6vw, 4.4rem);
+  }
+
+  .p-tx .ld {
+    margin-top: 10px;
+    font-size: 1.05rem;
+  }
+
+  .p-tx dl {
+    margin: 14px 0;
+    font-size: 0.98rem;
+    line-height: 1.35;
+  }
+
+  .p-tx dl div {
+    grid-template-columns: 4.2em 1fr;
+    padding: 5px 0;
+  }
+
+  .hs-build .steps li {
+    top: 26px;
+    right: var(--pad);
+    width: auto;
+    transform: translateY(10px);
+  }
+
+  .hs-build .steps li.on {
+    transform: none;
+  }
+
+  .hs-build .steps h2 {
+    font-size: clamp(2.6rem, 12.5vw, 5rem);
+  }
+
+  .hs-build .steps p {
+    margin-top: 12px;
+  }
+
+  .hs-sessions {
+    background: #0b161d;
+    color: #fff;
+  }
+
+  .hs-sessions .pin {
+    grid-template: auto 1fr auto / 1fr;
+    min-height: 500px;
+  }
+
+  .hs-sessions .ls {
+    display: contents;
+  }
+
+  .hs-sessions h2 {
+    padding: 22px var(--pad) 0;
+  }
+
+  .hs-sessions .st {
+    justify-content: flex-start;
+  }
+
+  .hs-sessions .fr {
+    width: min(100%, calc(46svh / 0.7));
+  }
+
+  .hs-sessions .ph {
+    display: none;
+  }
+
+  .hs-sessions .tx {
+    padding: 8px var(--pad) 0;
+  }
+
+  .hs-sessions.live article {
+    text-align: left;
+  }
+
+  .hs-sessions article h3 {
+    font-size: clamp(2rem, 9vw, 3.4rem);
+  }
+
+  .hs-sessions article h3 .n {
+    color: #ff6f6a;
+  }
+
+  .hs-sessions article .dy {
+    margin-top: 6px;
+    color: #9db0ba;
+    font-weight: 600;
+  }
+
+  .hs-sessions .ln {
+    margin: 10px 0 0;
+    font-weight: 600;
+  }
+
+  /* The names don't fit beside the film: their numbers do. */
+  .hs-sessions ol {
+    display: grid;
+    grid-row: 3;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    padding: 0 var(--pad) 14px;
+  }
+
+  .hs-sessions ol button {
+    grid-template-columns: 1fr;
+    min-height: 44px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-top: 3px solid #34505f;
+    color: #9db0ba;
+    text-align: center;
+  }
+
+  .hs-sessions ol li:last-child button {
+    border-bottom: 0;
+  }
+
+  .hs-sessions ol :is(b, .dy) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .hs-sessions ol [aria-current] {
+    border-top-color: #ff6f6a;
+  }
+
+  .hs-sessions ol [aria-current],
+  .hs-sessions ol [aria-current] .n {
+    color: #fff;
+  }
+
+  .hs-sessions ol [aria-current]::before {
+    content: none;
+  }
+
+  .hs-choices ul,
+  .p-ans,
+  .p-ans .gr {
+    grid-template-columns: 1fr;
+  }
+
+  .hs-choices li {
+    padding-bottom: 14px;
+  }
+}
+
+/* No room for the drawing under the words: it comes with the canvas. */
+@media (max-width: 900px) and (max-height: 780px) {
+  .hs-build picture {
+    display: none;
+  }
+}
+
+/* Without the movement, or without JavaScript, everything stands on the page. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .p-path,
+  .p-path .pin,
+  .hs-build,
+  .hs-build .pin,
+  .hs-sessions,
+  .hs-sessions .pin {
+    position: static;
+    height: auto;
+  }
+
+  .p-path .pin {
+    padding: 40px var(--pad);
+  }
+
+  .p-path .first,
+  .p-path .steps li {
+    position: static;
+    width: auto;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .p-path .first {
+    max-width: 640px;
+  }
+
+  .p-path :is(canvas, .dots) {
+    display: none;
+  }
+
+  .p-path .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 36px 28px;
+    margin-top: 48px;
+  }
+
+  .p-path .steps img {
+    width: 100%;
+    height: auto;
+  }
+
+  .p-path .steps .n {
+    font-size: 3rem;
+  }
+
+  .p-path .steps h2 {
+    margin-top: 12px;
+    font-size: 1.7rem;
+  }
+
+  .p-path .steps p {
+    margin-top: 8px;
+    font-size: 1.05rem;
+  }
+
+  .hs-build .pin {
+    position: relative;
+    display: grid;
+    gap: 40px;
+    padding: 40px var(--pad);
+  }
+
+  .hs-build canvas,
+  .hs-build .tags,
+  .hs-build .tn,
+  .hs-sessions .ls ol,
+  .hs-sessions .fr {
+    display: none;
+  }
+
+  .hs-build .first {
+    position: static;
+    min-height: min(620px, 70svh);
+  }
+
+  .hs-build .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 28px;
+  }
+
+  .hs-build .steps li {
+    position: static;
+    width: auto;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .hs-build .steps h2 {
+    font-size: 1.7rem;
+  }
+
+  .hs-build .steps p {
+    margin-top: 8px;
+    font-size: 1.05rem;
+  }
+
+  .hs-build picture {
+    display: block;
+  }
+
+  .hs-build picture img {
+    inset: 40px 2% auto 52%;
+    width: 46%;
+    height: 520px;
+  }
+
+  .hs-sessions {
+    padding: 56px var(--pad);
+    background: #0b161d;
+    color: #fff;
+  }
+
+  .hs-sessions .pin {
+    display: block;
+    min-height: 0;
+  }
+
+  .hs-sessions .ls {
+    display: block;
+    padding: 0;
+  }
+
+  .hs-sessions h2 {
+    padding: 0;
+  }
+
+  .hs-sessions .tx {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 32px 28px;
+    padding: 32px 0 0;
+  }
+
+  .hs-sessions article img {
+    width: 100%;
+    height: auto;
+  }
+
+  .hs-sessions article h3 {
+    font-size: 1.7rem;
+  }
+
+  .hs-sessions .ln {
+    margin: 8px 0 0;
+    font-size: 1.05rem;
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce),
+  (max-width: 900px) and (scripting: none) {
+  .hs-build picture img {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+}

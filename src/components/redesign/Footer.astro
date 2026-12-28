@@ -3,15 +3,13 @@
 // the screen, and at the end the page lifts away to reveal it, in the brand
 // red, with the CHRONOS wordmark rising into place across its full width
 // (src/scripts/redesign/curtain.js). Above the wordmark: what Chronos is for,
-// every page of the site and every program (plain links, so search engines
+// every page of the site (plain links, so search engines
 // find each page from every other, which the navbar's links to the
 // homepage's sections don't give them), and how to reach it (email,
 // WhatsApp, the address on a map, and the profiles, marked rel="me" like
-// structured data's sameAs). Under them, what the "Chronos" Google sign-in is
-// for, and in the legal line the privacy policy: Google's brand verification
-// of that sign-in asks the homepage for both. Where the footer is taller than
-// the screen,
-// it's a plain block at the end instead.
+// structured data's sameAs), and in the legal line the privacy policy, which
+// says what the team's Google sign-in is for. Where the footer is taller than
+// the screen, it's a plain block at the end instead.
 import {
   CITY,
   EMAIL,
@@ -22,27 +20,30 @@ import {
   STREET,
   WHATSAPP,
 } from "../../data/identity.js";
-import { PROGRAMS } from "../../data/redesign.js";
-import { url } from "../../data/routes.js";
+import { route, url } from "../../data/routes.js";
 
 const year = new Date().getFullYear();
-// The team's internal tools sign in there (chronosleb/office).
-const TEAM_SIGN_IN = "https://accounts.chronosleb.com/";
+const [about, services, incubation, eShara, updates] = [
+  "about",
+  "services",
+  "program-03",
+  "e-shara",
+  "updates",
+].map((name) => [url(name), route(name).label]);
 const PAGES = [
-  [url("about"), "Our story"],
-  [url("space"), "The space"],
-  [url("projects"), "Projects"],
-  [url("services"), "Services"],
-  // 3D printing is a field of Services, with its own address there.
+  about,
+  services,
+  // 3D printing and the lab have their own addresses on Services.
   [`${url("services")}#3d-printing`, "3D printing"],
-  [url("updates"), "Updates"],
-  [url("contact"), "Contact"],
+  [`${url("services")}#lab`, "The lab"],
+  incubation,
+  eShara,
+  updates,
+  ["/#contact", "Contact"],
 ];
-const PROGRAM_LINKS = [
-  [url("programs"), "All programs"],
-  ...PROGRAMS.map((p) => [p.page, p.title]),
-  [url("final-year-projects"), "Final-year projects"],
-];
+const PROGRAM_LINKS = ["program-01", "program-02", "final-year-projects"].map(
+  (name) => [url(name), route(name).label],
+);
 ---
 
 <footer class="footer curtain" id="curtain">
@@ -95,14 +96,6 @@ const PROGRAM_LINKS = [
               </li>
             ))}
           </ul>
-        </div>
-        <div class="footer-team">
-          <h2>Team sign-in</h2>
-          <p>
-            “Continue with Google” at{" "}
-            <a href={TEAM_SIGN_IN}>accounts.chronosleb.com</a> is only for the
-            Chronos team’s internal tools.
-          </p>
         </div>
       </div>
       <div class="curtain-legal">

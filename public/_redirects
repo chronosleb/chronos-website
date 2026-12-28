@@ -1,6 +1,27 @@
 # Old addresses that moved for good (Cloudflare Workers static assets; and
-# scripts/serve.mjs in tests). The Sign Language Project became E-Shara
-# (2026-12-24).
-/projects/sign-language /projects/e-shara/ 301
-/projects/sign-language/ /projects/e-shara/ 301
-/projects/sign-language/index.html /projects/e-shara/ 301
+# scripts/serve.mjs in tests). Since 2026-12-27 every page stands on one level
+# (src/data/routes.js); before that some stood under /programs/ and /projects/.
+/programs /#programs 301
+/programs/ /#programs 301
+/programs/pre-university /high-school-program/ 301
+/programs/pre-university/ /high-school-program/ 301
+/programs/applied-skills /university-bootcamps/ 301
+/programs/applied-skills/ /university-bootcamps/ 301
+/programs/product-development /incubation/ 301
+/programs/product-development/ /incubation/ 301
+/programs/consulting /services/ 301
+/programs/consulting/ /services/ 301
+/projects /incubation/ 301
+/projects/ /incubation/ 301
+/projects/e-shara /e-shara/ 301
+/projects/e-shara/ /e-shara/ 301
+# The Sign Language Project became E-Shara (2026-12-24).
+/projects/sign-language /e-shara/ 301
+/projects/sign-language/ /e-shara/ 301
+/projects/sign-language/index.html /e-shara/ 301
+/space /services/#lab 301
+/space/ /services/#lab 301
+/contact /#contact 301
+/contact/ /#contact 301
+/coming-soon / 301
+/coming-soon/ / 301

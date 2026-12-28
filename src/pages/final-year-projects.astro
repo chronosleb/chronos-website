@@ -1,136 +1,44 @@
 ---
-// Final-year projects: Product Development's university stream, on its own
-// page because students search for it by that name ("final year project
-// Lebanon"). Answer first: who, which fields, what you get, how to start.
-// The facts are in src/data/final-year.js; the questions in questions.js.
-// In the redesign's look (RedesignPage): its way back leads to the
-// homepage's Programs.
-import PageCta from "../components/redesign/PageCta.astro";
-import PageHead from "../components/redesign/PageHead.astro";
-import ProgramPoster from "../components/redesign/ProgramPoster.astro";
-import QA from "../components/redesign/QA.astro";
-import Slate from "../components/redesign/Slate.astro";
+// Final-year projects: Product Development's university stream, on its own page
+// because students search for it by that name. Who, which fields, what one gets
+// and how it goes.
+import { Image } from "astro:assets";
+import robot from "../assets/work/landmine-robot-1.jpg";
+import Answers from "../components/page/Answers.astro";
+import Columns from "../components/page/Columns.astro";
+import Hero from "../components/page/Hero.astro";
+import Join from "../components/page/Join.astro";
+import { FINAL_YEAR_PAGE as page } from "../data/pages.js";
+import { route as named } from "../data/routes.js";
 import RedesignPage from "../layouts/RedesignPage.astro";
-import { FIELDS, HELP, START, STEPS, WHEN, WHO } from "../data/final-year.js";
-import { route, url } from "../data/routes.js";
 
-const page = route("final-year-projects");
-const facts = [
-  ["Who", WHO],
-  ["When", WHEN],
-  ["Where", "The lab in Makdisi, Beirut, by appointment"],
-  ["To start", START],
-];
-const steps = STEPS.map(([step, what], i) => ({
-  step,
-  what,
-  n: String(i + 1).padStart(2, "0"),
-}));
+const route = named("final-year-projects");
 ---
 
-<RedesignPage route={page}>
-  <PageHead route={page}>
-    <Fragment slot="title">
-      Bring your final-year <em>project</em>.
-    </Fragment>
-    Students from any university in Lebanon can bring their final-year project
-    to the Chronos lab in Beirut, now: technical mentorship, the lab and its
-    equipment, fabrication, business models and connections, and help taking it
-    further after graduation, into a product or a startup.
-    <div slot="extra" class="acts page-head-acts">
-      <a class="pill red" href="/#contact">
-        Tell the team about your project
-      </a>
-      <a class="more" href={url("program-03")}>
-        Product Development
-      </a>
-    </div>
-    <ProgramPoster
-      slot="visual"
-      n="03"
-      label="Product Development · Final-year projects"
-      line={["From project", "to product"]}
-      stage={1}
+<RedesignPage route={route}>
+  <Hero route={route} {...page} tone="slate" cover>
+    <Image
+      src={robot}
+      alt="A tracked robot with an arm drives toward a red can, one of our own prototypes"
+      widths={[480, 800, 1200]}
+      sizes="(max-width: 900px) 100vw, 52vw"
+      format="webp"
+      loading="eager"
+      fetchpriority="high"
     />
-  </PageHead>
-
-  <section class="band b-alt" aria-labelledby="short-h">
-    <div class="wrap page-cols">
-      <div>
-        <Slate label="In short" />
-        <h2 id="short-h">Final-year projects</h2>
-        <dl class="facts">
-          {facts.map(([k, v]) => (
-            <div>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-      <div class="page-prose">
-        <p class="lead">
-          Your university sets the requirements. Chronos helps you build the
-          project, and if it can become a product, take it beyond graduation.
-        </p>
-        <h3>Fields</h3>
-        <ul class="chips">
-          {FIELDS.map((field) => (
-            <li>{field}</li>
-          ))}
-          <li>And more</li>
-        </ul>
-        <div class="acts">
-          <a class="pill red" href="/#contact">
-            Tell the team about your project
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band b-light" aria-labelledby="get-h">
-    <div class="wrap">
-      <Slate label="What you get" />
-      <h2 class="display" id="get-h">
-        More than a <em>grade</em>.
-      </h2>
-      <div class="offers offers-3">
-        {HELP.map(([name, what]) => (
-          <article>
-            <h3>{name}</h3>
-            <p>{what}</p>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="band b-alt" aria-labelledby="how-h">
-    <div class="wrap">
-      <Slate label="How it works" />
-      <h2 class="display" id="how-h">
-        From project to <em>product</em>.
-      </h2>
-      <ol class="page-steps" aria-label="How a final-year project goes">
-        {steps.map((s) => (
-          <li>
-            <b aria-hidden="true">{s.n}</b>
-            <strong>{s.step}</strong>
-            <span>{s.what}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <QA name="final-year-projects" />
-
-  <PageCta>
-    Bring the project. Build it <em>here</em>.
-    <Fragment slot="copy">
-      Message the team on WhatsApp, by email or here, with a short description
-      of your project and where it stands.
-    </Fragment>
-  </PageCta>
+  </Hero>
+  <Columns id="help" title={page.getTitle} items={page.get} tone="white" />
+  <Columns
+    id="how"
+    title={page.stepsTitle}
+    items={page.steps}
+    tone="light"
+    count
+  />
+  <Answers name={route.name} />
+  <Join
+    title="Build it here."
+    action={page.actions[0]}
+    whatsapp={page.actions[1][1]}
+  />
 </RedesignPage>

@@ -1,25 +1,22 @@
 ---
-// The homepage, redesigned (feature/redesign): the landing becomes the film,
-// the film ends in the name in dither dots, then the lab, the programs, the
-// products, the people, the time since launch, the updates and a way to get in
-// touch. Its sections are on the page; the old pages keep their own addresses.
-import Clock from "../components/redesign/Clock.astro";
-import Contact from "../components/redesign/Contact.astro";
-import Film from "../components/redesign/Film.astro";
-import Lab from "../components/redesign/Lab.astro";
-import People from "../components/redesign/People.astro";
-import Products from "../components/redesign/Products.astro";
-import Programs from "../components/redesign/Programs.astro";
-import Ticker from "../components/redesign/Ticker.astro";
-import Updates from "../components/redesign/Updates.astro";
+// The homepage: the opening ends in the name, then what the lab builds, the
+// programs, the ideas we incubate, the people, the clock, the updates and a way
+// to get in touch. Rami chose each section on 26 and 27 December 2026.
+import Clock from "../components/home/Clock.astro";
+import Contact from "../components/home/Contact.astro";
+import Lab from "../components/home/Lab.astro";
+import Opening from "../components/home/Opening.astro";
+import People from "../components/home/People.astro";
+import Products from "../components/home/Products.astro";
+import Programs from "../components/home/Programs.astro";
+import Updates from "../components/home/Updates.astro";
 import RedesignLayout from "../layouts/RedesignLayout.astro";
 import { HOME_SECTIONS } from "../data/redesign.js";
 import { route } from "../data/routes.js";
 ---
 
 <RedesignLayout route={route("home")} sections={HOME_SECTIONS}>
-  <Film />
-  <Ticker />
+  <Opening />
   <Lab />
   <Programs />
   <Products />

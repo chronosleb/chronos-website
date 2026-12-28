@@ -1,0 +1,58 @@
+---
+// The opening: "Build it here", then the message in three words, Leave, Buy and
+// Stay, in three screens of scrolling. Each word stands there solid first, then
+// the film rises inside its letters. Stay opens into the whole film, and its last
+// shot breaks into dots that become the name (src/scripts/home/opening.js).
+import wordmark from "../../assets/brand/chronos-wordmark-white.svg?url";
+import { OPENING } from "../../data/home.js";
+---
+
+<section
+  class="op op-three"
+  id="film"
+  aria-label="Build it here: the film in three words"
+>
+  <div class="stage">
+    <canvas class="pic" aria-hidden="true"></canvas>
+    <canvas
+      class="end"
+      role="img"
+      aria-label="Chronos"
+      data-mark={wordmark}
+    ></canvas>
+    <div class="t t0 on">
+      <h1 class="vh">Build it here</h1>
+      <p class="ld">An engineering lab and startup incubator in Beirut.</p>
+      <div class="ctas">
+        <a class="pill red" href="#programs">
+          See the programs
+        </a>
+        <a class="pill ghost" href="#contact">
+          Talk to us
+        </a>
+      </div>
+    </div>
+    {OPENING.map(([word, line]) => (
+      <div class="t">
+        <h2>
+          <span class="vh">{word}. </span>
+          {line}
+        </h2>
+      </div>
+    ))}
+    <p class="stay">
+      <b>Stay</b>
+      <span>
+        A society that can build its future. The one Chronos works toward.
+      </span>
+    </p>
+    <a class="over" href="#lab">
+      Skip the film
+    </a>
+  </div>
+  <div id="story" class="st"></div>
+</section>
+<script>
+  import { startOpening } from "../../scripts/home/opening.js";
+  startOpening();
+</script>

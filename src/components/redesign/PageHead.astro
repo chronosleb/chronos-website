@@ -1,8 +1,6 @@
 ---
-// The top of one of the redesign's other pages: a link back to the homepage
-// section it belongs to ("← What we build", to the spot the visitor left,
-// src/scripts/redesign/back.js), the trail to it (the same as the structured
-// data's, seo.js), the title and its lead. An optional picture sits beside.
+// The top of the Work page: the trail to it (the same as the structured data's,
+// seo.js), the title and its lead. An optional picture sits beside.
 //
 // Slots: title (the h1's words, with one <em>), the default slot (the lead),
 // visual (a picture beside the words).
@@ -12,16 +10,12 @@
 // the lead is on the first screen, and shortening it after the first paint
 // would move everything under it (a layout shift). A lead with markup in it
 // stays whole.
-import { sectionOf } from "../../data/redesign.js";
 import { cutPoint } from "../../scripts/redesign/short.js";
 import Trail from "./Trail.astro";
 
 // Props: route, the page from src/data/routes.js; cover, to make the head a
-// cover: dark, with its picture out to the page's edge (the Work page); back,
-// { href, label }, to lead back to another page than the homepage.
-const { route, cover = false, back = null } = Astro.props;
-const section = sectionOf(route);
-const way = back ?? { href: `/#${section.id}`, label: section.label };
+// cover: dark, with its picture out to the page's edge.
+const { route, cover = false } = Astro.props;
 const hasVisual = Astro.slots.has("visual");
 // A lead of plain text: the slot's rendered words, with Astro's escapes
 // undone (a lead with markup in it renders as its slot, whole).
@@ -46,20 +40,6 @@ const cut = text === null ? null : cutPoint(text);
 >
   <div class:list={["wrap", "page-head-in", { "has-visual": hasVisual }]}>
     <div class="page-head-text">
-      <a class="page-back" href={way.href} data-back={back ? undefined : ""}>
-        <svg
-          viewBox="0 0 24 24"
-          width="18"
-          height="18"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <path d="M19 12H5M11 6l-6 6 6 6"></path>
-        </svg>
-        Back to {way.label}
-      </a>
       <Trail route={route} />
       <h1 class="display page-title">
         <slot name="title" />
@@ -84,8 +64,3 @@ const cut = text === null ? null : cutPoint(text);
     )}
   </div>
 </header>
-
-<script>
-  import { startBack } from "../../scripts/redesign/back.js";
-  startBack();
-</script>

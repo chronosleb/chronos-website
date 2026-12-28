@@ -1,0 +1,71 @@
+---
+// Incubation's top: what it is, for whom and the way in, on the first screen;
+// then, as one scrolls, the five steps from a need to a company, each with a
+// machine at work (src/scripts/page/path.js). With reduced motion or without
+// JavaScript the steps stand one beside the other.
+import { INCUBATION as page } from "../../data/pages.js";
+import { sectionOf } from "../../data/redesign.js";
+import { still } from "../redesign/stills.js";
+
+const { route } = Astro.props;
+const section = sectionOf(route);
+---
+
+<section class="p-path t-red" aria-labelledby="page-h">
+  <div class="pin">
+    <canvas aria-hidden="true"></canvas>
+    <div class="p-tx first">
+      <p class="tr">
+        <a href={`/#${section.id}`} data-back>
+          {section.label}
+        </a>{" "}
+        <span aria-hidden="true">/</span> {route.label}
+      </p>
+      <h1 id="page-h">{page.title}</h1>
+      <p class="ld">{page.lead}</p>
+      <dl>
+        {page.facts.map(([what, fact]) => (
+          <div>
+            <dt>{what}</dt>
+            <dd>{fact}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="acts">
+        {page.actions.map(([text, href], i) => (
+          <a class:list={["go", { ln: i }]} href={href}>
+            {text}
+          </a>
+        ))}
+      </p>
+    </div>
+    <ol class="steps">
+      {page.steps.map(([kind, title, line], i) => (
+        <li data-kind={kind}>
+          <img
+            src={still(kind)}
+            alt=""
+            width="1200"
+            height="840"
+            loading="lazy"
+          />
+          <span class="n" aria-hidden="true">
+            {i + 1}
+          </span>
+          <h2>{title}</h2>
+          <p>{line}</p>
+        </li>
+      ))}
+    </ol>
+    <ol class="dots" aria-hidden="true">
+      {page.steps.map(() => (
+        <li></li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { startPath } from "../../scripts/page/path.js";
+  startPath();
+</script>

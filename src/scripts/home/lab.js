@@ -1,0 +1,120 @@
+import { nearby, show, Stage } from "./machines.js";
+import { fit, smooth, still, whileSeen } from "./shots.js";
+import { glide } from "../redesign/glide.js";
+import { scrollToY } from "../redesign/scroll.js";
+// Product incubation: the drawing stands there first, then the real thing rises through it, and then it moves.
+class Idea extends Stage {
+  constructor(canvas, name, rank, max, src) {
+    super(canvas, name, rank, max);
+    this.ink = new Image();
+    this.ink.onload = () => {
+      this.key = "";
+      this.ready?.();
+    };
+    this.ink.src = src;
+  }
+  draw(q) {
+    const c = this.canvas,
+      big = fit(c, this.max),
+      { width: w, height: h } = c,
+      up = smooth(0.2, 0.56, q),
+      t = 10 / 31 + (21 / 31) * smooth(0.5, 1, q),
+      key = [up.toFixed(3), t.toFixed(3), w].join();
+    if (key === this.key && !big) return;
+    const x = this.ctx,
+      k = Math.min(w / 1200, h / 840),
+      box = [(w - 1200 * k) / 2, (h - 840 * k) / 2, 1200 * k, 840 * k],
+      line = box[1] + box[3] * (1 - up);
+    x.clearRect(0, 0, w, h);
+    let ok = true;
+    if (up > 0) {
+      x.save();
+      x.beginPath();
+      x.rect(0, line, w, h);
+      x.clip();
+      ok = Boolean(show(x, this.pictures, t, t, { clear: false, box }));
+      x.restore();
+    } else this.pictures.pick(10);
+    if (up < 1 && this.ink.complete && this.ink.naturalWidth) {
+      x.save();
+      x.beginPath();
+      x.rect(0, 0, w, line);
+      x.clip();
+      x.drawImage(this.ink, ...box);
+      x.restore();
+      if (up > 0.02) {
+        x.fillStyle = "#fff";
+        x.fillRect(
+          box[0] + box[2] * 0.26,
+          line - h * 0.003,
+          box[2] * 0.48,
+          h * 0.006,
+        );
+      }
+    }
+    if (ok) this.key = key;
+  }
+}
+export function startLab() {
+  const el = document.querySelector(".rn-sc"),
+    pin = el.querySelector(".pin"),
+    P = [...el.querySelectorAll(".pane")],
+    near = nearby(el),
+    n = P.length;
+  let cur = 0;
+  const S = P.map((p, i) => {
+    const a = [
+      p.querySelector("canvas"),
+      p.dataset.m,
+      () => (near() ? Math.abs(i - Math.floor(cur)) : Infinity),
+      1500,
+    ];
+    return p.dataset.d ? new Idea(...a, p.dataset.d) : new Stage(...a);
+  });
+  if (still) {
+    const all = () => S.forEach((s) => s.draw(0.7));
+    S.forEach((s) => (s.ready = () => s.draw(0.7)));
+    new ResizeObserver(all).observe(el);
+    return;
+  }
+  const top = () => parseFloat(getComputedStyle(pin).top) || 0,
+    span = () => Math.max(1, el.offsetHeight - pin.offsetHeight),
+    at = () =>
+      Math.min(
+        1,
+        Math.max(0, (top() - el.getBoundingClientRect().top) / span()),
+      ) * n;
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-i]");
+    if (b)
+      scrollToY(
+        scrollY +
+          el.getBoundingClientRect().top -
+          top() +
+          ((+b.dataset.i + (+b.dataset.i ? 0.34 : 0)) / n) * span(),
+      );
+  });
+  whileSeen(el, (dt) => {
+    const goal = Math.min(n - 0.001, at());
+    cur = glide(cur, goal, dt, 6 + Math.min(20, Math.abs(goal - cur) * 5));
+    if (Math.abs(cur - goal) < 0.0004) cur = goal;
+    // A machine works through its part of the scroll; then the next colour slides up over it, and the word changes as the edge passes.
+    const i = Math.min(n - 1, Math.floor(cur)),
+      q = cur - i,
+      wipe = i < n - 1 ? smooth(0.74, 1, q) : 0,
+      work = (k) => smooth(k ? -0.2 : 0, 0.72, cur - k);
+    el.style.setProperty("--q", q.toFixed(3));
+    P.forEach((p, k) => {
+      const see = k === i || (k === i + 1 && wipe > 0);
+      p.classList.toggle("see", see);
+      p.inert = !(k === i ? wipe < 0.5 : see && wipe >= 0.5);
+      if (see)
+        p.style.clipPath =
+          k === i ? "" : `inset(${((1 - wipe) * 100).toFixed(2)}% 0 0 0)`;
+      if (see)
+        S[k] instanceof Idea
+          ? S[k].draw(cur - k)
+          : S[k].draw(work(k), Math.min(1, work(k) + 0.04));
+    });
+  });
+}

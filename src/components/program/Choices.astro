@@ -1,0 +1,56 @@
+---
+// The three projects a team chooses from, each a short film of what the rover
+// does then (src/assets/application-rover/). They play while they're on screen.
+import { CHOICES } from "../../data/high-school.js";
+
+const assets = import.meta.glob("../../assets/application-rover/*.{mp4,webp}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+/** Each file's address by its name. */
+const file = Object.fromEntries(
+  Object.entries(assets).map(([path, address]) => [
+    path.slice(path.lastIndexOf("/") + 1),
+    String(address),
+  ]),
+);
+---
+
+<section class="hs-choices" id="projects" aria-labelledby="projects-h">
+  <div class="tp">
+    <h2 id="projects-h">Choose what yours does.</h2>
+    <p>Each team picks one of three projects for the last sessions.</p>
+  </div>
+  <ul>
+    {CHOICES.map(([key, title, line]) => (
+      <li>
+        <video
+          width="800"
+          height="560"
+          data-src={file[`application-${key}.mp4`]}
+          poster={file[`${key}-poster.webp`]}
+          preload="none"
+          muted
+          loop
+          playsinline
+          aria-hidden="true"
+        ></video>
+        <h3>{title}</h3>
+        <p>{line}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="nt">
+    The films on this page are 3D animations. Your team builds its own project,
+    not necessarily this exact rover.
+    <button type="button" hidden>
+      Pause the films
+    </button>
+  </p>
+</section>
+
+<script>
+  import { startFilms } from "../../scripts/program/films.js";
+  startFilms();
+</script>

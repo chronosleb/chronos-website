@@ -7,8 +7,8 @@
 // BASELINE_PORT in playwright.config.js.
 const PORT = Number(process.env.LHCI_PORT || 4175);
 const BASE = `http://127.0.0.1:${PORT}`;
-const PAGES_WITH_FILMS = ["/", "/programs/", "/programs/pre-university/"];
-const PAGES = ["/programs/product-development/", "/about/"];
+const PAGES_WITH_FILMS = ["/", "/incubation/", "/high-school-program/"];
+const PAGES = ["/services/", "/about/"];
 
 const common = {
   "categories:accessibility": ["error", { minScore: 0.95 }],

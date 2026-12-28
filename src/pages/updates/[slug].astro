@@ -8,9 +8,7 @@
 // and as one file for the others. The pieces are what lets people jump
 // ahead: the site's host never answers a request for part of a file, and
 // without that Chrome can't seek in an MP4. Nothing of it loads before play.
-import NetworkMark from "../../components/redesign/NetworkMark.astro";
-import PageCta from "../../components/redesign/PageCta.astro";
-import PageHead from "../../components/redesign/PageHead.astro";
+import Join from "../../components/page/Join.astro";
 import RedesignPage from "../../layouts/RedesignPage.astro";
 import { route, url } from "../../data/routes.js";
 import { FILMS, filmFile, shortDate } from "../../data/updates.js";
@@ -24,67 +22,63 @@ const page = route(`film-${film.slug}`);
 ---
 
 <RedesignPage route={page}>
-  <PageHead route={page} back={{ href: url("updates"), label: "Updates" }}>
-    <Fragment slot="title">{film.title}</Fragment>
-    {film.text}
-    <p slot="extra" class="film-note">
-      {shortDate(film.published)}. In Arabic, with English captions.{" "}
-      <a class="more" href={film.href}>
-        See the post on {film.network}
-      </a>
-    </p>
-    <video
-      slot="visual"
-      class="post-film"
-      controls
-      playsinline
-      preload="none"
-      width="720"
-      height="1280"
-      poster={filmFile(film.slug, "still.webp")}
-      aria-label={`${film.title}, a film by Chronos`}
-    >
-      <source
-        src={filmFile(film.slug, "film.m3u8")}
-        type="application/vnd.apple.mpegurl"
-      />
-      <source src={filmFile(film.slug, "film.mp4")} type="video/mp4" />
-    </video>
-    <button
-      slot="visual"
-      class="post-play"
-      type="button"
-      aria-label={`Play ${film.title}`}
-      hidden
-    >
-      <NetworkMark name="Film" />
-    </button>
-  </PageHead>
-
-  <section class="band b-alt" aria-labelledby="words-h">
-    <div class="wrap">
-      <details class="film-words" open data-phone-closed>
-        <summary>
-          <h2 class="display" id="words-h">
-            The film in words
-          </h2>
-          <span class="qa-plus" aria-hidden="true"></span>
-        </summary>
-        <div class="page-prose">
-          {film.words.map((paragraph) => (
-            <p>{paragraph}</p>
-          ))}
-        </div>
-      </details>
+  <section class="p-hero p-film t-night" aria-labelledby="page-h">
+    <div class="p-tx">
+      <p class="tr">
+        <a href={url("updates")}>Updates</a> <span aria-hidden="true">/</span>{" "}
+        Film
+      </p>
+      <h1 id="page-h">{film.title}</h1>
+      <p class="ld">{film.text}</p>
+      <p class="nt">
+        {shortDate(film.published)}. In Arabic, with English captions.{" "}
+        <a href={film.href}>See the post on {film.network}</a>
+      </p>
+    </div>
+    <div class="vs">
+      <video
+        class="post-film"
+        controls
+        playsinline
+        preload="none"
+        width="720"
+        height="1280"
+        poster={filmFile(film.slug, "still.webp")}
+        aria-label={`${film.title}, a film by Chronos`}
+      >
+        <source
+          src={filmFile(film.slug, "film.m3u8")}
+          type="application/vnd.apple.mpegurl"
+        />
+        <source src={filmFile(film.slug, "film.mp4")} type="video/mp4" />
+      </video>
+      <button
+        class="post-play"
+        type="button"
+        aria-label={`Play ${film.title}`}
+        hidden
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M4 2L18 10L4 18Z" />
+        </svg>
+      </button>
     </div>
   </section>
 
-  <PageCta>
-    Build it with us.
-    <Fragment slot="copy">
-      A program. A project. A productive collaboration.
-    </Fragment>
-  </PageCta>
+  <section class="p-sec t-pale" aria-labelledby="words-h">
+    <details class="film-words" open data-phone-closed>
+      <summary>
+        <h2 id="words-h">The film in words</h2>
+      </summary>
+      <div class="p-read">
+        {film.words.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    </details>
+  </section>
+
+  <Join title="Build it with us." action={["Talk to us", "/#contact"]} />
 </RedesignPage>
 
 <script>

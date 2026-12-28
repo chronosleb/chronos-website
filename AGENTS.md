@@ -45,12 +45,13 @@ live 3D.
 **The redesign:** the site is the redesigned website (released as v3.0.0;
 the `feature/redesign` branch was merged and deleted). The homepage is
 `src/pages/index.astro` with `src/layouts/RedesignLayout.astro`; every other
-page, the rover page, Coming soon and the 404 included, uses
-`src/layouts/RedesignPage.astro`. Their parts are `src/components/redesign/`,
-`src/scripts/redesign/`, `src/styles/redesign/` and `src/data/redesign.js`
-(built from the same content as the rest of the site); see
-`docs/architecture.md`. `BaseLayout` and `src/components/lab/` are no longer
-used by any page, and are to be removed. Branch new work off `development`.
+page, the 404 included, uses
+`src/layouts/RedesignPage.astro`. The homepage's sections are
+`src/components/home/`, `src/scripts/home/`, `src/data/home.js` and
+`src/styles/redesign/home.css`; the parts pages share are
+`src/components/redesign/`, `src/scripts/redesign/`,
+`src/styles/redesign/redesign.css` and `src/data/redesign.js`; see
+`docs/architecture.md`. Branch new work off `development`.
 
 **Stack:** Astro 7 (static output), plain JavaScript (and, on
 `feature/redesign` only, Lenis 1.3.30 for the homepage's smooth scrolling),
@@ -60,10 +61,10 @@ switched on yet). The planned move to Astro and Cloudflare is in
 
 ### Commands
 
-The Pre-University curriculum is a native scroll story in
-`src/components/rover/Curriculum.astro`, with scroll-played Blender atlases in
-`src/assets/curriculum-rover/` and native-video application demonstrations in
-`src/assets/application-rover/`. Their generators and reproduction instructions
+The high school program's page (`src/components/program/`) plays the rover
+story (`src/assets/rover-story/`), the ten sessions' films
+(`src/assets/curriculum-rover/`) and the three projects' films
+(`src/assets/application-rover/`), all rendered in Blender. Their generators and reproduction instructions
 live in `rover-blender/curriculum/` and `rover-blender/applications/`; they render
 the lab's own rover, whose file holds the exact printed shapes and stays out of
 this public repo (`$CHRONOS_ROVER_BLEND`). Keep raw
@@ -143,7 +144,7 @@ If a step fails, stop and tell the human what happened; don't work around it.
 ### Structure
 
 ```
-src/               the site: pages/, layouts/, components/ (lab/, rover/), scripts/, data/, styles/, assets/
+src/               the site: pages/, layouts/, components/ (home/, page/, program/, redesign/), scripts/, data/, styles/, assets/
 public/            files served as they are
 eshara/            E-Shara's own site (https://eshara.chronosleb.com): a second Astro project, with its
                    Worker; its facts come from src/data/eshara.js, which the project's page here reads too
@@ -187,17 +188,18 @@ docs/              architecture, the refactor plan, official content, decisions 
 - Every page is listed once, in `src/data/routes.js`. The navigation, the
   old `#` redirects and every test read it from there.
 - **Follow Astro's structure.** One file per page in `src/pages/`, built from
-  components in `src/components/` (`lab/` for page sections, `rover/` for the
-  rover story) with props and slots. No HTML built from strings, and no
+  components in `src/components/` (`home/`, `redesign/`, and `program/` for the
+  high school program) with props and slots. No HTML built from strings, and no
   `set:html` except for trusted inline data (JSON-LD) and `Title.astro`, which
   puts back its own slot's rendered HTML with no-break spaces between short
   words. Prettier formats everything.
 - **Interactive components carry their own `<script>`,** which imports and
   starts plain-JavaScript logic from `src/scripts/` (for example
-  `ContactForm.astro` starts `startContactForm()` from `lab-controls.js`).
+  `home/Contact.astro` starts `startContactForm()` from `lab-controls.js`).
   Astro bundles each script once per page that uses the component.
 - Exhibits are pre-rendered films (`chronos-journey-blender/film/`), placed
-  with `src/components/lab/Film.astro` (or the Programs page's own explorer).
+  with `src/components/redesign/Exhibit.astro`; the homepage's opening and lab
+  draw the same pictures (`src/scripts/home/`).
   The rover story is a film too: its pictures and their places
   (`src/assets/rover-story/`) come from `rover-blender/story/`.
 - Facts live in `src/data/` (`programs.js`, `people.js`, `equipment.js`,
@@ -246,10 +248,13 @@ docs/              architecture, the refactor plan, official content, decisions 
 - Never rename, delete or add to the `public/<32 hex characters>.txt` file: it
   is the IndexNow key (`scripts/indexnow.mjs`), checked by Bing and the other
   engines. A new key needs the same name and content, and only one may exist.
-- A part of the site that isn't ready gets an entry in `src/data/upcoming.js`
-  (shown on `/coming-soon/`). Pages don't show empty frames, "pending" notes
-  or markers for it: the section is added when its content is real. State
-  only what is true: no dates the team hasn't set.
+- Pages don't show empty frames, "pending" notes or markers for what isn't
+  ready: a part is added when its content is real. State only what is true: no
+  dates the team hasn't set.
+- **One level only:** a page stands behind a card of the homepage, never under
+  another page. Keep it short: the facts and the way in on the first screen, one
+  message a section (`docs/architecture.md`, The pages). A page that moves or
+  goes leaves a 301 in `public/_redirects`.
 - Stay within the budgets (`npm run test:budgets`, `npm run lhci`): little
   JavaScript, one stylesheet, self-hosted fonts only.
 - The Content-Security-Policy (`public/_headers`) allows no inline styles and
@@ -258,11 +263,9 @@ docs/              architecture, the refactor plan, official content, decisions 
 - Colours come from the team's palette, Day and Night: the tokens at the
   top of `src/styles/redesign/redesign.css` (`docs/architecture.md` lists
   them). Use a token, or a palette colour with some transparency; don't add
-  a colour that isn't in the palette. A colour that differs in the dark look
-  also gets a value in the `:root[data-theme="dark"]` block, and the axe test
-  checks both looks. `src/styles/tokens.css` keeps the rover story's tokens
-  (mapped onto the palette in `redesign/rover.css`) and the older parts'
-  type sizes and layout constants.
+  a colour that isn't in the palette. The site has one look: no light and dark
+  switch (the owners, 2026-12-27). `#b12129` is for the logo and buttons only;
+  red grounds are `#9c3231`. No word in a title is italic.
 - The brand kit, [chronosleb/brand](https://github.com/chronosleb/brand),
   has the same palette (`colours/colours.json`), fonts and logos. A change to
   the palette, to the fonts (`src/assets/fonts/`) or to the brand marks
