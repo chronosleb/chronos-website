@@ -281,11 +281,15 @@ page, so anyone can see what's live and what changed.
 
 **To release:**
 
-1. Open a pull request from `development` into `main`, titled
-   `Release vX.Y.Z: <what's in it>`, with the label `release`. Its
-   description lists what's in it. The label keeps the release pull request
-   itself out of the notes.
-2. Check CI and the preview link. A code owner approves, then merge it (a
+1. The release pull request, from `development` into `main`, is already open:
+   the `release-pr` workflow opens it at the first merge into `development`
+   after a release, and brings its list up to date at every merge after that
+   (`.github/workflows/release-pr.yml`, `scripts/release-pr.mjs`). Never open
+   a second one. Everything outside the list is yours to edit: write what
+   still has to happen under "Waiting before release". If the release gets a
+   version, title it `Release vX.Y.Z: <what's in it>`. Its label `release`
+   keeps it out of the notes.
+2. Check CI and the preview link. A code owner approves, then merges it (a
    merge commit, not a squash, so `main` and `development` keep the same
    history). The merge deploys.
 3. Once the deploy has finished and the live site looks right, tag the merge
@@ -297,6 +301,18 @@ page, so anyone can see what's live and what changed.
 
    Then edit the release on GitHub: put a short summary for visitors above
    the generated list.
+
+**How the release pull request opens itself.** An owner has to allow it once:
+Settings > Actions > General > Workflow permissions > "Allow GitHub Actions to
+create and approve pull requests", for the organization and then for this
+repository. Without it, `release-pr` fails and says so, but still keeps a pull
+request that a person opened up to date. GitHub starts no checks for a pull
+request that a workflow opened, so `release-pr` runs `ci.yml` and `preview.yml`
+for it and reports `check` and `dco` as commit statuses; the workflow runs that
+GitHub shows as waiting for approval there can be left alone. From the next
+merge into `development` on, the checks start the usual way. Nothing but an
+owner's merge releases. See what the list would say:
+`GITHUB_REPOSITORY=chronosleb/chronos-website GH_TOKEN=$(gh auth token) node scripts/release-pr.mjs --dry-run`.
 
 The earlier versions are tagged too: v1.0.0 (the original site), v1.1.0 (the
 cinematic 3D, still the old site), v2.0.0 (the new foundation) and v2.1.0
