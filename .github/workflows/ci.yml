@@ -30,11 +30,6 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_call:
-    inputs:
-      ref:
-        description: The commit to check
-        type: string
-        required: true
 
 permissions:
   contents: read
@@ -46,9 +41,9 @@ concurrency:
 jobs:
   # Is there anything to check? Lists the pull request's files and ignores
   # documentation: Markdown, docs/, rover-blender/ and the issue templates.
-  # Called by release-pr.yml there is no such list: then everything is checked.
+  # After a push (release-pr.yml) there is no such list: everything is checked.
   changes:
-    if: inputs.ref || github.event.pull_request.draft == false
+    if: "!github.event.pull_request.draft"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -83,7 +78,7 @@ jobs:
     needs: changes
     if: >-
       !cancelled() &&
-      (inputs.ref || github.event.pull_request.draft == false) &&
+      !github.event.pull_request.draft &&
       (needs.changes.result != 'success' || needs.changes.outputs.code == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -92,8 +87,6 @@ jobs:
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.ref }} # empty on a pull request: its own commit
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc

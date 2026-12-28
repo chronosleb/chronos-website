@@ -15,6 +15,10 @@
 # reports the result as a commit status named `check`, which main's rules
 # accept (a check from a called workflow has another name). The next merge
 # into development is a person's, and starts the checks the usual way.
+#
+# The checks only ever run in a run on development itself. A run on main (after
+# a release) that finds a commit without checks starts one there: development's
+# code must not run as main, whose caches the production deploy uses.
 name: release-pr
 
 on:
@@ -48,7 +52,7 @@ jobs:
       contents: read
       pull-requests: write # open it, its description and its label
       statuses: write # the results of the checks
-      actions: read # have the checks started?
+      actions: write # have the checks started? If not, start a run on development
     outputs:
       unchecked: ${{ steps.pull.outputs.unchecked }}
       pull: ${{ steps.pull.outputs.pull }}
@@ -63,6 +67,7 @@ jobs:
       - id: pull
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: node scripts/release-pr.mjs
 
   tests:
@@ -72,8 +77,6 @@ jobs:
       contents: read
       pull-requests: read
     uses: ./.github/workflows/ci.yml
-    with:
-      ref: ${{ needs.update.outputs.unchecked }}
 
   preview:
     needs: update
@@ -84,7 +87,6 @@ jobs:
     uses: ./.github/workflows/preview.yml
     with:
       pull: ${{ needs.update.outputs.pull }}
-      ref: ${{ needs.update.outputs.unchecked }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
