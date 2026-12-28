@@ -15,12 +15,15 @@ import "../styles/redesign/page.css";
 // Props: route, the page from src/data/routes.js; sections, the names of the
 // page's own sections (their # links stay on the page).
 const { route, sections = [] } = Astro.props;
+// The homepage's first words are drawn without the headline font (Opening.astro):
+// it doesn't have to come before everything else there.
+const fonts = route?.name === "home" ? [figtree] : [bricolage, figtree];
 ---
 
 <!doctype html>
 <html lang="en" dir="ltr">
   <head>
-    <Head route={route} fonts={[bricolage, figtree]} inPageHashes={sections} />
+    <Head route={route} fonts={fonts} inPageHashes={sections} />
   </head>
   <body>
     <a class="skip-link" href="#lab">

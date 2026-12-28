@@ -10,16 +10,39 @@ const from = {
   wide: () => import("../journey-frames-wide.js"),
   tall: () => import("../journey-frames-tall.js"),
 };
-export const shots = (shape, rank, changed) =>
-  from[shape]().then(({ default: f }) =>
-    f.frames.map(
+/** Load a script the page asks for later, with two more tries on a line that drops out. */
+export const loaded = (load, tries = 3) =>
+  load().catch((error) => {
+    if (tries < 2) throw error;
+    return new Promise((done) => setTimeout(done, 4500 - 1000 * tries)).then(
+      () => loaded(load, tries - 1),
+    );
+  });
+let opening = null;
+/** Whether the opening has asked for its own stills: everything else waits for that. */
+export const opened = () => Boolean(opening?.every((film) => film.settled));
+/**
+ * The five shots. `stills`: for each one, its pictures to have ready first.
+ * `played`: the shot that plays by itself, whose pictures come in that order.
+ */
+export const shots = (shape, rank, changed, stills, played) =>
+  loaded(from[shape]).then(({ default: f }) => {
+    opening = f.frames.map(
       (frames, i) =>
         new Pictures(
-          { frames, motion: f.motion[i] },
-          { rank: () => rank(i), changed, skip: 2 },
+          { frames, small: f.small[i], motion: f.motion[i] },
+          {
+            rank: () => rank(i),
+            changed,
+            stills: stills[i],
+            from: i === played ? stills[i][0] : undefined,
+            glides: !still,
+            skip: 2,
+          },
         ),
-    ),
-  );
+    );
+    return opening;
+  });
 /** A canvas as sharp as it's shown, up to `max` pixels wide. True when it changed. */
 export function fit(canvas, max = 1700) {
   const r = Math.min(

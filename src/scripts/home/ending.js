@@ -2,6 +2,12 @@
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
   (v) => (v + 0.5) / 16,
 );
+// Thirty thousand dots, each with two waves in it: looked up, not worked out.
+const STEPS = 4096,
+  WAVE = Float32Array.from({ length: STEPS }, (_, i) =>
+    Math.sin((i / STEPS) * 2 * Math.PI),
+  ),
+  wave = (x) => WAVE[Math.round((x * STEPS) / (2 * Math.PI)) & (STEPS - 1)];
 export function makeEnding(canvas, lastPicture, changed) {
   const ctx = canvas.getContext("2d"),
     art = new Image();
@@ -86,11 +92,13 @@ export function makeEnding(canvas, lastPicture, changed) {
           i = k * 4,
           nx = x / w,
           inside = mask[i + 3] > 100,
-          warp = wy + Math.sin(nx * 2.6 - t * 0.5 + ny * 1.7) * 1.4,
-          f = (Math.sin((nx * 1.6 + ny * 2.4) * 4 + warp + t * 0.3) + 1) / 2,
+          warp = wy + wave(nx * 2.6 - t * 0.5 + ny * 1.7) * 1.4,
+          f = (wave((nx * 1.6 + ny * 2.4) * 4 + warp + t * 0.3) + 1) / 2,
           near =
             px < 0 ? 0 : Math.max(0, 1 - Math.hypot(x - px, y - py) / reach);
-        const goal = inside ? 0.45 + f * 0.5 + near * 0.45 : f ** 4 * 0.2,
+        const goal = inside
+            ? 0.45 + f * 0.5 + near * 0.45
+            : f * f * f * f * 0.2,
           v = (light ? light[k] : 0) * (1 - m) + goal * m,
           lit = v > BAYER[((y & 3) << 2) | (x & 3)],
           hot = near > 0.25;

@@ -1,17 +1,21 @@
 import { nearby, show, Stage } from "./machines.js";
-import { fit, smooth, still, whileSeen } from "./shots.js";
+import { fit, opened, smooth, still, whileSeen } from "./shots.js";
 import { glide } from "../redesign/glide.js";
 import { scrollToY } from "../redesign/scroll.js";
 // Product incubation: the drawing stands there first, then the real thing rises through it, and then it moves.
 class Idea extends Stage {
-  constructor(canvas, name, rank, max, src) {
-    super(canvas, name, rank, max);
+  constructor(canvas, name, rank, max, hold, src) {
+    super(canvas, name, rank, max, hold);
     this.ink = new Image();
     this.ink.onload = () => {
       this.key = "";
       this.ready?.();
     };
-    this.ink.src = src;
+    this.src = src;
+  }
+  /** Fetch the drawing: not before the page comes near it. */
+  prepare() {
+    if (!this.ink.src) this.ink.src = this.src;
   }
   draw(q) {
     const c = this.canvas,
@@ -32,9 +36,11 @@ class Idea extends Stage {
       x.beginPath();
       x.rect(0, line, w, h);
       x.clip();
-      ok = Boolean(show(x, this.pictures, t, t, { clear: false, box }));
+      ok = Boolean(
+        this.pictures && show(x, this.pictures, t, t, { clear: false, box }),
+      );
       x.restore();
-    } else this.pictures.pick(10);
+    } else this.pictures?.expect(10);
     if (up < 1 && this.ink.complete && this.ink.naturalWidth) {
       x.save();
       x.beginPath();
@@ -59,8 +65,10 @@ export function startLab() {
   const el = document.querySelector(".rn-sc"),
     pin = el.querySelector(".pin"),
     P = [...el.querySelectorAll(".pane")],
-    near = nearby(el),
-    n = P.length;
+    near = nearby(el, "100%", () => S.at(-1).prepare?.()),
+    n = P.length,
+    // On a phone, the line over a part's own name fills as it goes by.
+    names = P.map((p) => p.querySelector("li.on button"));
   let cur = 0;
   const S = P.map((p, i) => {
     const a = [
@@ -68,6 +76,7 @@ export function startLab() {
       p.dataset.m,
       () => (near() ? Math.abs(i - Math.floor(cur)) : Infinity),
       1500,
+      () => !opened() && !near(),
     ];
     return p.dataset.d ? new Idea(...a, p.dataset.d) : new Stage(...a);
   });
@@ -103,11 +112,13 @@ export function startLab() {
       q = cur - i,
       wipe = i < n - 1 ? smooth(0.74, 1, q) : 0,
       work = (k) => smooth(k ? -0.2 : 0, 0.72, cur - k);
-    el.style.setProperty("--q", q.toFixed(3));
     P.forEach((p, k) => {
       const see = k === i || (k === i + 1 && wipe > 0);
       p.classList.toggle("see", see);
-      p.inert = !(k === i ? wipe < 0.5 : see && wipe >= 0.5);
+      // Only what changes, and only where it shows: this runs on every screen frame, and each new value makes the browser style all that's inside again.
+      const off = !(k === i ? wipe < 0.5 : see && wipe >= 0.5);
+      if (p.inert !== off) p.inert = off;
+      if (see) names[k].style.setProperty("--q", q.toFixed(3));
       if (see)
         p.style.clipPath =
           k === i ? "" : `inset(${((1 - wipe) * 100).toFixed(2)}% 0 0 0)`;
