@@ -1,0 +1,66 @@
+---
+// The opening: a long table from above, people at work on both sides, and what
+// Chronos is. A still picture, nothing moves. It goes on behind the navbar and
+// runs out into the ground of the page. Everything one reads is text, there
+// before the picture (Rami, 2026-12-30: it took the place of the film).
+//
+// The picture isn't preloaded on purpose: asked for any earlier, it takes the
+// line from the stylesheet, and on a slow one the words come 0.4 s later. It's
+// the first picture the page asks for; the lab's wait for it (lab.js).
+//
+// It's printed in the brand's two inks, red and slate, with a print of its own
+// for a tall phone, for the other upright screens and for wide ones.
+import phone from "../../assets/home/table-phone.webp?url";
+import short from "../../assets/home/table-short.webp?url";
+import wide from "../../assets/home/table-wide-2120.webp?url";
+import wider from "../../assets/home/table-wide-3180.webp?url";
+---
+
+<section
+  class="op"
+  id="opening"
+  aria-label="This room is full of people who stayed"
+>
+  <div class="stage" id="story">
+    <h1>
+      <span>This room</span> <br />
+      <span>is full of</span> <br /> <span>people</span> <br />
+      <span>who stayed.</span>
+    </h1>
+    <picture>
+      <source media="(max-aspect-ratio: 49/100)" srcset={phone} />
+      <source
+        media="(max-width: 760px), (max-aspect-ratio: 4/5)"
+        srcset={short}
+      />
+      <img
+        class="print"
+        src={wide}
+        srcset={`${wide} 2120w, ${wider} 3180w`}
+        sizes="max(100vw, min(147.3vw, 256vh - 184px))"
+        alt=""
+      />
+    </picture>
+    <div class="low">
+      <p class="why">
+        <span>Lebanon exports its people</span>{" "}
+        <span>and imports what they build.</span>
+      </p>
+      <div class="about">
+        <p class="ld">A research center and startup incubator in Beirut.</p>
+        <div class="ctas">
+          <a class="pill red" href="#programs">
+            See the programs
+          </a>
+          <a class="pill ghost" href="#contact">
+            Talk to us
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { startOpening } from "../../scripts/home/opening.js";
+  startOpening();
+</script>

@@ -1,0 +1,94 @@
+---
+// The top of the high school program's page: what it is, for whom, when, how
+// much and where, all on the first screen, beside the drawing of a rover. As one
+// scrolls, the rover comes apart and is put together again, in five short steps
+// (Raghad's story; src/scripts/program/build.js). At the end it can be turned.
+// Its pictures are the lab's own rover, rendered (src/assets/rover-story/).
+import drawing from "../../assets/rover-story/story/000.avif?url";
+import finished from "../../assets/rover-story/story/087.avif?url";
+import { ENDS, FACTS, SIGN_UP, STEPS } from "../../data/high-school.js";
+import { ANNOTATIONS } from "../../data/rover.js";
+---
+
+<section class="hs-build t-night" aria-labelledby="page-h">
+  <div class="pin">
+    <picture>
+      <source srcset={finished} media="(prefers-reduced-motion: reduce)" />
+      <img
+        src={drawing}
+        alt=""
+        width="1280"
+        height="1024"
+        fetchpriority="high"
+      />
+    </picture>
+    <canvas
+      role="img"
+      aria-label="A rover that is taken apart and put together again"
+    ></canvas>
+    <div class="slot a" aria-hidden="true"></div>
+    <div class="slot b" aria-hidden="true"></div>
+    <div class="first p-tx">
+      <p class="tr">
+        <a href="/#programs" data-back>
+          Programs
+        </a>{" "}
+        <span aria-hidden="true">/</span> High school program
+      </p>
+      <h1 id="page-h">Build a rover in ten sessions.</h1>
+      <p class="ld">
+        Our Pre-University Program: try engineering before you choose a major.
+      </p>
+      <dl>
+        {FACTS.map(([what, fact, after]) => (
+          <div>
+            <dt>{what}</dt>
+            <dd data-ends={after && ENDS} data-after={after}>
+              {fact}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="acts">
+        <a
+          class="go"
+          href={SIGN_UP}
+          data-ends={ENDS}
+          data-after="Ask about the next group"
+          data-after-href="/#contact"
+        >
+          Sign up
+        </a>
+        <a class="go ln" href="#sessions">
+          See the ten sessions
+        </a>
+      </p>
+    </div>
+    <ol class="steps">
+      {STEPS.map(([from, title, line], i) => (
+        <li data-from={from}>
+          <h2>{title}</h2>
+          <p>{line}</p>
+          {i === STEPS.length - 1 && (
+            <p class="tn">Drag the rover to turn it.</p>
+          )}
+        </li>
+      ))}
+    </ol>
+    <div class="tags" aria-hidden="true">
+      {ANNOTATIONS.map(({ part, name }) => (
+        <p data-part={part}>
+          <i />
+          {name}
+        </p>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startBuild } from "../../scripts/program/build.js";
+  import { startDates } from "../../scripts/dates.js";
+  startBuild();
+  startDates();
+</script>

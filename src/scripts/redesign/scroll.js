@@ -63,7 +63,11 @@ export function startSmoothScroll() {
     const target = id && document.getElementById(id);
     if (!target) return;
     e.preventDefault();
-    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    if (location.hash !== link.hash) {
+      // How far the page has gone since it opened (back.js counts on it).
+      const depth = (history.state?.depth ?? 0) + 1;
+      history.pushState({ depth }, "", link.hash);
+    }
     scrollToElement(target);
     if (target.hasAttribute("tabindex")) target.focus({ preventScroll: true });
   });

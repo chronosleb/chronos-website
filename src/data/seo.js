@@ -53,30 +53,30 @@ const PAGES = {
     title: "Chronos — Engineering lab and startup incubator in Lebanon",
     description: ORGANIZATION.description,
   },
-  programs: {
-    title: "Programs",
+  "program-01": {
+    title: "High school program: build a rover in Beirut",
     description:
-      "Four connected programs at Chronos in Beirut: pre-university and applied-skills training, product development and startup incubation, and engineering services.",
+      "The Pre-University Program for grades 11–12: ten sessions at the Chronos lab in Beirut, from 27 December 2026 to 17 January 2027. Design, print, wire and program a rover, in teams.",
   },
-  projects: {
-    title: "Projects and product development",
+  "program-02": {
+    title: "University bootcamps: Applied Skills Training",
     description:
-      "Products and startups in development at Chronos: university projects and Chronos’s own, from idea to production.",
+      "Practical modules at the Chronos lab in Beirut for university students and recent graduates: engineering, programming, architecture and media. From early 2027, with a certificate.",
+  },
+  "program-03": {
+    title: "Incubation: from an idea to a company",
+    description:
+      "Chronos incubates projects and startups in Beirut: university projects, prototypes and ideas, and its own, from the need to the company that makes the product in Lebanon.",
   },
   "e-shara": {
     title: "E-Shara, the Lebanese Sign Language glove",
     description:
-      "E-Shara (إشارة) is a glove that translates Lebanese Sign Language: how it works, who builds it, its start at LAU in 2024–25, and how to reach the team in Beirut.",
+      "E-Shara (إشارة) is a glove for Lebanese Sign Language: how it works, who builds it, its start at LAU in 2024–25, and how to reach the team in Beirut.",
   },
   work: {
     title: "Our work",
     description:
       "Highlights from the Chronos lab, then our work in robotics, vision, AI and products, and software by our members: what we did on each and who it was for.",
-  },
-  space: {
-    title: "The space",
-    description:
-      "The lab in Makdisi, Beirut: workbenches, three Bambu Lab 3D printers, seven soldering stations, educational rovers and electronics tools. Visits by appointment.",
   },
   services: {
     title: "Engineering services and 3D printing in Lebanon",
@@ -93,11 +93,6 @@ const PAGES = {
     description:
       "Expertise compounds when people can commit to work that endures. That is the relationship with time behind the name Chronos.",
   },
-  contact: {
-    title: "Contact",
-    description:
-      "A program, a project, a technical question, or a collaboration. Tell the team what you have in mind.",
-  },
   updates: {
     title: "Updates",
     description:
@@ -107,11 +102,6 @@ const PAGES = {
     title: "Privacy policy",
     description:
       "What the Chronos website and the team’s internal tools collect, including Google sign-in, what is kept, and how to ask about it.",
-  },
-  "coming-soon": {
-    title: "Coming soon",
-    description:
-      "The parts of Chronos that are still being built: the Arabic version, the lab’s film, project records, photography and program dates. Published when ready.",
   },
   "not-found": {
     title: "Page not found",
@@ -124,15 +114,6 @@ const fullTitle = (title) =>
 
 /** Title and description of a route from src/data/routes.js (or "not-found"). */
 export function pageMeta(route) {
-  const program = programs.find((p) => p.n === route?.program);
-  if (program) {
-    // Search engines cut descriptions at about 200 characters.
-    const full = `${program.summary} ${program.aud}. ${program.duration}.`;
-    return {
-      title: fullTitle(program.title),
-      description: full.length <= 200 ? full : program.summary,
-    };
-  }
   const film = FILMS.find((f) => f.slug === route?.film);
   if (film) return { title: fullTitle(film.title), description: film.text };
   const page = PAGES[route?.name ?? "not-found"];
@@ -149,14 +130,11 @@ const INCUBATOR = "https://www.wikidata.org/wiki/Q1132207";
 /** What kind of page each route is; the others are plain WebPages. */
 const PAGE_TYPES = {
   about: "AboutPage",
-  contact: "ContactPage",
-  programs: "CollectionPage",
-  projects: "CollectionPage",
   updates: "CollectionPage",
 };
 
 /** Pages that are about Chronos itself. */
-const ABOUT_CHRONOS = ["home", "about", "contact"];
+const ABOUT_CHRONOS = ["home", "about"];
 
 /**
  * The services that have their own page, by route name: what each page says
@@ -336,18 +314,6 @@ export function structuredData({ route, site, logo }) {
         })),
       },
     }),
-    // The Projects page lists the projects that have their own page.
-    ...(route.name === "projects" && {
-      mainEntity: {
-        "@type": "ItemList",
-        itemListElement: PROJECTS.map((p, i) => ({
-          "@type": "ListItem",
-          position: i + 1,
-          name: p.name,
-          url: url(pagePath(p.route)),
-        })),
-      },
-    }),
     ...(crumbs.length > 1 && {
       breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
     }),
@@ -522,29 +488,14 @@ export function structuredData({ route, site, logo }) {
 /**
  * A page's breadcrumb trail, Home first: [[name, path], …]. The structured
  * data's BreadcrumbList and the visible trail on the redesign's subpages both
- * read this, so they always match. Empty for the home page and the 404 page.
+ * read this, so they always match. Every page stands on one level. Empty for the home page and the 404 page.
  * @param {object} [route] the route (routes.js), or nothing for the 404 page
  * @returns {[string, string][]}
  */
 export function breadcrumbs(route) {
   if (!route || route.name === "home") return [];
   const home = ["Home", "/"];
-  const program = programs.find((p) => p.n === route.program);
-  if (program)
-    return [home, ["Programs", "/programs/"], [program.title, route.path]];
-  if (route.name === "final-year-projects") {
-    const pd = programs.find((p) => p.n === "03");
-    return [
-      home,
-      ["Programs", "/programs/"],
-      [pd.title, `/programs/${pd.slug}/`],
-      ["Final-year projects", route.path],
-    ];
-  }
-  if (route.name === "e-shara")
-    return [home, ["Projects", "/projects/"], ["E-Shara", route.path]];
-  if (route.name === "services") return [home, ["Services", route.path]];
   const film = FILMS.find((f) => f.slug === route.film);
   if (film) return [home, ["Updates", "/updates/"], [film.title, route.path]];
-  return [home, [PAGES[route.name].title, route.path]];
+  return [home, [route.label, route.path]];
 }

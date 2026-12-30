@@ -18,9 +18,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
-import { programs } from "../src/data/programs.js";
 import { ROUTES } from "../src/data/routes.js";
-import { SITE_NAME, pageMeta } from "../src/data/seo.js";
 import { KIND, PURPOSE } from "../src/data/identity.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
@@ -31,83 +29,37 @@ const escape = (s) =>
     (c) => `&${{ "&": "amp", "<": "lt", ">": "gt", '"': "quot" }[c]};`,
   );
 
-/** The page's headline as lines of [text, red] parts, from the built page. */
-function headline(route) {
-  const program = programs.find((p) => p.n === route.program);
-  // A program card uses the program's theme: Program 01's page opens on the
-  // rover story's first chapter instead.
-  if (program)
-    return [
-      [
-        [program.theme.replace(/\.$/, ""), false],
-        [".", true],
-      ],
-    ];
+/** The page's headline, from the built page, as the browser reads it. */
+async function headline(page, route) {
   const html = fs.readFileSync(
     path.join(ROOT, "dist", route.path, "index.html"),
     "utf8",
   );
-  const h1 = html.slice(html.indexOf("<h1"), html.indexOf("</h1>"));
-  const inner = h1.slice(h1.indexOf(">") + 1);
-  // The old home page's headline is one span per line, the accent one red.
-  // The redesigned one is plain text ("Build it here"): it falls through to
-  // the lines below.
-  const spans = [...inner.matchAll(/<span([^>]*)>(.*?)<\/span>/gs)];
-  if (route.name === "home" && spans.length)
-    return spans.map((m) => [
-      [m[2].replace(/<[^>]*>/g, ""), m[1].includes("accent")],
-    ]);
-  return inner
-    .split(/<br\s*\/?>/)
-    .map((line) =>
-      line
-        .split(/(<em[^>]*>.*?<\/em>)/s)
-        .map((part) => [
-          part
-            .replace(/<[^>]*>/g, "")
-            .replace(/&nbsp;|\u00a0/g, " ")
-            .replace(/\s+/g, " "),
-          part.startsWith("<em"),
-        ])
-        .filter(([text]) => text.trim()),
-    )
-    .filter((line) => line.length);
+  const text = await page.evaluate((source) => {
+    const built = new DOMParser().parseFromString(source, "text/html");
+    const h1 = built.querySelector("h1");
+    for (const br of h1.querySelectorAll("br")) br.replaceWith(" ");
+    return h1.textContent;
+  }, html);
+  return text.replaceAll("'", "’").replace(/\s+/g, " ").trim();
 }
 
 /** The small label above the headline. */
 function label(route) {
-  const program = programs.find((p) => p.n === route.program);
-  if (program) return `Program ${program.n} · ${program.title}`;
   if (route.name === "home") return KIND;
   // A film's title is its headline.
-  if (route.film) return "Film";
-  return pageMeta(route)
-    .title.replace(` — ${SITE_NAME}`, "")
-    .replace(`${SITE_NAME} — `, "");
+  return route.film ? "Film" : route.label;
 }
 
-function card(route) {
-  // On the red band, an accent the page sets in red is set in the serif
-  // italic instead (as the site does); a red full stop is just a full stop.
-  // A second sentence starts a line ("Expertise. / Put to work."), and a
+function card(route, title) {
+  // A second sentence starts a line ("Built around time. / Not a moment."), and a
   // hyphenated word ("final-year") never breaks at its hyphen.
-  const words = (text) =>
-    escape(text).replace(/\S+-\S+/g, (w) => `<span class="nb">${w}</span>`);
-  const lines = headline(route)
-    .map((line) =>
-      line
-        .map(([text, red]) =>
-          red && /\w/.test(text) ? `<em>${words(text)}</em>` : words(text),
-        )
-        .join("")
-        .trim()
-        .replace(/([.!?]) +(?=\S)/g, "$1<br>"),
-    )
-    .join("<br>");
+  const lines = escape(title)
+    .replace(/\S+-\S+/g, (word) => `<span class="nb">${word}</span>`)
+    .replace(/([.!?]) +(?=\S)/g, "$1<br>");
   return `<!doctype html><meta charset="utf-8"><style>
 @font-face { font-family: Bricolage; src: url(${file("src/assets/fonts/bricolage-grotesque-latin.woff2")}); font-weight: 200 800; }
 @font-face { font-family: Figtree; src: url(${file("src/assets/fonts/figtree-latin.woff2")}); font-weight: 300 900; }
-@font-face { font-family: Newsreader; src: url(${file("src/assets/fonts/newsreader-italic-latin.woff2")}); font-style: italic; font-weight: 200 800; }
 * { margin: 0; box-sizing: border-box; }
 body { width: 1200px; height: 630px; position: relative; overflow: hidden;
   background: #0b161d; font-family: Figtree; }
@@ -124,8 +76,6 @@ h1 { font-family: Bricolage; font-weight: 800; font-size: var(--size);
 h1 .band { padding: 0.03em 0.3em 0.11em; background: #9c3231;
   -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 h1 .nb { white-space: nowrap; }
-h1 em { font-family: Newsreader; font-style: italic; font-weight: 600;
-  letter-spacing: -0.01em; }
 footer { position: absolute; left: 72px; right: 72px; top: 530px; padding-top: 22px;
   border-top: 2px solid #34505f; display: flex; justify-content: space-between;
   font-size: 20px; line-height: 1.3; }
@@ -148,7 +98,7 @@ try {
   fs.mkdirSync(path.join(ROOT, "public/og"), { recursive: true });
   for (const route of ROUTES) {
     const html = path.join(tmp, `${route.name}.html`);
-    fs.writeFileSync(html, card(route));
+    fs.writeFileSync(html, card(route, await headline(page, route)));
     await page.goto(pathToFileURL(html).href);
     await page.evaluate(() => document.fonts.ready);
     // The largest headline that fits beside the mark: at most 3 lines, each

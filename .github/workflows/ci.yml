@@ -21,11 +21,15 @@
 # Drafts and documentation-only changes skip `check` through its `if:`, not
 # through the workflow's trigger. A skipped job still reports, and counts as
 # passed, so a required `check` never waits forever for a run that won't come.
+#
+# release-pr.yml also calls this, for a release pull request that a workflow
+# opened: GitHub starts no checks for those by itself.
 name: ci
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
 
 permissions:
   contents: read
@@ -37,8 +41,9 @@ concurrency:
 jobs:
   # Is there anything to check? Lists the pull request's files and ignores
   # documentation: Markdown, docs/, rover-blender/ and the issue templates.
+  # After a push (release-pr.yml) there is no such list: everything is checked.
   changes:
-    if: github.event.pull_request.draft == false
+    if: "!github.event.pull_request.draft"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -53,6 +58,10 @@ jobs:
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
         run: |
+          if [ -z "$PR" ]; then
+            echo "code=true" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
           files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
           code=$(printf '%s\n' "$files" \
             | grep -Ev '\.md$|^docs/|^rover-blender/|^\.github/ISSUE_TEMPLATE/' \
@@ -68,7 +77,8 @@ jobs:
   check:
     needs: changes
     if: >-
-      !cancelled() && github.event.pull_request.draft == false &&
+      !cancelled() &&
+      !github.event.pull_request.draft &&
       (needs.changes.result != 'success' || needs.changes.outputs.code == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 25

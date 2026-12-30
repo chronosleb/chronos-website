@@ -1,6 +1,6 @@
 // Real pages: old `#` links redirect, unknown addresses get the 404 page, and
 // every page is readable without JavaScript.
-import { programs, productStreams } from "../../src/data/programs.js";
+import { readFileSync } from "node:fs";
 import { HOME_SECTIONS } from "../../src/data/redesign.js";
 import { OLD_HASHES } from "../../src/data/routes.js";
 import { ROUTES, route } from "../site.js";
@@ -41,17 +41,40 @@ test("old # links to the renumbered programs still lead somewhere", async ({
   }
 });
 
-test("the glove's old address leads to its new one", async ({ page }) => {
-  for (const path of [
-    "/projects/sign-language/",
-    "/projects/sign-language/index.html",
-  ]) {
-    await page.goto(path);
-    await expect(page).toHaveURL(/\/projects\/e-shara\/$/);
-    await expect(page.locator("h1")).toContainText("E-Shara");
+test("every old address leads to its new page", async ({ page, request }) => {
+  const rules = readFileSync(
+    new URL("../../public/_redirects", import.meta.url),
+    "utf8",
+  )
+    .split("\n")
+    .filter((line) => line.startsWith("/"))
+    .map((line) => line.split(/\s+/));
+  expect(rules.length).toBeGreaterThan(20);
+  for (const [from, to, status] of rules) {
+    expect(status, from).toBe("301");
+    const answer = await request.get(from, { maxRedirects: 0 });
+    expect(answer.status(), from).toBe(301);
+    expect(answer.headers().location, from).toBe(to);
+    // It leads straight to a page that's there, in one step.
+    const [path] = to.split("#");
+    expect(
+      ROUTES.map((r) => r.path),
+      from,
+    ).toContain(path);
   }
+  // With a place on the page, the browser goes there.
+  await page.goto("/space/");
+  await expect(page).toHaveURL(/\/services\/#lab$/);
+  await expect(page.locator("#lab")).toBeInViewport();
   await page.goto("/work/#ishara");
   await expect(page.locator("#e-shara")).toHaveClass(/\bon\b/);
+});
+
+test("the pages stand on one level: none under another, but the films", async () => {
+  for (const { path, film } of ROUTES)
+    expect(path.split("/").filter(Boolean).length, path).toBeLessThanOrEqual(
+      film ? 2 : 1,
+    );
 });
 
 test("a project's details open under its own row", async ({ page }) => {
@@ -85,7 +108,7 @@ test("an old # link followed on the home page redirects too", async ({
 }) => {
   await page.goto("/");
   await page.evaluate(() => (location.hash = "programs/01"));
-  await expect(page).toHaveURL(/\/programs\/pre-university\/$/);
+  await expect(page).toHaveURL(/\/high-school-program\/$/);
 });
 
 test("an unknown address shows the 404 page", async ({ page, errors }) => {
@@ -93,10 +116,10 @@ test("an unknown address shows the 404 page", async ({ page, errors }) => {
   expect(response.status()).toBe(404);
   // The browser logs the 404 itself; that one is expected.
   errors.splice(0, errors.length, ...errors.filter((e) => !e.includes("404")));
-  await expect(page.locator("h1")).toHaveText(/not\s*found/i);
+  await expect(page.locator("h1")).toHaveText(/isn’t here/);
   // In the redesign's frame: its navbar, a way home, and its footer.
   await expect(page.locator(".bar")).toBeVisible();
-  await expect(page.locator('.page-head-acts a[href="/"]')).toBeVisible();
+  await expect(page.locator('main .acts a[href="/"]')).toBeVisible();
   await expect(page.locator("footer.curtain")).toBeAttached();
 });
 
@@ -113,16 +136,6 @@ test("every page is readable without JavaScript", async ({ browser }) => {
     // Every page says something, even the shortest.
     expect(text.length, route.path).toBeGreaterThan(200);
     await expect(page.locator("h1").first(), route.path).toBeVisible();
-    const program = programs.find((p) => p.n === route.program);
-    if (program) {
-      // Product Development's page presents its two streams, not one audience.
-      const facts =
-        program.n === "03" ? productStreams.map((s) => s.title) : [program.aud];
-      for (const fact of facts) expect(text, route.path).toContain(fact);
-      expect(text.toLowerCase(), route.path).toContain(
-        program.title.toLowerCase().replace(" program", ""),
-      );
-    }
   }
   await context.close();
 });

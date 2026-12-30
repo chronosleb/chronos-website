@@ -30,7 +30,7 @@ Everyone uses the same Node and npm (`.nvmrc`, and `engines` and
 to install; `npm install <package>` only to add or change a dependency.
 
 Then `npm run dev` and open http://localhost:4321/. The rover experience is
-http://localhost:4321/programs/pre-university/. To check the production build instead:
+http://localhost:4321/high-school-program/. To check the production build instead:
 `npm run build && npm run serve` (http://127.0.0.1:4173/).
 
 ## What runs when
@@ -157,24 +157,18 @@ small red text that is below the 4.5:1 contrast ratio) are listed in its
 ```
 src/pages/          one file per page (index.astro, about.astro, programs/[slug].astro, ...),
                     plus 404.astro, robots.txt.js and llms.txt.js
-src/layouts/        BaseLayout.astro: the frame of every page and the global styles
-src/components/     Head, Header, Footer, Toast
-  lab/              page sections: Masthead, SectionHead, Title, LabLink, Cta, Exhibit,
-                    ProgramCards, Person, ContactForm, ...
-  rover/            the Pre-University rover story: RoverStory, RoverChapter, RoverFacts
-  journey/          the homepage journey: a film that scrolling plays
-  redesign/         feature/redesign only: the redesigned homepage (Film, Lab, Programs,
-                    Products, People, Contact) and its Header and Footer, framed by
-                    src/layouts/RedesignLayout.astro; its scripts in src/scripts/redesign/,
-                    styles in src/styles/redesign/, content in src/data/redesign.js
-src/scripts/        browser code the components start: chrome.js, lab-controls.js,
-                    films.js (exhibit films), journey.js and
-                    journey-film.js (the homepage film), programs-explorer.js and
-                    exhibit-film.js (the Programs exhibits), toast.js
+src/layouts/        RedesignLayout.astro (the homepage) and RedesignPage.astro (every other page)
+src/components/     Head, and by place:
+  home/             the homepage's sections: Opening, Lab, Programs, Products, People, ...
+  redesign/         what every page shares: Header, Footer, ...
+  page/             the parts of the pages behind the homepage's cards: Hero, Machine, Columns, ...
+  program/          the high school program's page: the rover, the ten sessions, the projects
+src/scripts/        browser code the components start: home/ (the homepage), redesign/
+                    (the navbar, scrolling, the cursor), program/ (the high school program)
 src/data/           the facts: programs, people, equipment, services, rover, journey; every page's
                     URL (routes.js); titles and structured data (seo.js)
-src/styles/         fonts.css, tokens.css (colours, type sizes, layout constants) and the
-                    global stylesheets, in the order BaseLayout imports them
+src/styles/         redesign/ (redesign.css has the tokens and the shared parts, home.css
+                    the homepage, page.css the pages under it)
 src/assets/         logo, fonts and the pre-rendered films' frames (journey/, exhibits/
                     and rover-story/; hashed file names when built); on
                     feature/redesign also brand/ (SVG marks) and people/ (portraits)
@@ -194,15 +188,14 @@ docs/               architecture, the refactor plan, going live, decisions (docs
 ### Changing things
 
 - **Text on a page:** the page's file in `src/pages/`, or the section's
-  component in `src/components/lab/`.
+  component in `src/components/`.
 - **Facts** (programs, team, equipment, services): `src/data/`. Every page,
   the structured data and `llms.txt` update together.
 - **A new page:** add it to `src/data/routes.js` and create its file in
   `src/pages/`; the navigation, sitemap and tests pick it up.
-- **Styles:** `src/styles/`. Colours, type sizes and layout constants are
-  tokens in `src/styles/tokens.css`; the rules use them, not raw values. The
-  light theme is a second set of colour values there; on `feature/redesign`
-  it's the first look on every page, and the header's switch turns dark on.
+- **Styles:** `src/styles/`. Colours, fonts and layout constants are tokens
+  at the top of `src/styles/redesign/redesign.css`; the rules use them, not raw values. The
+  site has one look: there is no light and dark switch.
   Only an owner-approved UI change may alter how pages look.
 
 More detail: [`docs/architecture.md`](docs/architecture.md). The official
@@ -288,11 +281,15 @@ page, so anyone can see what's live and what changed.
 
 **To release:**
 
-1. Open a pull request from `development` into `main`, titled
-   `Release vX.Y.Z: <what's in it>`, with the label `release`. Its
-   description lists what's in it. The label keeps the release pull request
-   itself out of the notes.
-2. Check CI and the preview link. A code owner approves, then merge it (a
+1. The release pull request, from `development` into `main`, is already open:
+   the `release-pr` workflow opens it at the first merge into `development`
+   after a release, and brings its list up to date at every merge after that
+   (`.github/workflows/release-pr.yml`, `scripts/release-pr.mjs`). Never open
+   a second one. Everything outside the list is yours to edit: write what
+   still has to happen under "Waiting before release". If the release gets a
+   version, title it `Release vX.Y.Z: <what's in it>`. Its label `release`
+   keeps it out of the notes.
+2. Check CI and the preview link. A code owner approves, then merges it (a
    merge commit, not a squash, so `main` and `development` keep the same
    history). The merge deploys.
 3. Once the deploy has finished and the live site looks right, tag the merge
@@ -304,6 +301,18 @@ page, so anyone can see what's live and what changed.
 
    Then edit the release on GitHub: put a short summary for visitors above
    the generated list.
+
+**How the release pull request opens itself.** An owner has to allow it once:
+Settings > Actions > General > Workflow permissions > "Allow GitHub Actions to
+create and approve pull requests", for the organization and then for this
+repository. Without it, `release-pr` fails and says so, but still keeps a pull
+request that a person opened up to date. GitHub starts no checks for a pull
+request that a workflow opened, so `release-pr` runs `ci.yml` and `preview.yml`
+for it and reports `check` and `dco` as commit statuses; the workflow runs that
+GitHub shows as waiting for approval there can be left alone. From the next
+merge into `development` on, the checks start the usual way. Nothing but an
+owner's merge releases. See what the list would say:
+`GITHUB_REPOSITORY=chronosleb/chronos-website GH_TOKEN=$(gh auth token) node scripts/release-pr.mjs --dry-run`.
 
 The earlier versions are tagged too: v1.0.0 (the original site), v1.1.0 (the
 cinematic 3D, still the old site), v2.0.0 (the new foundation) and v2.1.0

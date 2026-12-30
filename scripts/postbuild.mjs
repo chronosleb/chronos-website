@@ -16,6 +16,7 @@ const htmlFiles = fs
   .readdirSync(DIST, { recursive: true })
   .filter((f) => f.endsWith(".html"))
   .map((f) => path.join(DIST, f));
+
 const hashes = new Set();
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");

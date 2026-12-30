@@ -10,7 +10,6 @@ import {
   NAME,
   OTHER_SPELLINGS,
   SITE,
-  STATUS,
   SUMMARY,
 } from "./eshara.js";
 
@@ -33,7 +32,8 @@ export const PROJECTS = [
     origin: "university",
     started: "2024",
     basedOn: LAU,
-    status: STATUS,
+    // Rami, 2026-12-26: not a "working prototype" yet.
+    status: "In development",
     // As the pages describe the glove (its exhibit: flex sensors along the
     // fingers, electronics at the wrist).
     keywords: [

@@ -2,8 +2,8 @@
 // content supplied by Chronos; program 03 and its two streams come from the
 // later restructuring brief (docs/content/program-route-migration.md), which
 // merged the old programs 03 and 04. `n` is the program's number on the site;
-// `slug` is its URL (/programs/<slug>/). Pages, structured data and llms.txt
-// all read this.
+// `slug` was its URL until 2026-12-27; the pages' are in routes.js. Structured
+// data and llms.txt read this, and the pages take their facts from it.
 //
 // `status` says where each program stands today, in one or two sentences
 // (the owners, 2026-12-09). Program pages and llms.txt show it: change it the
@@ -46,13 +46,6 @@ export const programs = [
       "AI applications",
       "Robotics",
     ],
-    // How the Programs exhibition (/programs/) introduces it.
-    exhibition: {
-      verb: "EXPLORE",
-      headline: ["EXPLORE YOUR", "FUTURE."],
-      text: "Discover engineering through a hands-on project combining programming, design, electronics, and robotics.",
-      meta: "Grades 11–12 / 10 sessions",
-    },
   },
   {
     n: "02",
@@ -76,13 +69,6 @@ export const programs = [
       "Architecture & civil engineering",
       "Media",
     ],
-    // How the Programs exhibition (/programs/) introduces it.
-    exhibition: {
-      verb: "SPECIALIZE",
-      headline: ["BUILD YOUR", "EXPERTISE."],
-      text: "Develop practical, specialized skills that connect technical knowledge to real productive work.",
-      meta: "University students and recent graduates",
-    },
   },
   {
     n: "03",
@@ -92,7 +78,7 @@ export const programs = [
     duration: "Project development",
     schedule: "Agreed per project with the team",
     status:
-      "Takes university projects now, such as final-year projects. The first, the E-Shara glove, began as a university capstone and is now a working prototype.",
+      "Takes university projects now, such as final-year projects. In development now: E-Shara, a glove for Lebanese Sign Language that began as a university capstone.",
     theme: "From ideas to production.",
     summary:
       "We develop products and incubate startups: university projects we turn into viable products, and our own ideas that become new startups in Lebanon, for local and export markets.",
@@ -109,13 +95,6 @@ export const programs = [
       "Market analysis",
       "Manufacturing readiness",
     ],
-    // How the Programs exhibition (/programs/) introduces it.
-    exhibition: {
-      verb: "DEVELOP",
-      headline: ["FROM IDEAS", "TO PRODUCTION."],
-      text: "We develop products and incubate startups: university projects we turn into viable products, and our own ideas that become new startups in Lebanon, for local and export markets.",
-      meta: "PRODUCTS / STARTUPS",
-    },
   },
   {
     n: "04",
@@ -139,13 +118,6 @@ export const programs = [
       "Custom technical solutions",
       "Applied engineering",
     ],
-    // How the Programs exhibition (/programs/) introduces it.
-    exhibition: {
-      verb: "COLLABORATE",
-      headline: ["SOLVE REAL", "PROBLEMS."],
-      text: "Provide software, mechanical, electronic, robotic, and customized engineering solutions.",
-      meta: "Businesses in Lebanon and abroad",
-    },
   },
 ];
 

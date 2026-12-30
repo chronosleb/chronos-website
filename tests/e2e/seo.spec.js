@@ -58,7 +58,7 @@ test("every page has its own title, description, canonical URL and preview", asy
     expect(h.twitterCard).toBe("summary_large_image");
     expect(h.twitterSite).toBe("@chronosleb");
     // Indexed, with large image previews and full snippets allowed, except
-    // the pages routes.js keeps out of search (Coming soon).
+    // the pages routes.js keeps out of search.
     expect(h.robots, route.path).toBe(
       route.noindex
         ? "noindex"
@@ -105,7 +105,7 @@ test("structured data describes the organisation, the site, each page, its progr
     // Not a school: an organisation of the kind "business incubator".
     expect(org.additionalType).toBe("https://www.wikidata.org/wiki/Q1132207");
     expect(org.knowsAbout).toEqual(FIELDS);
-    // English, Arabic and French (the Contact page's questions say so).
+    // English, Arabic and French (Our story's questions say so).
     expect(org.knowsLanguage).toEqual(["en", "ar", "fr"]);
     // The profiles linked in the footer, exactly.
     expect(org.sameAs).toEqual(
@@ -148,9 +148,6 @@ test("structured data describes the organisation, the site, each page, its progr
     expect(webpage.isPartOf["@id"]).toBe(website["@id"]);
     const pageType = {
       about: "AboutPage",
-      contact: "ContactPage",
-      programs: "CollectionPage",
-      projects: "CollectionPage",
       updates: "CollectionPage",
     }[route.name];
     expect(webpage["@type"], route.path).toBe(pageType ?? "WebPage");
@@ -190,8 +187,7 @@ test("structured data describes the organisation, the site, each page, its progr
       const crumbs = byId.get(webpage.breadcrumb["@id"]);
       expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
         "Home",
-        "Programs",
-        program.title,
+        route.label,
       ]);
     }
   }
@@ -227,9 +223,7 @@ test("a page's questions are on the page and in its FAQPage, word for word", asy
   }
 });
 
-test("the final-year projects page describes its service, under Product Development", async ({
-  page,
-}) => {
+test("the final-year projects page describes its service", async ({ page }) => {
   await page.goto(route("final-year-projects").path);
   const h = await head(page);
   const graph = h.jsonLd[0]["@graph"];
@@ -244,11 +238,9 @@ test("the final-year projects page describes its service, under Product Developm
   const crumbs = byId.get(webpage.breadcrumb["@id"]);
   expect(crumbs.itemListElement.map((c) => c.name)).toEqual([
     "Home",
-    "Programs",
-    "Product Development",
     "Final-year projects",
   ]);
-  // Product Development's university stream links to it.
+  // Incubation links to it.
   await page.goto(route("program-03").path);
   await expect(
     page.locator(`a[href="${route("final-year-projects").path}"]`).first(),
@@ -276,7 +268,7 @@ test("the Services page describes its engineering services and their offers", as
   await expect(printing).toBeAttached();
   for (const fact of ["PLA", "PETG", "TPU", "STL"])
     await expect(printing).toContainText(fact);
-  // Each of the four offers is a heading on the page too.
+  // Each of the other offers is a heading on the page too.
   for (const [name] of OFFERS)
     await expect(
       page.getByRole("heading", { name, exact: true }),
@@ -288,9 +280,7 @@ test("the Services page describes its engineering services and their offers", as
   ]);
 });
 
-test("each project is described as the work it is, and listed on Projects", async ({
-  page,
-}) => {
+test("each project is described as the work it is", async ({ page }) => {
   for (const project of PROJECTS) {
     await page.goto(route(project.route).path);
     const h = await head(page);
@@ -310,14 +300,6 @@ test("each project is described as the work it is, and listed on Projects", asyn
     );
     expect(text, project.route).toContain(project.summary);
   }
-  await page.goto(route("projects").path);
-  const h = await head(page);
-  const webpage = h.jsonLd[0]["@graph"].find(
-    (n) => n["@id"] === `${h.canonical}#webpage`,
-  );
-  expect(webpage.mainEntity.itemListElement.map((i) => i.name)).toEqual(
-    PROJECTS.map((p) => p.name),
-  );
 });
 
 test("each film's page describes it as a video, for Google", async ({

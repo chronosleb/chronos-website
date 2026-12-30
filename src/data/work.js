@@ -23,7 +23,7 @@ export const AREAS = [
   {
     title: "Programs and curriculum",
     text: "Hands-on programs built around one real project, like our Pre-University Program.",
-    href: "/programs/pre-university/",
+    href: "/high-school-program/",
   },
   {
     title: "Web and app development",
@@ -84,7 +84,7 @@ export const WORK = [
     part: "The program, its sessions and its rover, with parts we design and 3D print in our lab.",
     for: "For Grade 11 and 12 students choosing a university major.",
     link: {
-      href: "https://chronosleb.com/programs/pre-university/",
+      href: "https://chronosleb.com/high-school-program/",
       text: "The program",
     },
     pictures: [
@@ -113,7 +113,7 @@ export const WORK = [
     part: "The product’s development, for Lebanese Sign Language.",
     for: "For Deaf and hard-of-hearing people in Lebanon, and those around them who don’t sign.",
     link: {
-      href: "https://chronosleb.com/projects/e-shara/",
+      href: "https://chronosleb.com/e-shara/",
       text: "The project",
     },
     pictures: [

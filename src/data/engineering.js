@@ -5,18 +5,14 @@
 
 /** What businesses hire Chronos for, [name, what it covers]. */
 export const OFFERS = [
-  [
-    "Electronics and embedded systems",
-    "Circuit and PCB design, firmware, sensors and IoT devices",
-  ],
-  [
-    "Machines and automation",
-    "Mechanical design in CAD, custom machines and jigs, automation for production lines",
-  ],
   ["Software", "Web and mobile apps, internal tools, data and AI"],
   [
-    "Product design and prototyping",
-    "From idea to working prototype: design, fabrication and testing",
+    "Mechanics",
+    "Mechanical design in CAD, custom machines and jigs, automation for production lines",
+  ],
+  [
+    "Electronics",
+    "Circuit and PCB design, firmware, sensors, robots and IoT devices",
   ],
 ];
 

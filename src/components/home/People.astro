@@ -1,0 +1,80 @@
+---
+// The team as cards: a framed portrait, the name, the title and the person's
+// links. Four to a row and the last row centred, on phones a row to swipe (Rami,
+// 2026-12-17). Whoever has no portrait yet stands under them, by name.
+import { Image } from "astro:assets";
+import { PEOPLE_LINE } from "../../data/home.js";
+import { TEAM } from "../../data/redesign.js";
+import { url } from "../../data/routes.js";
+import { portraitOf } from "../redesign/portraits.js";
+import { ICONS } from "./icons.js";
+
+const PEOPLE = TEAM.map((person) => ({
+  ...person,
+  portrait: portraitOf(person.slug),
+  links: person.links.map(([label, href, name]) => ({
+    href,
+    name: name ?? `${person.name} on ${label}`,
+    icon: ICONS[label],
+  })),
+}));
+
+// `own`: on Our story, the page its link leads to.
+const { own = false } = Astro.props;
+const lists = [
+  { kind: "cds", people: PEOPLE.filter((p) => p.portrait) },
+  { kind: "nms", people: PEOPLE.filter((p) => !p.portrait) },
+].filter((list) => list.people.length > 0);
+---
+
+<section class="pe pe-pr ka" id="people" aria-labelledby="people-h">
+  <div class="tp">
+    <h2 id="people-h">The people who run the lab.</h2>
+    <div class="ld2">
+      <p>{PEOPLE_LINE}</p>
+      {!own && (
+        <a class="to" href={`${url("about")}#people`}>
+          Our story, and the team
+        </a>
+      )}
+    </div>
+  </div>
+  <div class="all8">
+    {lists.map(({ kind, people }) => (
+      <ul class={kind}>
+        {people.map((t) => (
+          <li>
+            {t.portrait && (
+              <Image
+                src={t.portrait}
+                alt={t.name}
+                widths={[320, 480, 640]}
+                sizes="(max-width: 760px) 44vw, 260px"
+                format="webp"
+              />
+            )}
+            <div class="tx">
+              <b>{t.name}</b>
+              <span>{t.title}</span>
+              <div class="bt">
+                {t.links.map((l) => (
+                  <a href={l.href} aria-label={l.name} title={l.name}>
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      fill={l.icon.fill ? "currentColor" : "none"}
+                      stroke={l.icon.fill ? "none" : "currentColor"}
+                      stroke-width="1.8"
+                    >
+                      <path d={l.icon.d} />
+                    </svg>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</section>

@@ -1,0 +1,110 @@
+# Keeps one pull request from development into main open: the next release.
+#
+# After every merge into development it opens that pull request, or brings its
+# list of changes up to date (scripts/release-pr.mjs). After a release there
+# is nothing to open until development holds something new: GitHub refuses a
+# pull request without commits. It never merges or approves anything, and only
+# owners release.
+#
+# Opening one needs a setting that only an owner can switch on: Settings >
+# Actions > General > "Allow GitHub Actions to create and approve pull
+# requests". Without it, this still keeps one that a person opened up to date.
+#
+# GitHub starts no checks for a pull request a workflow opened, so for a
+# commit nothing has checked yet, this runs ci.yml and preview.yml itself and
+# reports the result as a commit status named `check`, which main's rules
+# accept (a check from a called workflow has another name). The next merge
+# into development is a person's, and starts the checks the usual way.
+#
+# The checks only ever run in a run on development itself. A run on main (after
+# a release) that finds a commit without checks starts one there: development's
+# code must not run as main, whose caches the production deploy uses.
+name: release-pr
+
+on:
+  push:
+    branches: [development, main]
+  # Someone edited the description: put the list back if it got lost.
+  # This workflow's own edits don't start it again.
+  pull_request:
+    types: [edited]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.ref == 'development' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.changes.body != null)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One at a time. Each run reads everything afresh, so when several wait,
+    # only the last one has to run.
+    concurrency:
+      group: release-pr
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write # open it, its description and its label
+      statuses: write # the results of the checks
+      actions: write # have the checks started? If not, start a run on development
+    outputs:
+      unchecked: ${{ steps.pull.outputs.unchecked }}
+      pull: ${{ steps.pull.outputs.pull }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts/release-pr.mjs
+            scripts/preview-notice.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - id: pull
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/release-pr.mjs
+
+  tests:
+    needs: update
+    if: needs.update.outputs.unchecked
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/ci.yml
+
+  preview:
+    needs: update
+    if: needs.update.outputs.unchecked
+    permissions:
+      contents: read
+      pull-requests: write # the comment with the link
+    uses: ./.github/workflows/preview.yml
+    with:
+      pull: ${{ needs.update.outputs.pull }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  report:
+    needs: [update, tests]
+    if: always() && needs.update.outputs.unchecked
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.update.outputs.unchecked }}
+          STATE: ${{ needs.tests.result == 'success' && 'success' || 'failure' }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f context=check \
+            -f state="$STATE" -f target_url="$RUN" \
+            -f description="All checks of ci.yml, run by the release-pr workflow"

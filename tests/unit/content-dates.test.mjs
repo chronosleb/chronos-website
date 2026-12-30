@@ -24,9 +24,8 @@ test("a page's content is its file and the data it uses, not the site-wide modul
         !/src\/data\/(routes|seo|robots|space-grotesk)\.js$/.test(file),
         `${route.path}: ${file}`,
       );
-  // Programs that share one page file share its data.
   assert.ok(
-    contentFiles("/programs/consulting/").includes("src/data/programs.js"),
+    contentFiles("/high-school-program/").includes("src/data/programs.js"),
   );
 });
 

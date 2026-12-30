@@ -1,0 +1,88 @@
+---
+// The ten sessions on one screen: all of them by name and day, and beside them
+// the film of the one that's on (Raghad's films, src/assets/curriculum-rover/).
+// Scrolling goes from one to the next; a click on a name leads to it. With
+// reduced motion or without JavaScript they stand one under the other.
+import { ENDS, SESSIONS } from "../../data/high-school.js";
+
+const assets = import.meta.glob("../../assets/curriculum-rover/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+/** Each file's address by its name. */
+const file = Object.fromEntries(
+  Object.entries(assets).map(([path, address]) => [
+    path.slice(path.lastIndexOf("/") + 1),
+    String(address),
+  ]),
+);
+---
+
+<section class="hs-sessions" id="sessions" aria-labelledby="sessions-h">
+  <div class="pin">
+    <div class="ls">
+      <h2 id="sessions-h">Ten sessions, one project.</h2>
+      <ol aria-label="Go to a session">
+        {SESSIONS.map((s, i) => (
+          <li>
+            <button
+              type="button"
+              data-i={i}
+              aria-current={i ? undefined : "true"}
+            >
+              <span class="n">{i + 1}</span>
+              <b>{s.name}</b>
+              <span class="dy" data-ends={ENDS} data-after="">
+                {s.day}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="st">
+      <div class="fr" aria-hidden="true">
+        <img
+          src={file["01-poster.webp"]}
+          alt=""
+          width="800"
+          height="560"
+          loading="lazy"
+        />
+        <canvas width="800" height="560"></canvas>
+        <p class="ph"></p>
+      </div>
+      <div class="tx">
+        {SESSIONS.map((s, i) => (
+          <article
+            class={i ? "" : "on"}
+            data-atlas={file[`${s.n}-atlas.webp`]}
+            data-poster={file[`${s.n}-poster.webp`]}
+            data-phases={JSON.stringify(s.phases)}
+          >
+            <img
+              src={file[`${s.n}-poster.webp`]}
+              alt=""
+              width="800"
+              height="560"
+              loading="lazy"
+            />
+            <h3>
+              <span class="n">{i + 1}</span> {s.name}
+            </h3>
+            <p class="dy" data-ends={ENDS} data-after="">
+              {s.day}
+            </p>
+            <p class="ln">{s.line}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startSessions } from "../../scripts/program/sessions.js";
+  startSessions();
+</script>

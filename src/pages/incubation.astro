@@ -1,0 +1,50 @@
+---
+// Incubation (Program 03, Product Development): what it is on the first screen,
+// the five steps from a need to a company, the two ways a project starts, the
+// questions and the way in.
+import Answers from "../components/page/Answers.astro";
+import Join from "../components/page/Join.astro";
+import Machine from "../components/page/Machine.astro";
+import Path from "../components/page/Path.astro";
+import { INCUBATION as page } from "../data/pages.js";
+import { programPage, url } from "../data/routes.js";
+import RedesignPage from "../layouts/RedesignPage.astro";
+
+const route = programPage("03");
+const [bring, start] = page.ways;
+---
+
+<RedesignPage route={route}>
+  <Path route={route} />
+  <section class="p-ways" aria-label="Two ways a project starts">
+    <article class="t-white">
+      <h2>{bring.title}</h2>
+      <p>{bring.line}</p>
+      <p class="acts">
+        <a class="go" href={bring.link[1]}>
+          {bring.link[0]}
+        </a>
+      </p>
+      <p class="also">
+        Still studying?{" "}
+        <a href={url("final-year-projects")}>Bring your final-year project</a>
+      </p>
+    </article>
+    <article class="t-light" id="e-shara">
+      <h2>{start.title}</h2>
+      <p>{start.line}</p>
+      <p class="acts">
+        <a class="go" href={start.link[1]}>
+          {start.link[0]}
+        </a>
+      </p>
+      <Machine kind="glove" />
+    </article>
+  </section>
+  <Answers name={route.name} />
+  <Join
+    title="What would you build?"
+    action={page.actions[0]}
+    whatsapp={page.actions[1][1]}
+  />
+</RedesignPage>

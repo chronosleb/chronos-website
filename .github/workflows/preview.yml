@@ -10,27 +10,45 @@
 # Pull requests from forks and from Dependabot never get previews: they can't
 # see the Cloudflare secrets (Dependabot runs get only Dependabot's own).
 # Previews are built with SITE_ENV=preview, so search engines skip them.
+#
+# release-pr.yml also calls this, for a release pull request that a workflow
+# opened: GitHub starts no previews for those by itself.
 name: preview
 
 on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths-ignore: ["**/*.md", "docs/**", "rover-blender/**"]
+  workflow_call:
+    inputs:
+      pull:
+        description: The pull request's number
+        type: string
+        required: true
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: false # previews can be off
+      CLOUDFLARE_ACCOUNT_ID:
+        required: false
 
 permissions:
   contents: read
   pull-requests: write # the comment with the link
 
 concurrency:
-  group: preview-${{ github.event.pull_request.number }}
+  group: preview-${{ inputs.pull || github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   preview:
     if: >-
       vars.CLOUDFLARE_PREVIEWS == 'on' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.login != 'dependabot[bot]'
+      (inputs.pull ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'))
+    env:
+      PR: ${{ inputs.pull || github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -42,8 +60,6 @@ jobs:
       - name: Say the preview is updating
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/preview-notice.mjs updating
       - run: npm ci --no-audit --no-fund
       - run: npm run build
@@ -55,8 +71,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          ALIAS: pr-${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
+          ALIAS: pr-${{ inputs.pull || github.event.pull_request.number }}
         run: |
           npx wrangler versions upload --preview-alias "$ALIAS" --message "Preview of $SHA" | tee upload.log
           url=$(grep -oE "https://$ALIAS-[^ ]+\.workers\.dev" upload.log | head -n1)
@@ -65,8 +80,6 @@ jobs:
       - name: Link it in the pull request
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
           URL: ${{ steps.upload.outputs.url }}
         run: node scripts/preview-notice.mjs ready
       # Only when the new version didn't go up. Not when a newer commit
@@ -76,7 +89,5 @@ jobs:
         if: failure() && steps.upload.outcome != 'success'
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node scripts/preview-notice.mjs failed

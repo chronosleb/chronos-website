@@ -8,6 +8,7 @@ import {
   PRINTING,
   SERVICES,
 } from "../../src/data/questions.js";
+import { programPage } from "../../src/data/routes.js";
 import { ROUTES } from "../site.js";
 import { expect, test } from "./helpers.js";
 
@@ -19,19 +20,11 @@ test("llms.txt names Chronos, links every program, and invents nothing", async (
   const text = await response.text();
   expect(text).toMatch(/^# Chronos\n\n> /);
   for (const p of programs) {
-    const route = ROUTES.find((r) => r.program === p.n);
     expect(text).toContain(`[${p.title}](`);
-    expect(text).toContain(`${route.path})`);
+    expect(text).toContain(`${programPage(p.n).path})`);
     expect(text).toContain(p.aud);
   }
-  for (const name of [
-    "about",
-    "projects",
-    "space",
-    "services",
-    "final-year-projects",
-    "contact",
-  ])
+  for (const name of ["about", "services", "program-03", "final-year-projects"])
     expect(text).toContain(`${ROUTES.find((r) => r.name === name).path})`);
   // The only contact details are the public ones (src/data/identity.js).
   expect(text).toContain(EMAIL);

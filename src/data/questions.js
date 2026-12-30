@@ -1,4 +1,4 @@
-// Questions and answers: shown on the pages (components/lab/Questions.astro),
+// Questions and answers: shown on the pages (components/page/Answers.astro),
 // given to search engines as FAQPage structured data (seo.js) and to AI tools
 // in llms.txt, word for word. AI assistants quote short answers like these as
 // they are, so every answer states only what the owners have confirmed
@@ -84,7 +84,7 @@ export const BY_PROGRAM = {
     },
     {
       q: "When does it start, and how long is it?",
-      a: `The first group starts on Sunday 27 December 2026. There are ten sessions, each starting at 12 pm: ${program("01").sessionDays}. The last one is the showcase and competition.`,
+      a: "The first group starts on Sunday 27 December 2026: ten sessions, each from 12 pm. The last one, on Sunday 17 January 2027, is the showcase and competition.",
     },
     {
       q: "How much does the Pre-University Program cost?",
@@ -92,7 +92,7 @@ export const BY_PROGRAM = {
     },
     {
       q: "What do students do?",
-      a: "In teams of two or three, students choose one of three rover projects, then design, build and test it, combining programming, engineering design, 3D design and printing, electronics, electrical integration, AI applications and robotics. The program ends with a competition between the teams.",
+      a: "In teams of two or three, they choose one of three rover projects, then design, build and test it. The program ends with a competition between the teams.",
     },
     {
       q: "Where does it take place?",
@@ -137,7 +137,7 @@ export const BY_PROGRAM = {
     },
     {
       q: "Does Chronos develop its own products?",
-      a: "Yes. Chronos looks for problems in Lebanese society, develops its own solutions and incubates them toward new companies, and accepts collaborators. The first product in development is E-Shara, a glove that translates Lebanese Sign Language. It began as a university capstone and is now a working prototype.",
+      a: "Yes. Chronos looks for problems in Lebanese society, develops its own solutions and incubates them toward new companies, and accepts collaborators. In development now: E-Shara, a glove designed to translate Lebanese Sign Language, which began as a university capstone.",
     },
   ],
   "04": [
@@ -155,7 +155,7 @@ export const BY_PROGRAM = {
     },
     {
       q: "How does a job start?",
-      a: "Describe the job on the contact page, by WhatsApp or by email. The team agrees the scope and timing with you before work starts.",
+      a: "Describe the job in the contact form, by WhatsApp or by email. The team agrees the scope and timing with you before work starts.",
     },
   ],
 };
@@ -167,7 +167,7 @@ export const BY_PROGRAM = {
 export const PRINTING = [
   {
     q: "Can Chronos print my 3D file?",
-    a: "Yes. Send it as STL, 3MF, STEP or OBJ, on WhatsApp, by email or through the contact page.",
+    a: "Yes. Send it as STL, 3MF, STEP or OBJ, on WhatsApp, by email or through the contact form.",
   },
   {
     q: "I don’t have a 3D file. Can the team design the part?",
@@ -214,7 +214,7 @@ export const SERVICES = [
   },
   {
     q: "How does a job start?",
-    a: "Describe what you need on the contact page, by WhatsApp or by email. The team agrees the scope, timing and cost with you before work starts.",
+    a: "Describe what you need in the contact form, by WhatsApp or by email. The team agrees the scope, timing and cost with you before work starts.",
   },
   {
     q: "Is it available now?",
@@ -249,28 +249,47 @@ export const FINAL_YEAR = [
   },
   {
     q: "How do I start?",
-    a: "Message the team on WhatsApp, by email or through the contact page, with a short description of your project and where it stands.",
+    a: "Message the team on WhatsApp, by email or through the contact form, with a short description of your project and where it stands.",
   },
 ];
 
+/** @param {Question[]} items @param {...string} parts of the questions wanted */
+const pick = (items, ...parts) =>
+  parts.map((part) => {
+    const found = items.find(({ q }) => q.includes(part));
+    if (!found) throw new Error(`No question with "${part}"`);
+    return found;
+  });
+
 /**
- * The pages that show questions, by route name (routes.js), and which ones.
- * Structured data gives a page's questions only if the page shows them, so
- * both read this. The Pre-University page (the rover story) doesn't show its
- * questions yet; they are still in llms.txt.
+ * The questions each page shows, by route name (routes.js): the ones its own
+ * words don't answer already. llms.txt has them all. Structured data gives a
+ * page's questions only if the page shows them, so both read this.
  * @type {Record<string, Question[]>}
  */
 const ON_PAGE = {
-  contact: GENERAL,
   "program-01": BY_PROGRAM["01"],
-  "program-02": BY_PROGRAM["02"],
-  "program-03": BY_PROGRAM["03"],
-  "program-04": BY_PROGRAM["04"],
-  "e-shara": PROJECT_QUESTIONS,
-  "final-year-projects": FINAL_YEAR,
-  // One Services page (the owners, 2026-12-09): its questions, then 3D
-  // printing's.
-  services: [...SERVICES, ...PRINTING],
+  "program-02": pick(BY_PROGRAM["02"], "What can I learn", "certificate"),
+  "program-03": pick(BY_PROGRAM["03"], "What does", "own products"),
+  "e-shara": pick(PROJECT_QUESTIONS, "Who makes", "Which sign language"),
+  "final-year-projects": pick(
+    FINAL_YEAR,
+    "Which fields",
+    "after I graduate",
+    "How do I start",
+  ),
+  // One Services page (the owners, 2026-12-09): with 3D printing's.
+  services: [
+    ...pick(SERVICES, "outside Lebanon", "confidential", "How does a job"),
+    ...pick(PRINTING, "don’t have a 3D file", "How long", "student projects"),
+  ],
+  about: pick(
+    GENERAL,
+    "What is Chronos",
+    "Where is Chronos",
+    "work with Chronos",
+    "Which languages",
+  ),
 };
 
 /**

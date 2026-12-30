@@ -33,7 +33,7 @@ export const ONE_LINE =
 
 /** The project's page opens with this; llms.txt and structured data say it. */
 export const SUMMARY =
-  "A glove that translates Lebanese Sign Language. It began as a capstone project at the Lebanese American University in 2024–25, and Chronos now develops it in Beirut. It is a working prototype.";
+  "A glove designed to translate Lebanese Sign Language. It began as a capstone project at the Lebanese American University in 2024–25, and Chronos now develops it in Beirut.";
 
 /** A paragraph, for the press and for profiles. */
 export const PARAGRAPH =

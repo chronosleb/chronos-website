@@ -1,0 +1,53 @@
+---
+// The clock: the Chronos gear is its hub, it has run since chronosleb.com went
+// live, and its sixty ticks fill as the section scrolls by.
+import mark from "../../assets/brand/chronos-mark-red.svg?url";
+import { LAUNCH } from "../../data/home.js";
+---
+
+<section
+  class="ti ti-dl"
+  id="time"
+  aria-labelledby="time-h"
+  data-since={LAUNCH.at}
+>
+  <div class="sy">
+    <h2 id="time-h">
+      Time and <span class="ef">effort</span>, accumulated.
+    </h2>
+    <p>{LAUNCH.line}</p>
+    <time class="ct">
+      {["day", "hour", "minute"].map((u) => (
+        <span data-u={u}>
+          <b>0</b>
+          <small>{u}s</small>
+        </span>
+      ))}
+    </time>
+  </div>
+  <div
+    class="dl2"
+    role="img"
+    aria-label="A clock with the Chronos gear at its centre, running since Chronos launched"
+  >
+    <img src={mark} alt="" width="200" height="206" />
+    <svg viewBox="-200 -200 400 400" aria-hidden="true">
+      {Array.from({ length: 60 }, (_, i) => (
+        <path
+          class="tk"
+          d={i % 5 ? "M0 -196V-180" : "M0 -196V-158"}
+          stroke-width={i % 5 ? 5 : 11}
+          transform={`rotate(${i * 6})`}
+        />
+      ))}
+      <path class="hr" d="M0 0V-88" stroke-width="15" />
+      <path class="mn" d="M0 0V-140" stroke-width="10" />
+      <path class="sc2" d="M0 26V-150" stroke-width="4" />
+      <circle r="13" />
+    </svg>
+  </div>
+</section>
+<script>
+  import { startClock } from "../../scripts/home/clock.js";
+  startClock();
+</script>
