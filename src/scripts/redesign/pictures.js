@@ -1,6 +1,6 @@
-// The pictures of the site's films: the homepage's opening and lab
-// (home/shots.js, home/machines.js), the objects on Services and Incubation
-// (turntable.js) and the rover's build (program/build.js).
+// The pictures of the site's films: the homepage's lab (home/machines.js), the
+// objects on Services and Incubation (turntable.js) and the rover's build
+// (program/build.js).
 //
 // - A film has 30 to 50 pictures, too few to move smoothly on their own. The
 //   graphics chip draws the ones in between: each part of the picture slides
@@ -92,8 +92,11 @@ function arrived(bytes) {
   }
 }
 
-/** Whether films move with their small pictures, where they have them. */
-const lean = () => weak || slowLine || unpackTime > UNPACK_MS;
+/**
+ * Whether films move with their small pictures, where they have them. Also until
+ * the graphics chip has been tried: nobody knows yet what the device can do.
+ */
+const lean = () => weak || !lens || slowLine || unpackTime > UNPACK_MS;
 
 /** Whether this device gets the light way. */
 export const light = () => weak;
@@ -335,23 +338,12 @@ export class Pictures {
    * url }; the small ones may be missing. `rank()` says how soon it's needed (the lowest first;
    * Infinity, not now), `changed()` is called when there's something new to
    * draw, `order` the only pictures to fetch until `all()`, `stills` the
-   * pictures to have ready before the film is needed, best first, `from` where
-   * a film that plays by itself begins, `hold()` whether to wait for others,
-   * `glides` whether it's drawn on every screen frame, so that it can catch up,
+   * pictures to have ready before the film is needed, best first, `glides` whether it's drawn on every screen frame, so that it can catch up,
    * and `skip` how many steps to take at a time the light way, while it's fast.
    */
   constructor(
     film,
-    {
-      rank = () => 0,
-      changed,
-      order,
-      stills = [],
-      from,
-      hold = () => false,
-      glides = false,
-      skip = 1,
-    },
+    { rank = () => 0, changed, order, stills = [], glides = false, skip = 1 },
   ) {
     this.files = film.frames.map((url, i) => ({
       full: { url },
@@ -361,12 +353,10 @@ export class Pictures {
     this.still = Boolean(order);
     this.stills = film.small ? stills : [];
     this.ahead = [...this.stills];
-    this.from = from;
     this.ends = [0, 0];
     this.order = order ?? this.every();
     this.sharper = null; // what's left of the large ones, once they're worth it
     this.rank = rank;
-    this.hold = hold;
     this.glides = glides;
     this.changed = changed;
     this.skip = skip;
@@ -401,7 +391,6 @@ export class Pictures {
   // over it before the ones in between, and the next film the same way, a
   // little behind it.
   soon() {
-    if (this.hold()) return Infinity;
     const rank = this.rank();
     if (this.ahead.length) {
       const nth = this.stills.length - this.ahead.length;
@@ -424,10 +413,8 @@ export class Pictures {
     // One that flies by has gone before more of it is here: the next first.
     const flies = !rank && slowLine && this.speed > 0.7 && !this.rests();
     // And one that has come to its end needs no more.
-    const over = !rank && this.from === undefined && this.at > this.last - 2;
-    // A film that plays by itself isn't what a visitor scrolls to next.
-    const later = this.from === undefined ? 0 : 0.9;
-    return rank * 0.3 + round * 1.2 + (over ? 2.4 : flies ? 0.7 : 0) + later;
+    const over = !rank && this.at > this.last - 2;
+    return rank * 0.3 + round * 1.2 + (over ? 2.4 : flies ? 0.7 : 0);
   }
 
   next() {
@@ -447,8 +434,7 @@ export class Pictures {
   nearestOf(queue) {
     const done = this.files.length - queue.length;
     const { ends, at } = this;
-    if (!this.small || this.from !== undefined || done < ends[0])
-      return queue.shift();
+    if (!this.small || done < ends[0]) return queue.shift();
     const round = (done < ends[1] ? ends[1] : this.files.length) - done;
     const far = (i) => (i < at ? 3 * (at - i) : i - at);
     let best = 0;
@@ -508,10 +494,6 @@ export class Pictures {
   // Every picture, in the order to fetch them.
   every() {
     const n = this.files.length;
-    if (this.from !== undefined) {
-      this.ends = [8, 24];
-      return Array.from({ length: n }, (_, i) => (this.from + i) % n);
-    }
     if (!this.small) return coarseToFine(n);
     const [order, ends] = inRounds(n);
     this.ends = ends;

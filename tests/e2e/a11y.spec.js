@@ -97,6 +97,10 @@ test.describe("with reduced motion", () => {
 test("the skip link is the first stop and only shows with focus", async ({
   page,
 }) => {
+  await go(page, "home");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip-link")).toBeFocused();
+  await expect(page.locator(".skip-link")).toHaveText("Skip to content");
   await go(page, "about");
   const skip = page.locator(".skip-link");
   expect((await skip.boundingBox()).width).toBeLessThanOrEqual(1);

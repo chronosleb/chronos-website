@@ -1,107 +1,64 @@
 ---
-// The opening: "Build it here", then the message in three words, Leave, Buy and
-// Stay, in three screens of scrolling. Each word stands there solid first, then
-// the film rises inside its letters. Stay opens into the whole film, and its last
-// shot breaks into dots that become the name (src/scripts/home/opening.js).
-import wordmark from "../../assets/brand/chronos-wordmark-white.svg?url";
-import { OPENING } from "../../data/home.js";
-import LETTERS from "../../data/opening-letters.js";
-import { PHONE, STILLS, opening } from "../../scripts/home/letters.js";
-
-// The words stand there with the page itself, before the fonts, the film and its
-// script: drawn exactly where the film will draw them (letters.js).
-const words = [false, true].map((phone) => ({
-  phone,
-  ...opening(LETTERS, phone),
-}));
-// The small pictures the opening starts with, asked for before the script that
-// shows them is here: Build it here, Leave, Buy and Stay.
-const files = import.meta.glob("../../assets/small/{wide,tall}-*/*.avif", {
-  eager: true,
-  query: "?url&no-inline",
-  import: "default",
-});
-const stills = ["wide", "tall"].flatMap((shape) =>
-  [3, 0, 1, 4].map((shot) => ({
-    href: String(
-      new Map(Object.entries(files)).get(
-        `../../assets/small/${shape}-${shot}/0${STILLS[shot][0]}.avif`,
-      ),
-    ),
-    media: shape === "tall" ? PHONE : `not all and ${PHONE}`,
-  })),
-);
+// The opening: a long table from above, people at work on both sides, and what
+// Chronos is. A still picture, nothing moves. It goes on behind the navbar and
+// runs out into the ground of the page. Everything one reads is text, there
+// before the picture (Rami, 2026-12-30: it took the place of the film).
+//
+// The picture isn't preloaded on purpose: asked for any earlier, it takes the
+// line from the stylesheet, and on a slow one the words come 0.4 s later. It's
+// the first picture the page asks for; the lab's wait for it (lab.js).
+//
+// It's printed in the brand's two inks, red and slate, with a print of its own
+// for a tall phone, for the other upright screens and for wide ones.
+import phone from "../../assets/home/table-phone.webp?url";
+import short from "../../assets/home/table-short.webp?url";
+import wide from "../../assets/home/table-wide-2120.webp?url";
+import wider from "../../assets/home/table-wide-3180.webp?url";
 ---
 
 <section
-  class="op op-three"
-  id="film"
-  aria-label="Build it here: the film in three words"
+  class="op"
+  id="opening"
+  aria-label="This room is full of people who stayed"
 >
-  <div class="stage">
-    {stills.map(({ href, media }) => (
-      <link
-        rel="preload"
-        href={href}
-        media={media}
-        as="fetch"
-        type="image/avif"
-        crossorigin
+  <div class="stage" id="story">
+    <h1>
+      <span>This room</span> <br />
+      <span>is full of</span> <br /> <span>people</span> <br />
+      <span>who stayed.</span>
+    </h1>
+    <picture>
+      <source media="(max-aspect-ratio: 49/100)" srcset={phone} />
+      <source
+        media="(max-width: 760px), (max-aspect-ratio: 4/5)"
+        srcset={short}
       />
-    ))}
-    {words.map(({ phone, box, rows }) => (
-      <svg
-        class={`big ${phone ? "narrow" : "wide"}`}
-        viewBox={box}
-        aria-hidden="true"
-      >
-        {rows.map(({ d, at }) => (
-          <path d={d} transform={at} />
-        ))}
-      </svg>
-    ))}
-    <canvas
-      class="pic"
-      aria-hidden="true"
-      data-letters={JSON.stringify(LETTERS)}
-    ></canvas>
-    <canvas
-      class="end"
-      role="img"
-      aria-label="Chronos"
-      data-mark={wordmark}
-    ></canvas>
-    <div class="t t0 on">
-      <h1 class="vh">Build it here</h1>
-      <p class="ld">An engineering lab and startup incubator in Beirut.</p>
-      <div class="ctas">
-        <a class="pill red" href="#programs">
-          See the programs
-        </a>
-        <a class="pill ghost" href="#contact">
-          Talk to us
-        </a>
+      <img
+        class="print"
+        src={wide}
+        srcset={`${wide} 2120w, ${wider} 3180w`}
+        sizes="max(100vw, min(147.3vw, 256vh - 184px))"
+        alt=""
+      />
+    </picture>
+    <div class="low">
+      <p class="why">
+        <span>Lebanon exports its people</span>{" "}
+        <span>and imports what they build.</span>
+      </p>
+      <div class="about">
+        <p class="ld">A research center and startup incubator in Beirut.</p>
+        <div class="ctas">
+          <a class="pill red" href="#programs">
+            See the programs
+          </a>
+          <a class="pill ghost" href="#contact">
+            Talk to us
+          </a>
+        </div>
       </div>
     </div>
-    {OPENING.map(([word, line]) => (
-      <div class="t">
-        <h2>
-          <span class="vh">{word}. </span>
-          {line}
-        </h2>
-      </div>
-    ))}
-    <p class="stay">
-      <b>Stay</b>
-      <span>
-        A society that can build its future. The one Chronos works toward.
-      </span>
-    </p>
-    <a class="over" href="#lab">
-      Skip the film
-    </a>
   </div>
-  <div id="story" class="st"></div>
 </section>
 <script>
   import { startOpening } from "../../scripts/home/opening.js";

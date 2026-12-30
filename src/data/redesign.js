@@ -10,7 +10,7 @@ import { PROFILES as CHRONOS_PROFILES } from "./identity.js";
  * addresses of the same name (/#programs, /#contact) no longer redirect.
  */
 export const HOME_SECTIONS = [
-  "film",
+  "opening",
   "story",
   "lab",
   "programs",
@@ -170,4 +170,4 @@ const SECTION_BY_NAV = {
 
 /** A page's homepage section: { id, label }; the top of the homepage if none. */
 export const sectionOf = (route) =>
-  SECTION_BY_NAV[route?.nav] ?? { id: "film", label: "Home" };
+  SECTION_BY_NAV[route?.nav] ?? { id: "opening", label: "Home" };

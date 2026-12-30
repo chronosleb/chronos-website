@@ -342,7 +342,7 @@ test("without IntersectionObserver, the homepage, the exhibit films and the rove
 }) => {
   await page.addInitScript(() => delete window.IntersectionObserver);
   await go(page, "home");
-  await expect(page.locator("#film .t.on .pill.red")).toBeVisible();
+  await expect(page.locator("#opening .pill.red")).toBeVisible();
   await expect(page.locator("#lab .pane.see")).toHaveCount(1);
   await go(page, "e-shara");
   await expect(page.locator("[data-exhibit] canvas.on")).toHaveCount(1);

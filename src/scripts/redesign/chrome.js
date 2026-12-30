@@ -103,15 +103,11 @@ function startSlates() {
  * The homepage remembers where the visitor was. Coming back to it (the
  * browser's back or forward, a page's back link, a reload), they land where
  * they were, not at the top (every other page starts at the top:
- * scrollRestoration is manual). And the film plays once a visit, at the start
- * (Rami, 2026-12-14): arriving on the homepage again later in the visit, by a
- * link to it with no # of its own (the name in the navbar, a page's
- * trail), lands after the film, at What we build.
+ * scrollRestoration is manual).
  */
 function startReturn() {
   if (location.pathname !== "/") return;
   const WHERE = "chronos-home-y";
-  const SEEN = "chronos-film-seen";
   const read = (key) => {
     try {
       return sessionStorage.getItem(key);
@@ -140,27 +136,12 @@ function startReturn() {
       requestAnimationFrame(() => jumpToY(left));
   });
   const type = performance.getEntriesByType("navigation")[0]?.type;
-  const seen = read(SEEN) === "1";
-  write(SEEN, "1");
-  let to = null;
-  if (type === "back_forward" || type === "reload") {
-    const y = Number(read(WHERE)) || 0;
-    if (y > 0) to = () => y;
-  } else if (seen && !location.hash) {
-    to = () => {
-      const lab = document.getElementById("lab");
-      const bar = document.querySelector(".bar")?.offsetHeight ?? 0;
-      return lab ? lab.getBoundingClientRect().top + scrollY - bar : 0;
-    };
-  }
-  if (!to) return;
+  if (type !== "back_forward" && type !== "reload") return;
+  const y = Number(read(WHERE)) || 0;
+  if (y <= 0) return;
   // Once the page has its fonts and its first layout, so the position means
   // what it meant when the visitor left.
-  const go = () =>
-    requestAnimationFrame(() => {
-      const y = to();
-      if (y > 0) jumpToY(y);
-    });
+  const go = () => requestAnimationFrame(() => jumpToY(y));
   Promise.race([
     document.fonts?.ready ?? Promise.resolve(),
     new Promise((done) => setTimeout(done, 600)),

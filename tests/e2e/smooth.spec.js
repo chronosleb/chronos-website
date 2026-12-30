@@ -1,13 +1,12 @@
-// The opening film and the lab, for somebody on a slow line or with a slow
+// The opening and the lab, for somebody on a slow line or with a slow
 // device. Nothing here measures time, which says little on a busy test machine:
 // the tests hold pictures back, or count what the page asks for and draws.
 import { createHash } from "node:crypto";
 import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { LAB_PARTS } from "../../src/data/home.js";
-import { STILLS } from "../../src/scripts/home/letters.js";
 import { SITE_DIR } from "../site.js";
-import { expect, go, test } from "./helpers.js";
+import { expect, go, test, urlFor } from "./helpers.js";
 
 const md5 = (file) =>
   createHash("md5").update(readFileSync(file)).digest("hex");
@@ -22,22 +21,22 @@ const SMALL = new Map(
 /** "wide-3/024.avif" for a small picture's address, undefined for a large one. */
 const small = (url) =>
   SMALL.get(md5(path.join(SITE_DIR, new URL(url).pathname)));
-// What is ready before anything else: the opening's shots, then the machines.
-const first = (shape) => [
-  ...[3, 0, 1, 4].flatMap((shot) =>
-    STILLS[shot].map(
-      (i) => `${shape}-${shot}/${String(i).padStart(3, "0")}.avif`,
-    ),
-  ),
-  ...LAB_PARTS.map(
-    ({ exhibit }) => `${exhibit}/${exhibit === "glove" ? "010" : "009"}.avif`,
-  ),
-];
+// What is ready before anything else in the lab: a picture of every machine.
+const FIRST = LAB_PARTS.map(
+  ({ exhibit }) => `${exhibit}/${exhibit === "glove" ? "010" : "009"}.avif`,
+);
 
+// The screens, and the opening's picture that each of them gets.
 const SCREENS = [
-  ["wide", 1440, 900],
-  ["tall", 390, 844],
+  ["wide", 1440, 900, "table-wide-2120"],
+  ["tall", 390, 844, "table-phone"],
+  ["short", 390, 664, "table-short"],
 ];
+/** The pictures of the opening among what the page asked for, by their files' names. */
+const prints = (urls) =>
+  urls
+    .map((url) => /\/(table-[^/.]+)\./.exec(url)?.[1])
+    .filter((name) => name !== undefined);
 
 /** Scroll to a share of a pinned section's way. */
 const along = (page, selector, share) =>
@@ -53,36 +52,17 @@ const along = (page, selector, share) =>
     [selector, share],
   );
 
-for (const [shape, width, height] of SCREENS) {
+for (const [shape, width, height, print] of SCREENS) {
   test(`with only the first picture of each film here, no part is empty (${shape})`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
-    const ready = new Set(first(shape));
+    const ready = new Set(FIRST);
     // The others are still on their way for as long as the test runs.
     await page.route(/\.avif(\?|$)/, (route) =>
       ready.has(small(route.request().url())) ? route.continue() : undefined,
     );
     await go(page, "home");
-    // The film fills the screen here: a picture, not the word's plain colour.
-    await along(page, "#film", 0.735);
-    await expect
-      .poll(() =>
-        page.locator("#film .pic").evaluate((c) => {
-          const { data } = c
-            .getContext("2d")
-            .getImageData(0, 0, c.width, c.height);
-          const shades = new Set();
-          for (let i = 0; i < data.length; i += 4004)
-            shades.add(
-              (data[i] >> 4) * 256 +
-                (data[i + 1] >> 4) * 16 +
-                (data[i + 2] >> 4),
-            );
-          return shades.size;
-        }),
-      )
-      .toBeGreaterThan(20);
     for (const [i, { name }] of LAB_PARTS.entries()) {
       await along(page, "#lab", (i + 0.45) / LAB_PARTS.length);
       const canvas = page.locator("#lab .pane").nth(i).locator("canvas");
@@ -104,78 +84,100 @@ for (const [shape, width, height] of SCREENS) {
     await page.unrouteAll({ behavior: "ignoreErrors" });
   });
 
-  test(`the first picture of each film is asked for before all others, the opening's before the lab's (${shape})`, async ({
+  test(`the opening's picture comes first, and only the one for this screen, then one of each machine (${shape})`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
     const asked = [];
+    let release;
+    const held = new Promise((done) => (release = done));
     page.on("request", (r) => {
-      if (/\.avif(\?|$)/.test(r.url())) asked.push(small(r.url()));
+      if (/\.(avif|webp|jpe?g)(\?|$)/.test(r.url())) asked.push(r.url());
     });
-    await go(page, "home");
-    const wanted = first(shape);
-    await expect.poll(() => asked.length).toBeGreaterThan(24);
-    // One asked for ahead of time and again by the script counts once. The
-    // first film plays at once, so its next few may come in between.
-    const order = [...new Set(asked)].filter(
-      (name) => wanted.includes(name) || !name?.startsWith(`${shape}-3/`),
-    );
-    const opening = wanted.filter((name) => name.startsWith(shape));
-    expect(order.slice(0, 4).sort()).toEqual([...opening].sort());
-    // The machines' list of pictures may come a moment after the opening's.
-    for (const name of wanted) expect(order.slice(0, 16)).toContain(name);
+    // On its way for as long as the test wants.
+    await page.route(/\/table-[^/]+\.webp(\?|$)/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(urlFor("home"), { waitUntil: "commit" });
+    await expect(page.locator("#lab .pane").first()).toHaveClass(/\bsee\b/);
+    await page.waitForTimeout(700);
+    expect(prints(asked)).toEqual([print]);
+    expect(prints(asked.slice(0, 1))).toEqual([print]);
+    // The lab's pictures don't take the line from it.
+    expect(asked.filter((url) => /\.avif(\?|$)/.test(url))).toEqual([]);
+    release();
+    const machines = () =>
+      asked.filter((url) => /\.avif(\?|$)/.test(url)).map(small);
+    await expect.poll(() => machines().length).toBeGreaterThan(12);
+    expect(machines().slice(0, FIRST.length).sort()).toEqual([...FIRST].sort());
+    expect(prints(asked)).toEqual([print]);
+    await expect
+      .poll(() =>
+        page.locator("#opening .print").evaluate((img) => img.naturalWidth),
+      )
+      .toBeGreaterThan(900);
   });
 
-  test(`"Build it here" stands there before any script, where the film draws it (${shape})`, async ({
+  test(`the opening's words and buttons stand there before any script or picture, and don't move (${shape})`, async ({
     page,
     browser,
   }) => {
     await page.setViewportSize({ width, height });
-    await go(page, "home");
-    await expect(page.locator("#film .stage")).toHaveClass(/\bdrawn\b/);
+    const places = (of) =>
+      of.evaluate(async () => {
+        await document.fonts.ready;
+        return [
+          ...document.querySelectorAll(
+            "#opening h1 span, #opening p, #opening a",
+          ),
+        ].map((el) => {
+          const { left, top, right, bottom } = el.getBoundingClientRect();
+          return [left, top, right, bottom].map(Math.round);
+        });
+      });
     const without = await browser.newPage({ viewport: { width, height } });
-    await without.route(/\.(js|woff2|avif)(\?|$)/, (route) => route.abort());
-    await without.goto(page.url());
-    const words = without.locator("#film .big:visible");
-    await expect(words).toHaveCount(1);
-    const box = await words.evaluate((svg) => {
-      const all = [...svg.querySelectorAll("path")].map((p) =>
-        p.getBoundingClientRect(),
-      );
-      const stage = svg.parentElement.getBoundingClientRect();
-      return {
-        left: Math.min(...all.map((r) => r.left)) - stage.left,
-        right: Math.max(...all.map((r) => r.right)) - stage.left,
-        top: Math.min(...all.map((r) => r.top)) - stage.top,
-        bottom: Math.max(...all.map((r) => r.bottom)) - stage.top,
-      };
-    });
-    const drawn = await page.locator("#film .pic").evaluate((c) => {
-      const { width: w, height: h } = c;
-      const { data } = c.getContext("2d").getImageData(0, 0, w, h);
-      // The letters are light on a dark ground.
-      let [left, right, top, bottom] = [w, 0, h, 0];
-      for (let y = 0; y < h; y++)
-        for (let x = 0; x < w; x++)
-          if (data[(y * w + x) * 4] > 90) {
-            left = Math.min(left, x);
-            right = Math.max(right, x + 1);
-            top = Math.min(top, y);
-            bottom = Math.max(bottom, y + 1);
-          }
-      const k = c.clientWidth / w;
-      return {
-        left: left * k,
-        right: right * k,
-        top: top * k,
-        bottom: bottom * k,
-      };
-    });
-    for (const side of ["left", "right", "top", "bottom"])
-      expect(Math.abs(drawn[side] - box[side]), side).toBeLessThan(3);
+    await without.route(/\.(js|webp|avif)(\?|$)/, (route) => route.abort());
+    await without.goto(urlFor("home"));
+    const before = await places(without);
+    expect(before).toHaveLength(8);
+    // All of it on the first screen.
+    for (const [left, top, right, bottom] of before) {
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(top).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(width);
+      expect(bottom).toBeLessThanOrEqual(height);
+    }
+    await go(page, "home");
+    expect(await places(page)).toEqual(before);
     await without.close();
   });
 }
+
+test("somebody at the lab already doesn't wait for the opening's picture", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // It never arrives.
+  await page.route(/\/table-[^/]+\.webp(\?|$)/, () => undefined);
+  await page.goto(urlFor("home"), { waitUntil: "commit" });
+  await expect(page.locator("#lab .pane").first()).toHaveClass(/\bsee\b/);
+  await along(page, "#lab", 0.09);
+  await expect
+    .poll(() =>
+      page
+        .locator("#lab .pane canvas")
+        .first()
+        .evaluate((c) => {
+          const { data } = c
+            .getContext("2d")
+            .getImageData(0, 0, c.width, c.height);
+          return data.some((v, i) => i % 4 === 3 && v);
+        }),
+    )
+    .toBe(true);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
 
 test("a slow device moves with the small pictures, and isn't sent the whole film in large", async ({
   page,
@@ -191,51 +193,43 @@ test("a slow device moves with the small pictures, and isn't sent the whole film
   });
   // There's no graphics chip here, so this is what a weak device gets.
   await go(page, "home");
-  for (const section of ["#film", "#lab"])
-    for (let i = 0; i <= 12; i++) {
-      await along(page, section, i / 12);
-      await page.waitForTimeout(150);
-    }
+  for (let i = 0; i <= 12; i++) {
+    await along(page, "#lab", i / 12);
+    await page.waitForTimeout(150);
+  }
   // Large ones only where the film stood still: at most the two either side.
-  expect(large.size).toBeLessThanOrEqual(2 * 26);
-  expect(bytes / 1e6).toBeLessThan(4);
+  expect(large.size).toBeLessThanOrEqual(2 * 13);
+  expect(bytes / 1e6).toBeLessThan(2);
 });
 
-test("the first film draws each of its pictures once, not sixty times a second", async ({
+test("the opening stands still: nothing on it moves, and nothing is drawn", async ({
   page,
 }) => {
   await page.addInitScript(() => {
     window.drawings = 0;
-    window.pictures = new Set();
     const { drawImage } = CanvasRenderingContext2D.prototype;
     CanvasRenderingContext2D.prototype.drawImage = function (...how) {
-      // The film's own pictures, not the ground around the word.
-      if (
-        this.canvas.classList.contains("pic") &&
-        how[0] instanceof ImageBitmap
-      ) {
-        window.drawings++;
-        window.pictures.add(how[0]);
-      }
+      window.drawings++;
       return drawImage.apply(this, how);
     };
   });
+  await page.setViewportSize({ width: 390, height: 844 });
   await go(page, "home");
-  // Once the film is all the way up in the letters.
-  await page.waitForTimeout(4500);
-  // It does play: more and more pictures.
-  const playing = await page.evaluate(() => window.pictures.size);
-  await expect
-    .poll(() => page.evaluate(() => window.pictures.size))
-    .toBeGreaterThan(playing + 5);
-  const [drawings, seconds] = await page.evaluate(async () => {
-    const from = [window.drawings, performance.now()];
-    await new Promise((done) => setTimeout(done, 2000));
-    return [window.drawings - from[0], (performance.now() - from[1]) / 1000];
+  // The lab under it gets its first pictures ready, then it's quiet.
+  await page.waitForTimeout(2500);
+  const [drawings, moving] = await page.evaluate(async () => {
+    const from = window.drawings;
+    await new Promise((done) => setTimeout(done, 1500));
+    const opening = document.querySelector("#opening");
+    return [
+      window.drawings - from,
+      opening
+        .getAnimations({ subtree: true })
+        .filter((a) => a.playState === "running").length,
+    ];
   });
-  // 48 pictures in 5 seconds; some turn from small to large on the way.
-  expect(drawings).toBeGreaterThan(0);
-  expect(drawings / seconds).toBeLessThan(25);
+  expect(drawings).toBe(0);
+  expect(moving).toBe(0);
 });
 
 test("scrolling through a part of the lab leaves the other parts alone", async ({
@@ -313,14 +307,14 @@ test("a film's pictures come from all over it first, so it moves before it's who
   page.on("request", (r) => {
     if (!/\.avif(\?|$)/.test(r.url())) return;
     const [film, file] = (small(r.url()) ?? "").split("/");
-    if (film === "tall-0") asked.push(Number.parseInt(file, 10));
+    if (film === "mechanism") asked.push(Number.parseInt(file, 10));
   });
   await go(page, "home");
-  await along(page, "#film", 0.15);
-  await expect.poll(() => new Set(asked).size).toBeGreaterThan(9);
-  // Thirty pictures: every fifth, the last, and the still (the tenth).
-  expect([...new Set(asked)].slice(0, 7).sort((a, b) => a - b)).toEqual([
-    0, 5, 10, 15, 20, 25, 29,
+  await along(page, "#lab", 0.25);
+  await expect.poll(() => new Set(asked).size).toBeGreaterThan(10);
+  // Thirty-two pictures: every fifth, the last, and the still (the ninth).
+  expect([...new Set(asked)].slice(0, 9).sort((a, b) => a - b)).toEqual([
+    0, 5, 9, 10, 15, 20, 25, 30, 31,
   ]);
 });
 

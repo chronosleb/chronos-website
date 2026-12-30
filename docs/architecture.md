@@ -130,12 +130,15 @@ Rami chose every section of the homepage one by one (26 and 27 December
 `src/styles/redesign/home.css`. Nobody has to find anything: scrolling alone
 shows it all.
 
-- **Opening** (`Opening.astro`, `opening.js`): "Build it here", then Leave,
-  Buy and Stay, over three screens of scrolling. Each word stands there solid,
-  then the film (the journey's frames, below) rises inside its letters. Stay
-  opens into the whole film; its last shot breaks down into dither dots, which
-  flow into the giant CHRONOS wordmark (`ending.js`). "Our story" in the
-  navbar lands there.
+- **Opening** (`Opening.astro`, `opening.js`): "This room is full of people who
+  stayed.", on one printed picture, a long red table from above with people at
+  work on both sides; under it what Chronos is and the two buttons. Rami chose
+  it on 30 December 2026, in place of a film in the letters of "Build it here".
+  Nothing moves. The picture (`src/assets/home/table-*.webp`) has a print for
+  wide screens, one for tall phones and one for the other upright screens. It
+  goes on behind the navbar, which gets its own ground back once the page is
+  scrolled, and runs out into the ground of the lab. "Our story" in the navbar
+  lands there.
 - **Lab** (`Lab.astro`, `lab.js`): four services and product incubation, one
   after the other, each with its machine (the exhibits' films, `machines.js`)
   working as the page scrolls. The names at the left lead to each; on a phone
@@ -156,8 +159,8 @@ shows it all.
   (`src/data/updates.js`).
 - **Contact** (`Contact.astro`): the ways to reach the team, and the form.
 
-With reduced motion the lab's parts stand one under the other; without
-JavaScript the opening's words do too.
+With reduced motion, and without JavaScript, the lab's parts stand one under
+the other.
 
 The footer is a curtain (`src/scripts/redesign/curtain.js`): pinned under
 `#app`, which lifts away at the end to reveal it in the brand red, the
@@ -176,8 +179,8 @@ sections' own grounds. No word in a title is italic.
 Smooth page scrolling is Lenis (`src/scripts/redesign/scroll.js`, the `lenis`
 package): the wheel and trackpad glide, touch and the keyboard stay native,
 in-page # links glide and keep their address, and reduced motion turns it off.
-It loads once the page runs; the browser scrolls until then. The film, the
-lab's objects (`turntable.js`) and the exhibit films don't stop dead with the
+It loads once the page runs; the browser scrolls until then. The lab's
+machines, its objects (`turntable.js`) and the exhibit films don't stop dead with the
 scroll: they play on for about a second, slower and slower, and rest on a whole
 frame (`src/scripts/redesign/glide.js` sets how long).
 
@@ -209,7 +212,8 @@ dark ones (the tokens at the top of `redesign.css`):
 - the reds: Chronos Red `#B12129` for the logo and buttons (`--brand`);
   `#9C3231` for every red ground (`--red`) and for red words on light;
   `#FF6F6A` for red words on dark;
-- the poster blue `#3C82A2`.
+- the poster blue `#3C82A2`;
+- the posters' paper `#F6F1E6`, for the words on the homepage's opening.
 
 Dark cards use Night's surface, not surface 2: the red text needs it for
 its contrast. Use these values, or one of them with some
@@ -226,9 +230,8 @@ repo's `development` branch uses a colour, font or logo the kit doesn't have.
 Phones and touch screens get their own arrangement in one layer, so a
 desktop with a mouse renders exactly as designed: the last part of
 `redesign.css` (`max-width: 760px`, `max-width: 900px` or `hover: none`)
-and `src/scripts/redesign/phone.js`. On a phone held upright the
-opening's words stand upright, reading up, with the phone's own frames in
-them; a card that leads to a page is its link as a whole; people's links are
+and `src/scripts/redesign/phone.js`. A phone held upright gets the opening's
+picture in a shape of its own; a card that leads to a page is its link as a whole; people's links are
 round icon buttons; and long text is shortened to its first whole sentences, with no
 "More" button (`short.js`), the rest still in the page. A page title's lead
 is made short as the page is built (`PageHead.astro`), so nothing on the
@@ -238,26 +241,20 @@ the giant outlined numbers, and Services' second list of its
 work; the menu lists the site's pages.
 
 The homepage remembers where the visitor was (`chrome.js`): back, forward
-and reload land there, and the opening plays once a visit, so arriving on the
-homepage again by a link with no `#` lands at What we build. Check a desktop change
-with `npm run test:visual -- --grep desktop`, and a phone change on an
+and reload land there; a link to it with no `#` leads to its top. Check a
+desktop change with `npm run test:visual -- --grep desktop`, and a phone change on an
 emulated phone with touch.
 
 ### The films' pictures
 
-Raghad's continuous story from consumption to production (PR #27) is five
-scenes rendered ahead of time in Blender with Cycles
-(`chronos-journey-blender/film/`, one Python file per scene). The homepage's
-opening shows them inside its words. No live 3D: a visitor's device only
-draws pictures.
+No live 3D: a visitor's device only draws pictures, rendered ahead of time in
+Blender with Cycles (`chronos-journey-blender/film/`, one Python file per
+scene). Raghad's continuous story from consumption to production (PR #27),
+five scenes, was the homepage's film until 30 December 2026. The site still
+shows stills of it (`src/assets/journey/stills/`); how to rebuild it, and its
+sources and credits, are in `chronos-journey-blender/film/README.md`.
 
-The frames are small AVIF files in `src/assets/journey/` (`wide/` for
-landscape screens, `tall/` composed for a phone held upright), written by
-`scripts/encode-film.mjs`; `journey-timeline.js` maps a position to a scene.
-How to rebuild the film, and its sources and credits, are in
-`chronos-journey-blender/film/README.md`.
-
-The lab's machines (`src/assets/exhibits/`) are films too: one subject,
+The lab's machines (`src/assets/exhibits/`) are films: one subject,
 rendered on a transparent ground
 (`chronos-journey-blender/film/shots/exhibit_*.py`), 32 pictures each. The
 glove is E-Shara, the sign language glove (`glove-blender/`).

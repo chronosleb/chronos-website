@@ -3,7 +3,6 @@
 import { readdirSync } from "node:fs";
 import {
   LAB_PARTS,
-  OPENING,
   PEOPLE_LINE,
   REACH,
   STUDENT_PROGRAMS,
@@ -45,64 +44,108 @@ const lit = (canvas) =>
     return n;
   });
 
+const SAYS = [
+  ["heading", "This room is full of people who stayed."],
+  ["paragraph", "Lebanon exports its people and imports what they build."],
+  ["paragraph", "A research center and startup incubator in Beirut."],
+];
+
 for (const [width, height] of [
   [1440, 900],
+  [1280, 640],
+  [820, 1180],
   [390, 844],
+  [390, 664],
+  [844, 390],
 ])
-  test(`the opening says its words one after the other and ends in the name (${width} px)`, async ({
+  test(`the opening says who is here, on a picture that fills the screen (${width} x ${height})`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
     await go(page, "home");
-    const opening = page.locator("#film");
-    const says = opening.locator(".t");
-    await expect(says).toHaveCount(OPENING.length + 1);
-    await expect(says.first()).toHaveClass(/\bon\b/);
-    await expect(opening.locator("h1")).toHaveText("Build it here");
-    await expect.poll(() => lit(opening.locator(".pic"))).toBeGreaterThan(1000);
-    // Each line in the middle of its part (the shares are opening.js's own).
-    for (const [i, share] of [0.22, 0.41, 0.58, 0.75].entries()) {
-      await along(page, "#film", share);
-      await expect(says.nth(i + 1), OPENING[i][0]).toHaveClass(/\bon\b/);
-      await expect(opening.locator(".t.on")).toHaveCount(1);
-    }
-    await along(page, "#film", 1);
-    await expect(opening.locator(".end")).toHaveClass(/\blive\b/);
-    await expect(
-      opening.getByRole("img", { name: "Chronos", exact: true }),
-    ).toBeVisible();
-    await expect(opening.locator(".stay")).toHaveCSS("opacity", "1");
-    await expect.poll(() => lit(opening.locator(".end"))).toBeGreaterThan(100);
+    const opening = page.locator("#opening");
+    for (const [role, words] of SAYS)
+      await expect(
+        opening.getByRole(role).filter({ hasText: words }),
+      ).toHaveCount(1);
+    for (const [name, to] of [
+      ["See the programs", "#programs"],
+      ["Talk to us", "#contact"],
+    ])
+      await expect(opening.getByRole("link", { name })).toHaveAttribute(
+        "href",
+        to,
+      );
+    const [print, stage] = await opening.evaluate((el) =>
+      [el.querySelector(".print"), el.querySelector(".stage")].map((part) => {
+        const { left, top, right, bottom } = part.getBoundingClientRect();
+        return { left, top, right, bottom };
+      }),
+    );
+    expect(print.left).toBeLessThanOrEqual(stage.left);
+    expect(print.top).toBeLessThanOrEqual(stage.top);
+    expect(print.right).toBeGreaterThanOrEqual(stage.right);
+    // Behind the navbar too, and nothing sticks out at the side.
+    expect(stage.top).toBeLessThanOrEqual(0);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
   });
 
-test("the opening can be skipped, and Our story leads to its end", async ({
+test("the navbar lies on the opening's picture, and has its own ground once the page is scrolled or the menu is open", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await go(page, "home");
+  const bar = page.locator("header.bar");
+  const clear = "rgba(0, 0, 0, 0)";
+  await expect(bar).toHaveCSS("background-color", clear);
+  await page.locator("#menu-btn").click();
+  await expect(bar).not.toHaveCSS("background-color", clear);
+  await page.locator("#menu-btn").click();
+  await expect(bar).toHaveCSS("background-color", clear);
+  await page.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
+  await expect(bar).not.toHaveCSS("background-color", clear);
+});
+
+test("the opening's buttons lead on, and Our story and the name lead back up to it", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await go(page, "home");
-  await along(page, "#film", 0.3);
-  await page.locator("#film .over").click();
-  await expect(page).toHaveURL(/#lab$/);
-  await expect
-    .poll(() =>
-      page.locator("#lab").evaluate((el) => el.getBoundingClientRect().top),
-    )
-    .toBeLessThan(120);
-  await page.locator('.bar-nav a[href="#story"]').click();
-  await expect(page.locator("#film .end")).toHaveClass(/\blive\b/);
-  await expect(page.locator("#film .stay")).toHaveCSS("opacity", "1");
+  const top = (selector) =>
+    page.locator(selector).evaluate((el) => el.getBoundingClientRect().top);
+  for (const [button, section] of [
+    ["See the programs", "#programs"],
+    ["Talk to us", "#contact"],
+  ])
+    for (const back of ['.bar-nav a[href="#story"]', ".bar .brand"]) {
+      await page
+        .locator("#opening")
+        .getByRole("link", { name: button })
+        .click();
+      await expect(page).toHaveURL(new RegExp(`${section}$`));
+      await expect.poll(() => top(section)).toBeLessThan(120);
+      await page.locator(back).click();
+      await expect
+        .poll(() => page.evaluate(() => scrollY))
+        .toBeLessThanOrEqual(1);
+    }
 });
 
-test("when the film's pictures can't load, the words and the ways on still show", async ({
+test("when the opening's picture can't load, the words and the ways on still show, and the lab still works", async ({
   page,
   errors,
 }) => {
-  await page.route(/\.avif(\?|$)/, (route) => route.abort());
+  await page.route(/\/table-[^/]+\.webp(\?|$)/, (route) => route.abort());
   await go(page, "home");
-  await expect(page.locator("#film .t.on .pill.red")).toBeVisible();
-  await along(page, "#film", 0.41);
-  await expect(page.locator("#film .t").nth(2)).toHaveClass(/\bon\b/);
-  // The blocked pictures are expected here.
+  await expect(page.locator("#opening h1")).toBeVisible();
+  await expect(page.locator("#opening .pill.red")).toBeVisible();
+  await along(page, "#lab", 0.09);
+  await expect
+    .poll(() => lit(page.locator("#lab .pane canvas").first()))
+    .toBeGreaterThan(1000);
+  // The blocked picture is expected here.
   errors.splice(
     0,
     errors.length,
@@ -129,8 +172,7 @@ test("without JavaScript, the homepage's words and links are all there", async (
   const context = await newContext(browser, { javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(urlFor("home"));
-  await expect(page.locator("#film h1")).toBeVisible();
-  for (const part of await page.locator("#film .t").all())
+  for (const part of await page.locator("#opening :is(h1, p, a, .print)").all())
     await expect(part).toBeVisible();
   for (const part of await page.locator("#lab .pane").all())
     await expect(part.locator(".say .btn")).toBeVisible();
@@ -447,7 +489,7 @@ test("the clock counts the days, hours and minutes since launch, and fills as it
     .toBeGreaterThan(30);
 });
 
-test("the homepage remembers where the visitor was, and plays the opening once a visit", async ({
+test("the homepage remembers where the visitor was, and a link to it leads to its top", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -469,21 +511,14 @@ test("the homepage remembers where the visitor was, and plays the opening once a
   // A reload keeps the place too.
   await page.reload();
   await expect.poll(moved).toBeLessThanOrEqual(2);
-  // Coming to the homepage again by a link, later in the visit, it lands at
-  // What we build, just under the navbar.
+  // Coming to the homepage again by a link, later in the visit, it starts at the
+  // opening.
   await go(page, "services");
   await page.locator(".bar .brand").click();
   await expectAt(page, "home");
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const bar = document.querySelector(".bar").offsetHeight;
-        return Math.round(
-          document.getElementById("lab").getBoundingClientRect().top - bar,
-        );
-      }),
-    )
-    .toBe(0);
+  await expect(page.locator("#opening h1")).toBeInViewport();
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
 });
 
 test("the homepage scrolls smoothly: the wheel glides, # links glide and keep their address, reduced motion turns it off", async ({
