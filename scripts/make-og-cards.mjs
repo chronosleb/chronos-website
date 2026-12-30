@@ -29,21 +29,19 @@ const escape = (s) =>
     (c) => `&${{ "&": "amp", "<": "lt", ">": "gt", '"': "quot" }[c]};`,
   );
 
-/** The page's headline, from the built page. */
-function headline(route) {
+/** The page's headline, from the built page, as the browser reads it. */
+async function headline(page, route) {
   const html = fs.readFileSync(
     path.join(ROOT, "dist", route.path, "index.html"),
     "utf8",
   );
-  const h1 = html.slice(html.indexOf("<h1"), html.indexOf("</h1>"));
-  return h1
-    .slice(h1.indexOf(">") + 1)
-    .replace(/<br[^>]*>/g, " ")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&nbsp;|\u00a0/g, " ")
-    .replace(/&#39;/g, "’")
-    .replace(/\s+/g, " ")
-    .trim();
+  const text = await page.evaluate((source) => {
+    const built = new DOMParser().parseFromString(source, "text/html");
+    const h1 = built.querySelector("h1");
+    for (const br of h1.querySelectorAll("br")) br.replaceWith(" ");
+    return h1.textContent;
+  }, html);
+  return text.replaceAll("'", "’").replace(/\s+/g, " ").trim();
 }
 
 /** The small label above the headline. */
@@ -53,10 +51,10 @@ function label(route) {
   return route.film ? "Film" : route.label;
 }
 
-function card(route) {
+function card(route, title) {
   // A second sentence starts a line ("Built around time. / Not a moment."), and a
   // hyphenated word ("final-year") never breaks at its hyphen.
-  const lines = escape(headline(route))
+  const lines = escape(title)
     .replace(/\S+-\S+/g, (word) => `<span class="nb">${word}</span>`)
     .replace(/([.!?]) +(?=\S)/g, "$1<br>");
   return `<!doctype html><meta charset="utf-8"><style>
@@ -100,7 +98,7 @@ try {
   fs.mkdirSync(path.join(ROOT, "public/og"), { recursive: true });
   for (const route of ROUTES) {
     const html = path.join(tmp, `${route.name}.html`);
-    fs.writeFileSync(html, card(route));
+    fs.writeFileSync(html, card(route, await headline(page, route)));
     await page.goto(pathToFileURL(html).href);
     await page.evaluate(() => document.fonts.ready);
     // The largest headline that fits beside the mark: at most 3 lines, each

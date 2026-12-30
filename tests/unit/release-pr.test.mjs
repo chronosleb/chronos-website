@@ -261,6 +261,8 @@ async function github(state, act) {
       return [204];
     },
   };
+  // A Map, so that only these names can be asked for.
+  const replies = new Map(Object.entries(answers));
   const server = createServer(async (request, response) => {
     let text = "";
     for await (const chunk of request) text += chunk;
@@ -272,7 +274,10 @@ async function github(state, act) {
         ) ?? path.split("/").at(-1));
     const key = `${request.method} ${what}`;
     state.log.push(key);
-    const answer = answers[key]?.(text && JSON.parse(text)) ?? [404, {}];
+    const reply = replies.get(key);
+    let answer = [404, {}];
+    if (typeof reply === "function")
+      answer = reply(text && JSON.parse(text)) ?? answer;
     const [code, json] = typeof answer[0] === "number" ? answer : [200, answer];
     response.writeHead(code, { "content-type": "application/json" });
     response.end(json && JSON.stringify(json));
