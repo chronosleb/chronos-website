@@ -1,11 +1,12 @@
 import { nearby, show, Stage } from "./machines.js";
-import { fit, opened, smooth, still, whileSeen } from "./shots.js";
+import { fit, smooth, still, whileSeen } from "./shots.js";
 import { glide } from "../redesign/glide.js";
 import { scrollToY } from "../redesign/scroll.js";
+import { watchVisibility } from "../visibility.js";
 // Product incubation: the drawing stands there first, then the real thing rises through it, and then it moves.
 class Idea extends Stage {
-  constructor(canvas, name, rank, max, hold, src) {
-    super(canvas, name, rank, max, hold);
+  constructor(canvas, name, rank, max, after, src) {
+    super(canvas, name, rank, max, after);
     this.ink = new Image();
     this.ink.onload = () => {
       this.key = "";
@@ -61,11 +62,25 @@ class Idea extends Stage {
     if (ok) this.key = key;
   }
 }
+/** The opening's picture comes first: the lab's wait until it's here, or won't come, or somebody is at the lab already. */
+const turn = (lab) =>
+  new Promise((go) => {
+    const print = document.querySelector("#opening .print");
+    if (!print || print.complete) return go();
+    for (const end of ["load", "error"])
+      print.addEventListener(end, go, { once: true });
+    const seen = watchVisibility(lab, {}, (visible) => {
+      if (!visible) return;
+      seen.disconnect();
+      go();
+    });
+  });
 export function startLab() {
   const el = document.querySelector(".rn-sc"),
     pin = el.querySelector(".pin"),
     P = [...el.querySelectorAll(".pane")],
-    near = nearby(el, "100%", () => S.at(-1).prepare?.()),
+    after = turn(el),
+    near = nearby(el, "100%", () => after.then(() => S.at(-1).prepare?.())),
     n = P.length,
     // On a phone, the line over a part's own name fills as it goes by.
     names = P.map((p) => p.querySelector("li.on button"));
@@ -80,7 +95,7 @@ export function startLab() {
         return ahead < 0 ? Infinity : near() ? ahead : 4 + i;
       },
       1500,
-      () => !opened() && !near(),
+      after,
     ];
     return p.dataset.d ? new Idea(...a, p.dataset.d) : new Stage(...a);
   });

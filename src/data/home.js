@@ -11,17 +11,9 @@ import {
   WHATSAPP,
 } from "./identity.js";
 import { programs } from "./programs.js";
-import { FILM, TEAM_LINE } from "./redesign.js";
+import { TEAM_LINE } from "./redesign.js";
 import { url } from "./routes.js";
 import { services } from "./services.js";
-
-/** The opening: a word to read, then its line (the film's own titles). */
-export const OPENING = [
-  ["Leave", FILM[0].title],
-  ["Buy", FILM[1].title],
-  ["Stay", FILM[2].title],
-  ["Build", FILM[4].title],
-];
 
 const SERVICES = "Business / technical services";
 

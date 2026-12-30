@@ -5,6 +5,7 @@
 import Head from "../components/Head.astro";
 import Footer from "../components/redesign/Footer.astro";
 import Header from "../components/redesign/Header.astro";
+import { PRELOADS } from "../components/home/prints.js";
 import bricolage from "../assets/fonts/bricolage-grotesque-800-latin.woff2?url";
 import figtree from "../assets/fonts/figtree-latin.woff2?url";
 import "../styles/redesign/fonts.css";
@@ -15,19 +16,20 @@ import "../styles/redesign/page.css";
 // Props: route, the page from src/data/routes.js; sections, the names of the
 // page's own sections (their # links stay on the page).
 const { route, sections = [] } = Astro.props;
-// The homepage's first words are drawn without the headline font (Opening.astro):
-// it doesn't have to come before everything else there.
-const fonts = route?.name === "home" ? [figtree] : [bricolage, figtree];
 ---
 
 <!doctype html>
 <html lang="en" dir="ltr">
   <head>
-    <Head route={route} fonts={fonts} inPageHashes={sections} />
+    {/* The opening's picture (Opening.astro): the first thing to come. */}
+    {PRELOADS.map((print) => (
+      <link rel="preload" as="image" {...print} fetchpriority="high" />
+    ))}
+    <Head route={route} fonts={[bricolage, figtree]} inPageHashes={sections} />
   </head>
   <body>
-    <a class="skip-link" href="#lab">
-      Skip the film
+    <a class="skip-link" href="#app">
+      Skip to content
     </a>
     <Header sections={sections} />
     <main id="app" tabindex="-1">

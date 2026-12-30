@@ -7,8 +7,7 @@
 //    anything, with an X-Robots-Tag header on every response.
 // 3. On the homepage, name the scripts that its scripts need in turn
 //    (<link rel="modulepreload">): on a line with a long way, finding out about
-//    them one after the other costs a round trip each. They run in the page's
-//    order, so the opening waits for the header's too.
+//    them one after the other costs a round trip each.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -34,28 +33,16 @@ const imported = (name, seen = new Set()) => {
 const entries = [
   ...page.matchAll(/<script[^>]*src="\/_astro\/([^"]+\.js)"/g),
 ].map(([, name]) => name);
-if (!["Opening.", "Lab."].every((k) => entries.some((e) => e.startsWith(k))))
-  throw new Error(
-    "the homepage's opening and lab have no scripts of their own",
-  );
-// The film's list of pictures, for the screen's shape (home/shots.js).
-const lists = fs.readdirSync(path.join(DIST, "_astro"));
-const list = (shape) =>
-  lists.find((f) => f.startsWith(`journey-frames-${shape}.`));
-// And the machines' (home/machines.js).
-const machines = lists.find((f) => f.startsWith("machine-frames."));
+if (!entries.some((entry) => entry.startsWith("Lab.")))
+  throw new Error("the homepage's lab has no script of its own");
+// The machines' list of pictures (home/machines.js).
+const machines = fs
+  .readdirSync(path.join(DIST, "_astro"))
+  .find((f) => f.startsWith("machine-frames."));
 const all = [...entries, machines].flatMap((name) => [...imported(name)]);
 const needed = [...new Set([...all, machines])].map(
   (name) => `<link rel="modulepreload" href="${asset(name)}">`,
 );
-for (const [shape, media] of [
-  ["wide", "not all and (max-width: 760px)"],
-  ["tall", "(max-width: 760px)"],
-])
-  for (const name of [list(shape), ...imported(list(shape))])
-    needed.push(
-      `<link rel="modulepreload" href="${asset(name)}" media="${media}">`,
-    );
 fs.writeFileSync(home, page.replace("</head>", `${needed.join("")}</head>`));
 
 const hashes = new Set();

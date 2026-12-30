@@ -6,14 +6,13 @@ import { watchVisibility } from "../visibility.js";
 // The picture every machine has ready before it's needed: about where it stands
 // when its colour slides in; for the glove, the one its drawing is of (lab.js).
 export const ready = (name) => (name === "glove" ? 10 : 9);
-const machine = (name, rank, changed, hold) =>
-  loaded(() => import("./machine-frames.js")).then(
-    ({ film }) =>
+const machine = (name, rank, changed, after) =>
+  Promise.all([loaded(() => import("./machine-frames.js")), after]).then(
+    ([{ film }]) =>
       new Pictures(film(name), {
         rank,
         changed,
         stills: [ready(name)],
-        hold,
         glides: !still,
         skip: 2,
       }),
@@ -40,9 +39,9 @@ export function appear(stage) {
   stage.late = false;
   stage.canvas.animate([{ opacity: 0 }, { opacity: 1 }], 220);
 }
-/** One machine on one canvas. `draw(t)` shows it at a moment of its work (0 to 1). */
+/** One machine on one canvas. `draw(t)` shows it at a moment of its work (0 to 1). Its pictures come `after` a promise. */
 export class Stage {
-  constructor(canvas, name, rank, max = 1400, hold = undefined) {
+  constructor(canvas, name, rank, max = 1400, after = undefined) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.max = max;
@@ -52,7 +51,7 @@ export class Stage {
       this.ready?.();
     };
     this.pictures = null; // once the list of them is here
-    machine(name, rank, changed, hold).then((pictures) => {
+    machine(name, rank, changed, after).then((pictures) => {
       this.pictures = pictures;
       changed();
     });

@@ -6,8 +6,9 @@
 //   the story loads: 40 KB or less.
 // - CSS: one stylesheet per page, 25 KB or less.
 // - The rover story's pictures: 4.5 MB or less, turntable included.
-// - The homepage's scripts: all named in the page, with the film's lists 40 KB
-//   or less, and no picture packed into them.
+// - The homepage's scripts: all named in the page, with the list of the lab's
+//   pictures 40 KB or less, and no picture packed into them.
+// - The opening's picture: 115 KB or less on a phone, 220 KB on a wide screen.
 // - The logo: 15 KB or less. Not enforced yet: getting there needs an SVG or
 //   an approved re-encode (docs/GO-LIVE.md), so it only warns.
 import fs from "node:fs";
@@ -90,7 +91,7 @@ for (const page of pages) {
 
 const assets = fs.readdirSync(path.join(DIST, "_astro"));
 
-// What the homepage needs before its opening can be scrolled: every script is
+// What the homepage needs before its lab can be scrolled: every script is
 // named in the page (postbuild.mjs), so none is found out about late, and no
 // picture is packed into one.
 {
@@ -106,9 +107,26 @@ const assets = fs.readdirSync(path.join(DIST, "_astro"));
     if (/data:image\/avif/.test(fs.readFileSync(path.join(DIST, file), "utf8")))
       problems.push(`homepage: ${file} has pictures packed into it`);
   const bytes = [...named].reduce((sum, f) => sum + gz(path.join(DIST, f)), 0);
-  rows.push(["/ scripts, with the film's lists", "", fmt(bytes), ""]);
+  rows.push(["/ scripts, with the lab's list", "", fmt(bytes), ""]);
   if (bytes > 40 * KB)
     problems.push(`homepage: ${fmt(bytes)} of scripts named (budget 40 KB)`);
+}
+
+// The opening's picture is the first thing a visitor waits for.
+for (const [shape, limit] of [
+  ["phone", 115 * KB],
+  ["short", 115 * KB],
+  ["wide-2120", 130 * KB],
+  ["wide-3180", 220 * KB],
+]) {
+  const file = assets.find((f) => f.startsWith(`table-${shape}.`));
+  const size = file && fs.statSync(path.join(DIST, "_astro", file)).size;
+  rows.push([`the opening's picture, ${shape}`, "", fmt(size ?? 0), ""]);
+  if (!size) problems.push(`the opening's picture, ${shape}: not in the build`);
+  else if (size > limit)
+    problems.push(
+      `the opening's picture, ${shape}: ${fmt(size)} (budget ${fmt(limit)})`,
+    );
 }
 
 // The rover story's pictures: the build ships them as they are.
