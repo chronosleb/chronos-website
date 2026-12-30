@@ -6,8 +6,10 @@
 //   the story loads: 40 KB or less.
 // - CSS: one stylesheet per page, 25 KB or less.
 // - The rover story's pictures: 4.5 MB or less, turntable included.
-// - The homepage's scripts: all named in the page, with the list of the lab's
-//   pictures 40 KB or less, and no picture packed into them.
+// - The homepage's scripts: with the list of the lab's pictures 25 KB or less,
+//   and no picture packed into them.
+// - The homepage asks for nothing but its fonts ahead of time: anything else
+//   would make the opening's words late.
 // - The opening's picture: 115 KB or less on a phone, 220 KB on a wide screen.
 // - The logo: 15 KB or less. Not enforced yet: getting there needs an SVG or
 //   an approved re-encode (docs/GO-LIVE.md), so it only warns.
@@ -91,25 +93,31 @@ for (const page of pages) {
 
 const assets = fs.readdirSync(path.join(DIST, "_astro"));
 
-// What the homepage needs before its lab can be scrolled: every script is
-// named in the page (postbuild.mjs), so none is found out about late, and no
-// picture is packed into one.
+// What the homepage needs before its lab can be scrolled, and before its first
+// words are there.
 {
   const html = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
-  const named = new Set(
-    [...html.matchAll(/(?:src|href)="\/([^"]+\.js)"/g)].map((m) => m[1]),
-  );
-  const scripts = [...html.matchAll(/<script[^>]*\bsrc="\/([^"]+)"/g)];
-  for (const [, entry] of scripts)
-    for (const file of chunks(entry, false))
-      if (!named.has(file)) problems.push(`homepage: ${file} isn't preloaded`);
-  for (const file of named)
+  const files = assets.filter((f) => f.startsWith("machine-frames."));
+  if (files.length !== 1)
+    problems.push("homepage: the list of the lab's pictures isn't one file");
+  const scripts = new Set(files.map((f) => `_astro/${f}`));
+  for (const [, entry] of html.matchAll(/<script[^>]*\bsrc="\/([^"]+)"/g))
+    for (const file of chunks(entry, false)) scripts.add(file);
+  for (const file of scripts)
     if (/data:image\/avif/.test(fs.readFileSync(path.join(DIST, file), "utf8")))
       problems.push(`homepage: ${file} has pictures packed into it`);
-  const bytes = [...named].reduce((sum, f) => sum + gz(path.join(DIST, f)), 0);
+  const bytes = [...scripts].reduce(
+    (sum, f) => sum + gz(path.join(DIST, f)),
+    0,
+  );
   rows.push(["/ scripts, with the lab's list", "", fmt(bytes), ""]);
-  if (bytes > 40 * KB)
-    problems.push(`homepage: ${fmt(bytes)} of scripts named (budget 40 KB)`);
+  if (bytes > 25 * KB)
+    problems.push(`homepage: ${fmt(bytes)} of scripts (budget 25 KB)`);
+  for (const [link] of html.matchAll(
+    /<link[^>]*rel="(?:module)?preload"[^>]*>/g,
+  ))
+    if (!/as="font"/.test(link))
+      problems.push(`homepage: asks for more than its fonts early: ${link}`);
 }
 
 // The opening's picture is the first thing a visitor waits for.

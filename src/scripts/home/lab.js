@@ -69,7 +69,9 @@ const turn = (lab) =>
     if (!print || print.complete) return go();
     for (const end of ["load", "error"])
       print.addEventListener(end, go, { once: true });
-    const seen = watchVisibility(lab, {}, (visible) => {
+    // It stands right under the first screen: touching its edge isn't being there.
+    const there = { rootMargin: "0px 0px -8px" };
+    const seen = watchVisibility(lab, there, (visible) => {
       if (!visible) return;
       seen.disconnect();
       go();

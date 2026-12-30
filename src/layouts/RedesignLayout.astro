@@ -5,7 +5,6 @@
 import Head from "../components/Head.astro";
 import Footer from "../components/redesign/Footer.astro";
 import Header from "../components/redesign/Header.astro";
-import { PRELOADS } from "../components/home/prints.js";
 import bricolage from "../assets/fonts/bricolage-grotesque-800-latin.woff2?url";
 import figtree from "../assets/fonts/figtree-latin.woff2?url";
 import "../styles/redesign/fonts.css";
@@ -21,10 +20,6 @@ const { route, sections = [] } = Astro.props;
 <!doctype html>
 <html lang="en" dir="ltr">
   <head>
-    {/* The opening's picture (Opening.astro): the first thing to come. */}
-    {PRELOADS.map((print) => (
-      <link rel="preload" as="image" {...print} fetchpriority="high" />
-    ))}
     <Head route={route} fonts={[bricolage, figtree]} inPageHashes={sections} />
   </head>
   <body>

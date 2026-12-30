@@ -111,7 +111,7 @@
 }
 
 .op .ld {
-  max-width: 24em;
+  max-width: 32ch;
   font-size: max(15px, calc(16.5 * var(--u)));
   font-weight: 600;
   line-height: 1.32;
@@ -119,7 +119,7 @@
 
 .op .ctas {
   justify-content: flex-start;
-  margin: 0;
+  margin: 20px 0 0;
 }
 
 .op .pill.ghost {
