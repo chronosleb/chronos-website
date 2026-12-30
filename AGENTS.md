@@ -38,9 +38,10 @@ The essentials:
 ## This project
 
 **What it is:** the Chronos website: a static engineering-laboratory site with
-pre-rendered films that scrolling plays: the homepage journey, the Programs
-exhibits, and the rover that comes apart and goes back together. No page draws
-live 3D.
+pre-rendered films that scrolling plays: the homepage's lab, the Programs
+exhibits, and the rover that comes apart and goes back together. The homepage
+opens with one printed picture, a long table with people at work. No page
+draws live 3D.
 
 **The redesign:** the site is the redesigned website (released as v3.0.0;
 the `feature/redesign` branch was merged and deleted). The homepage is
@@ -202,20 +203,21 @@ docs/              architecture, the refactor plan, official content, decisions 
   `home/Contact.astro` starts `startContactForm()` from `lab-controls.js`).
   Astro bundles each script once per page that uses the component.
 - Exhibits are pre-rendered films (`chronos-journey-blender/film/`), placed
-  with `src/components/redesign/Exhibit.astro`; the homepage's opening and lab
-  draw the same pictures (`src/scripts/home/`).
+  with `src/components/redesign/Exhibit.astro`; the homepage's lab draws the
+  same pictures (`src/scripts/home/`).
   The rover story is a film too: its pictures and their places
   (`src/assets/rover-story/`) come from `rover-blender/story/`.
-- **The opening and the lab must work for a stranger on a slow line.** One
-  small picture of every film comes before anything else, so no part is ever
-  empty. Then every fifth picture of the films to come, so they move, with the
-  graphics chip drawing the way in between; slow lines and slow devices keep to
-  the small pictures (`src/scripts/redesign/pictures.js`, `lens.js`). After changing the film's or a
-  machine's pictures, run `node scripts/make-small-film.mjs`; after changing the
-  opening's words or the headline font, `node scripts/make-opening-letters.mjs`.
-  `tests/e2e/smooth.spec.js`, `tests/unit/small-film.test.mjs` and
-  `npm run test:budgets` fail when these two sections get heavier or lose that
-  order.
+- **The opening and the lab must work for a stranger on a slow line.** The
+  opening's words come first, then its picture (`src/assets/home/table-*.webp`,
+  one for each shape of screen), then one small picture of every machine in the
+  lab, so no part is ever empty. Preload nothing but the fonts on the homepage:
+  it makes the words late. Then every fifth picture of the lab's films to come,
+  so they move, with the graphics chip drawing the way in between; slow lines
+  and slow devices keep to the small pictures (`src/scripts/redesign/pictures.js`,
+  `lens.js`). After changing a machine's pictures, run
+  `node scripts/make-small-film.mjs`. `tests/e2e/smooth.spec.js`,
+  `tests/unit/small-film.test.mjs` and `npm run test:budgets` fail when these
+  two sections get heavier or lose that order.
 - Facts live in `src/data/` (`programs.js`, `people.js`, `equipment.js`,
   `services.js`, `rover.js`); titles, descriptions and structured data in
   `src/data/seo.js`. Structured
