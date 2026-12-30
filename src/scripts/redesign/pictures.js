@@ -92,8 +92,11 @@ function arrived(bytes) {
   }
 }
 
-/** Whether films move with their small pictures, where they have them. */
-const lean = () => weak || slowLine || unpackTime > UNPACK_MS;
+/**
+ * Whether films move with their small pictures, where they have them. Also until
+ * the graphics chip has been tried: nobody knows yet what the device can do.
+ */
+const lean = () => weak || !lens || slowLine || unpackTime > UNPACK_MS;
 
 /** Whether this device gets the light way. */
 export const light = () => weak;
