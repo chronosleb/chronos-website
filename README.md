@@ -223,9 +223,9 @@ Program 1 content is in [`docs/content/program-01.md`](docs/content/program-01.m
 Each page gets its title and description from its own visible copy
 (`src/data/seo.js`), a canonical URL, Open Graph and Twitter tags with a
 1200×630 preview card per page (`public/og/<page>.jpg`, in the brand kit's
-link-preview layout with the page's own label and headline, made by
-`npm run og:cards` after a build; run it again when a page's title or headline
-changes). Each card's address carries a hash of the image
+link-preview layout: the page's own headline on the homepage's red table, made
+by `npm run og:cards` after a build; run it again when a page's title or
+headline changes). Each card's address carries a hash of the image
 (`src/data/og-cards.json`), so apps that keep a card by its address fetch a
 changed one. Structured data (JSON-LD) is built only from facts the site
 shows. Its logo for search engines is the brand kit's
